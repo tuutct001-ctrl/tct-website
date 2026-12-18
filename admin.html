@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>หลังบ้าน TCT · ใบสมัคร</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Chakra+Petch:wght@500;600&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#0E0E0C;--s1:#151412;--s2:#1B1A17;--line:rgba(242,238,230,.09);--tx:#F2EEE6;--mu:#A8A29A;--ac:#E3C565}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:'IBM Plex Sans Thai',sans-serif;font-size:15px;line-height:1.6}
+h1,h2,h3{font-family:'Anuphan',sans-serif;margin:0}
+.mono{font-family:'Chakra Petch',sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+input,select,textarea{background:var(--bg);border:1px solid rgba(242,238,230,.14);border-radius:10px;padding:10px 12px;width:100%}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+.btn{border:1px solid rgba(242,238,230,.2);background:transparent;border-radius:999px;padding:9px 18px}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#0E0E0C;font-weight:600}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.hide{display:none!important}
+a{color:var(--ac)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<main id="login" class="hide" style="min-height:100vh;display:grid;place-items:center;padding:24px">
+  <form id="loginForm" style="width:100%;max-width:400px;background:var(--s2);border:1px solid var(--line);border-radius:24px;padding:36px;display:flex;flex-direction:column;gap:16px">
+    <img src="logo.png" alt="" style="width:56px;height:56px">
+    <div><p class="mono" style="margin:0 0 6px;font-size:12px;letter-spacing:.2em;color:var(--ac)">TCT ADMIN</p><h1 style="font-size:28px">เข้าสู่ระบบหลังบ้าน</h1></div>
+    <label style="display:flex;flex-direction:column;gap:6px;font-size:14px;color:#D8D3CA">อีเมล<input id="email" type="email" autocomplete="username" required></label>
+    <label style="display:flex;flex-direction:column;gap:6px;font-size:14px;color:#D8D3CA">รหัสผ่าน<input id="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn pri" type="submit" style="padding:13px">เข้าสู่ระบบ</button>
+    <p id="loginMsg" role="alert" style="margin:0;color:#F0A27A;font-size:14px"></p>
+  </form>
+</main>
+
+<!-- APP -->
+<div id="app" class="hide">
+  <header style="position:sticky;top:0;z-index:5;background:rgba(14,14,12,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)">
+    <div style="max-width:1400px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+      <img src="logo.png" alt="" style="width:38px;height:38px">
+      <div style="flex:1 1 auto"><p class="mono" style="margin:0;font-size:11px;letter-spacing:.2em;color:var(--ac)">TCT ADMIN</p><h1 style="font-size:19px">ใบสมัครจากเว็บไซต์</h1></div>
+      <span id="demoTag" class="pill hide" style="background:rgba(227,197,101,.14);color:var(--ac)">โหมดตัวอย่าง (ยังไม่เชื่อมฐานข้อมูล)</span>
+      <button id="bell" class="btn" aria-label="ใบสมัครใหม่ที่ยังไม่เปิดดู" style="position:relative;padding:9px 14px">🔔 ใหม่ <span id="newCount" class="mono" style="margin-left:4px;color:var(--ac);font-weight:600">0</span></button>
+      <span id="who" style="font-size:13px;color:var(--mu)"></span>
+      <button id="logout" class="btn">ออกจากระบบ</button>
+    </div>
+  </header>
+
+  <div style="max-width:1400px;margin:0 auto;padding:24px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+    <section style="flex:1 1 640px;min-width:0">
+      <div id="stats" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px;margin-bottom:20px"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px">
+        <input id="q" type="search" placeholder="ค้นหาชื่อ เบอร์โทร LINE หรือรหัสนักเรียน" style="flex:1 1 260px">
+        <select id="fCourse" style="flex:0 1 220px"><option value="">ทุกคอร์ส</option></select>
+      </div>
+      <div style="background:var(--s1);border:1px solid var(--line);border-radius:18px;overflow:hidden">
+        <div style="overflow-x:auto">
+          <table style="width:100%;border-collapse:collapse;min-width:640px">
+            <thead><tr style="text-align:left;color:var(--mu);font-size:13px">
+              <th style="padding:12px 16px;font-weight:500">วันที่สมัคร</th><th style="padding:12px 16px;font-weight:500">ชื่อ</th><th style="padding:12px 16px;font-weight:500">คอร์ส</th><th style="padding:12px 16px;font-weight:500">อยากเรียน</th><th style="padding:12px 16px;font-weight:500">สถานะ</th>
+            </tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <p id="empty" class="hide" style="margin:0;padding:32px;text-align:center;color:var(--mu)">ยังไม่มีใบสมัครในหมวดนี้</p>
+      </div>
+    </section>
+
+    <aside id="detail" style="flex:1 1 380px;max-width:520px;position:sticky;top:84px;background:var(--s2);border:1px solid var(--line);border-radius:20px;padding:28px">
+      <p style="margin:0;color:var(--mu)">เลือกใบสมัครทางซ้ายเพื่อดูรายละเอียด</p>
+    </aside>
+  </div>
+</div>
+
+<div id="toasts" aria-live="polite" style="position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:10px;z-index:20"></div>
+
+<script>
+(function(){
+  var STATUSES=['ใหม่','ติดต่อแล้ว','ยืนยันวันเรียน','ชำระเงินแล้ว','ยกเลิก'];
+  var SC={'ใหม่':['#E3C565','rgba(227,197,101,.14)'],'ติดต่อแล้ว':['#9CC3E6','rgba(156,195,230,.14)'],'ยืนยันวันเรียน':['#C9B2F0','rgba(201,178,240,.14)'],'ชำระเงินแล้ว':['#9FD4A8','rgba(127,191,142,.14)'],'ยกเลิก':['#A8A29A','rgba(168,162,154,.14)']};
+  var C=window.TCT_CONFIG||{};
+  var DEMO=!(/^https:\/\//.test(C.SUPABASE_URL||'')&&(C.SUPABASE_ANON_KEY||'').length>20);
+  var sb=DEMO?null:window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
+  var list=[],filter='ทั้งหมด',current=null,$=function(id){return document.getElementById(id)};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  var TM=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  function dt(s,withTime){if(!s)return'-';var d=new Date(s.length<=10?s+'T00:00:00':s);var t=d.getDate()+' '+TM[d.getMonth()]+' '+d.getFullYear();return withTime?t+' · '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):t}
+  function pill(st){var c=SC[st]||SC['ยกเลิก'];return '<span class="pill" style="color:'+c[0]+';background:'+c[1]+'">'+esc(st)+'</span>'}
+
+  // ---------- notifications ----------
+  function beep(){try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.setValueAtTime(.12,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.5);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.5)}catch(e){}}
+  function toast(r){var el=document.createElement('button');el.className='btn';el.style.cssText='background:var(--s2);border:1px solid var(--ac);border-radius:16px;padding:14px 18px;text-align:left;max-width:340px;box-shadow:0 10px 30px rgba(0,0,0,.4)';el.innerHTML='<span class="mono" style="font-size:11px;letter-spacing:.16em;color:var(--ac)">ใบสมัครใหม่</span><br><b>'+esc(r.full_name)+'</b><br><span style="color:var(--mu);font-size:13px">'+esc(r.course)+'</span>';el.onclick=function(){open(r.id);el.remove()};$('toasts').appendChild(el);setTimeout(function(){el.remove()},12000);beep();
+    if('Notification'in window&&Notification.permission==='granted'){try{new Notification('ใบสมัครใหม่ · TCT',{body:r.full_name+' – '+r.course,icon:'logo.png'})}catch(e){}}}
+
+  // ---------- render ----------
+  function render(){
+    var unseen=list.filter(function(r){return!r.seen}).length;
+    $('newCount').textContent=unseen;document.title=(unseen?'('+unseen+') ':'')+'หลังบ้าน TCT · ใบสมัคร';
+    var counts={'ทั้งหมด':list.length};STATUSES.forEach(function(s){counts[s]=list.filter(function(r){return r.status===s}).length});
+    $('stats').innerHTML=['ทั้งหมด'].concat(STATUSES).map(function(s){var on=filter===s;return '<button class="btn" data-f="'+esc(s)+'" style="border-radius:14px;padding:14px 16px;text-align:left;background:'+(on?'rgba(227,197,101,.1)':'var(--s1)')+';border-color:'+(on?'var(--ac)':'var(--line)')+'"><span style="display:block;font-size:13px;color:var(--mu)">'+esc(s)+'</span><span class="mono" style="font-size:26px;font-weight:600;color:'+(on?'var(--ac)':'var(--tx)')+'">'+counts[s]+'</span></button>'}).join('');
+    var courses=Array.from(new Set(list.map(function(r){return r.course}))).sort(),fc=$('fCourse'),cur=fc.value;
+    fc.innerHTML='<option value="">ทุกคอร์ส</option>'+courses.map(function(c){return'<option'+(c===cur?' selected':'')+'>'+esc(c)+'</option>'}).join('');
+    var q=$('q').value.trim().toLowerCase();
+    var rows=list.filter(function(r){return(filter==='ทั้งหมด'||r.status===filter)&&(!fc.value||r.course===fc.value)&&(!q||[r.full_name,r.phone,r.line_id,r.student_code].join(' ').toLowerCase().indexOf(q)>-1)});
+    $('empty').classList.toggle('hide',rows.length>0);
+    $('rows').innerHTML=rows.map(function(r){var sel=current&&current.id===r.id;return '<tr data-id="'+r.id+'" tabindex="0" style="cursor:pointer;border-top:1px solid var(--line);background:'+(sel?'rgba(227,197,101,.07)':'transparent')+'"><td style="padding:14px 16px;white-space:nowrap;color:var(--mu);font-size:14px">'+(r.seen?'':'<span aria-label="ยังไม่เปิดดู" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-right:8px"></span>')+dt(r.created_at,true)+'</td><td style="padding:14px 16px;font-weight:'+(r.seen?'400':'600')+'">'+esc(r.full_name)+'<div style="font-size:13px;color:var(--mu)">'+esc(r.phone)+'</div></td><td style="padding:14px 16px">'+esc(r.course)+'<div style="font-size:13px;color:var(--mu)">'+esc(r.bike_option||'')+'</div></td><td style="padding:14px 16px;white-space:nowrap">'+dt(r.preferred_date)+'</td><td style="padding:14px 16px">'+pill(r.status)+'</td></tr>'}).join('');
+  }
+  function renderDetail(){
+    var r=current,el=$('detail');if(!r){el.innerHTML='<p style="margin:0;color:var(--mu)">เลือกใบสมัครทางซ้ายเพื่อดูรายละเอียด</p>';return}
+    var tel=(r.phone||'').replace(/[^\d+]/g,'');
+    function row(k,v){return '<div style="display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid var(--line)"><span style="color:var(--mu)">'+k+'</span><span style="text-align:right">'+v+'</span></div>'}
+    el.innerHTML='<p class="mono" style="margin:0 0 6px;font-size:12px;letter-spacing:.16em;color:var(--ac)">ใบสมัคร #'+r.id+'</p>'+
+      '<h2 style="font-size:26px;margin-bottom:4px">'+esc(r.full_name)+'</h2><p style="margin:0 0 18px;color:var(--mu);font-size:14px">สมัครเมื่อ '+dt(r.created_at,true)+'</p>'+
+      '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px"><a class="btn pri" style="text-decoration:none" href="tel:'+esc(tel)+'">โทร '+esc(r.phone)+'</a>'+(r.line_id?'<a class="btn" style="text-decoration:none;color:var(--tx)" href="https://line.me/ti/p/~'+encodeURIComponent(r.line_id)+'" target="_blank" rel="noopener">LINE '+esc(r.line_id)+'</a>':'')+'</div>'+
+      row('คอร์ส',esc(r.course))+row('รถที่ใช้เรียน',esc(r.bike_option||'-'))+row('รุ่นรถ',esc(r.bike_model||'-'))+row('วันที่อยากเรียน',dt(r.preferred_date))+
+      row('รหัสนักเรียน',r.student_code?'<b class="mono" style="color:var(--ac);font-size:17px">'+esc(r.student_code)+'</b>':'<button id="issue" class="btn" style="padding:6px 14px">ออกรหัสนักเรียน</button>')+
+      '<div style="padding-top:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:12px">'+
+      '<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;color:#D8D3CA">สถานะ<select id="st">'+STATUSES.map(function(s){return'<option'+(s===r.status?' selected':'')+'>'+s+'</option>'}).join('')+'</select></label>'+
+      '<label style="display:flex;flex-direction:column;gap:6px;font-size:14px;color:#D8D3CA">โน้ตทีมงาน<textarea id="note" rows="4" placeholder="เช่น โทรแล้ว ลูกค้าขอเลื่อนเป็นรอบ มี.ค.">'+esc(r.admin_note||'')+'</textarea></label>'+
+      '<button id="save" class="btn pri" style="padding:12px">บันทึก</button><p id="saveMsg" role="status" style="margin:0;font-size:14px;color:var(--mu)"></p></div>';
+    $('save').onclick=save;var b=$('issue');if(b)b.onclick=issue;
+  }
+
+  // ---------- data ----------
+  function upd(id,patch){list=list.map(function(r){return r.id===id?Object.assign({},r,patch):r});if(current&&current.id===id)current=Object.assign({},current,patch)}
+  function open(id){current=list.find(function(r){return r.id===id})||null;if(current&&!current.seen){upd(id,{seen:true});if(sb)sb.from('applications').update({seen:true}).eq('id',id).then(function(){})}render();renderDetail()}
+  function save(){var id=current.id,patch={status:$('st').value,admin_note:$('note').value.trim()||null};$('saveMsg').textContent='กำลังบันทึก...';
+    (sb?sb.from('applications').update(patch).eq('id',id):Promise.resolve({})).then(function(res){if(res.error)throw res.error;upd(id,patch);render();renderDetail();$('saveMsg').textContent='บันทึกแล้ว ✓'}).catch(function(e){$('saveMsg').textContent='บันทึกไม่สำเร็จ: '+(e.message||e)})}
+  function issue(){var id=current.id;
+    (sb?sb.rpc('issue_student_code',{app_id:id}):Promise.resolve({data:'TCT-2027-'+String(id).padStart(4,'0')})).then(function(res){if(res.error)throw res.error;upd(id,{student_code:res.data});render();renderDetail()}).catch(function(e){alert('ออกรหัสไม่สำเร็จ: '+(e.message||e))})}
+  function load(){return sb.from('applications').select('*').order('created_at',{ascending:false}).limit(1000).then(function(res){if(res.error)throw res.error;list=res.data;render();if(current)open(current.id)})}
+
+  // ---------- events ----------
+  $('stats').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(b){filter=b.getAttribute('data-f');render()}});
+  $('rows').addEventListener('click',function(e){var tr=e.target.closest('tr[data-id]');if(tr)open(+tr.getAttribute('data-id'))});
+  $('rows').addEventListener('keydown',function(e){if(e.key==='Enter'){var tr=e.target.closest('tr[data-id]');if(tr)open(+tr.getAttribute('data-id'))}});
+  $('q').addEventListener('input',render);$('fCourse').addEventListener('change',render);
+  $('bell').onclick=function(){filter='ทั้งหมด';$('q').value='';render();var r=list.find(function(x){return!x.seen});if(r)open(r.id);if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()};
+
+  function startApp(email){
+    $('login').classList.add('hide');$('app').classList.remove('hide');$('who').textContent=email||'';
+    if(DEMO){$('demoTag').classList.remove('hide');$('logout').classList.add('hide');
+      var now=Date.now();list=[
+        {id:3,created_at:new Date(now-12*60000).toISOString(),full_name:'สมชาย ใจกล้า',phone:'081-234-5678',line_id:'somchai.adv',course:'คลาสกลุ่ม Lv.1+',bike_option:'ใช้รถตัวเอง',preferred_date:'2027-01-23',bike_model:'BMW R1250GS',status:'ใหม่',seen:false,admin_note:null,student_code:null},
+        {id:2,created_at:new Date(now-26*3600000).toISOString(),full_name:'วิภาวดี ทองดี',phone:'089-555-1212',line_id:'wipa.ride',course:'Beginner Training',bike_option:'เช่ารถ TCT',preferred_date:'2027-01-10',bike_model:null,status:'ติดต่อแล้ว',seen:true,admin_note:'โทรแล้ว รอยืนยันวัน',student_code:null},
+        {id:1,created_at:new Date(now-3*86400000).toISOString(),full_name:'ธนพล ศรีสุข',phone:'062-111-9898',line_id:null,course:'Adventure Training Lv.1+',bike_option:'ใช้รถตัวเอง',preferred_date:'2027-01-05',bike_model:'Honda Transalp 750',status:'ชำระเงินแล้ว',seen:true,admin_note:'โอนแล้ว 12,000',student_code:'TCT-2027-0001'}];
+      render();setTimeout(function(){var r={id:4,created_at:new Date().toISOString(),full_name:'ปิยะพงษ์ (ตัวอย่างแจ้งเตือน)',phone:'095-000-1111',line_id:'piya',course:'Special Technic',bike_option:'ใช้รถตัวเอง',preferred_date:'2027-02-14',bike_model:'KTM 890 Adventure',status:'ใหม่',seen:false,admin_note:null,student_code:null};list.unshift(r);render();toast(r)},4000);return}
+    load().catch(function(e){alert('โหลดข้อมูลไม่ได้: '+(e.message||e)+'\nบัญชีนี้อาจยังไม่ได้เพิ่มเป็นผู้ดูแล')});
+    sb.channel('applications-feed').on('postgres_changes',{event:'INSERT',schema:'public',table:'applications'},function(p){if(!list.some(function(r){return r.id===p.new.id})){list.unshift(p.new);render();toast(p.new)}})
+      .on('postgres_changes',{event:'UPDATE',schema:'public',table:'applications'},function(p){upd(p.new.id,p.new);render()}).subscribe();
+    setInterval(function(){load().catch(function(){})},60000);
+  }
+  $('logout').onclick=function(){sb.auth.signOut().then(function(){location.reload()})};
+  $('loginForm').onsubmit=function(e){e.preventDefault();$('loginMsg').textContent='';
+    sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value}).then(function(res){if(res.error){$('loginMsg').textContent='อีเมลหรือรหัสผ่านไม่ถูกต้อง';return}startApp(res.data.user.email)})};
+
+  if(DEMO){startApp('demo@tct')}else{sb.auth.getSession().then(function(res){var s=res.data.session;if(s)startApp(s.user.email);else $('login').classList.remove('hide')})}
+})();
+</script>
+</body>
+</html>

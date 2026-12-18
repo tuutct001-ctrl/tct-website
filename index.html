@@ -6,6 +6,7 @@
 <title>TCT Adventure Park Thailand | โรงเรียนสอนขี่บิ๊กไบค์แอดเวนเจอร์ ขอนแก่น</title>
 <meta name="description" content="เรียนขี่บิ๊กไบค์แอดเวนเจอร์กับครูตู่ แชมป์ GS Trophy Thailand 2022 ที่สนาม TCT Adventure Park Thailand จ.ขอนแก่น">
 <link rel="icon" href="logo.png">
+<script src="config.js"></script>
 <style>html{scroll-behavior:smooth}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&amp;family=IBM+Plex+Sans+Thai:wght@400;500;600&amp;family=Chakra+Petch:wght@500;600&amp;display=swap" rel="stylesheet">
@@ -482,6 +483,53 @@ details[open] .faq-plus{transform:rotate(45deg)}
     }).filter(Boolean).sort(function (x, y) { return y._t - x._t; }).slice(0, 6);
     if (items.length) document.getElementById('tct-news').innerHTML = items.map(function (i) { return fill('news', i); }).join('');
   }).catch(function () {});
+})();
+
+// ส่งใบสมัครจากหน้าเว็บเข้าฐานข้อมูล Supabase
+(function () {
+  var C = window.TCT_CONFIG || {};
+  var ready = /^https:\/\//.test(C.SUPABASE_URL || '') && (C.SUPABASE_ANON_KEY || '').length > 20;
+  var btn = document.querySelector('#register form button');
+  if (!btn) return;
+  var form = btn.closest('form');
+  var msg = document.createElement('p');
+  msg.setAttribute('role', 'status');
+  msg.style.cssText = 'margin:0;padding:14px 16px;border-radius:12px;font-size:15px;display:none';
+  btn.insertAdjacentElement('afterend', msg);
+  function show(text, ok) {
+    msg.textContent = text;
+    msg.style.display = 'block';
+    msg.style.background = ok ? 'rgba(127,191,142,0.12)' : 'rgba(240,162,122,0.12)';
+    msg.style.color = ok ? '#9FD4A8' : '#F0A27A';
+  }
+  function v(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+  function submit(e) {
+    if (e) e.preventDefault();
+    var data = {
+      full_name: v('f-name'), phone: v('f-phone'), line_id: v('f-line') || null,
+      course: v('f-course'), bike_option: v('f-bike-own') || null,
+      preferred_date: v('f-date') || null, bike_model: v('f-bike') || null
+    };
+    if (!data.full_name || data.phone.replace(/\D/g, '').length < 9) {
+      show('กรุณากรอกชื่อ-นามสกุล และเบอร์โทรให้ถูกต้องครับ', false); return;
+    }
+    if (!ready) { show('ระบบรับใบสมัครยังไม่เปิดใช้งาน ทัก LINE pengjapengja หรือโทร 099-782-3561 ได้เลยครับ', false); return; }
+    btn.disabled = true; var label = btn.textContent; btn.textContent = 'กำลังส่ง...';
+    fetch(C.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/applications', {
+      method: 'POST',
+      headers: { 'apikey': C.SUPABASE_ANON_KEY, 'Authorization': 'Bearer ' + C.SUPABASE_ANON_KEY,
+                 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: JSON.stringify(data)
+    }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      form.reset();
+      show('ส่งใบสมัครเรียบร้อยแล้ว ทีมงาน TCT จะติดต่อกลับโดยเร็วครับ ขอบคุณครับ', true);
+    }).catch(function () {
+      show('ส่งไม่สำเร็จ ลองใหม่อีกครั้ง หรือทัก LINE pengjapengja / โทร 099-782-3561 ครับ', false);
+    }).then(function () { btn.disabled = false; btn.textContent = label; });
+  }
+  btn.addEventListener('click', submit);
+  form.addEventListener('submit', submit);
 })();
 
 </script>
