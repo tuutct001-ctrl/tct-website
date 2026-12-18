@@ -19,6 +19,65 @@ input:focus,select:focus{outline:2px solid #E3C565;outline-offset:1px}
 summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}
 details[open] .faq-plus{transform:rotate(45deg)}
 </style>
+<style id="tct-mobile">
+@media (max-width: 640px) {
+  /* header: logo row + one swipeable menu row */
+  header > div { padding: 10px 18px !important; gap: 8px !important; }
+  header > div > a img { width: 40px !important; height: 40px !important; }
+  header nav { width: 100%; flex-wrap: nowrap !important; overflow-x: auto; gap: 0 18px !important; font-size: 14px !important; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin: 0 -18px; padding: 0 18px; box-sizing: content-box; }
+  header nav::-webkit-scrollbar { display: none; }
+  header nav a { white-space: nowrap; flex: 0 0 auto; }
+  header nav a[href="#register"] { padding: 6px 16px !important; min-height: 36px !important; }
+  /* hero */
+  #top { min-height: 0 !important; }
+  #top > div[style*="padding"] { padding-top: 96px !important; padding-bottom: 8px !important; padding-left: 20px !important; padding-right: 20px !important; }
+  #top h1 { font-size: 36px !important; line-height: 1.18 !important; }
+  #top h1 + p { font-size: 16px !important; margin-top: 18px !important; }
+  #top div[style*="margin-top: 40px"] { margin-top: 28px !important; }
+  #top div[style*="margin-top: 40px"] a { flex: 1 1 auto; text-align: center; padding: 14px 18px !important; font-size: 16px !important; }
+  #top div[style*="margin-top: 88px"] { margin-top: 40px !important; display: grid !important; grid-template-columns: 1fr 1fr; column-gap: 16px; }
+  #top div[style*="margin-top: 88px"] > * { padding: 18px 0 20px !important; min-width: 0; }
+  #top div[style*="margin-top: 88px"] > * > p:first-child { font-size: 21px !important; }
+  #top div[style*="margin-top: 88px"] > * > p + p { font-size: 13px !important; }
+  /* sections: less empty space */
+  [style*="padding: 128px 32px"], [style*="padding: 120px 32px"] { padding: 64px 20px !important; }
+  [style*="padding: 12px 32px"] { padding-left: 20px !important; padding-right: 20px !important; }
+  h2[style*="clamp"] { font-size: 28px !important; line-height: 1.25 !important; }
+  [style*="margin-bottom: 56px"] { margin-bottom: 32px !important; gap: 14px !important; }
+  /* group class */
+  #group { padding: 8px 20px 64px !important; }
+  #group [style*="margin-bottom: 48px"] { margin-bottom: 28px !important; }
+  #group [style*="font-size: 56px"] { font-size: 44px !important; }
+  #group [style*="padding: 8px 14px; border-radius: 999px"] { font-size: 13px !important; padding: 6px 11px !important; }
+  #group [data-tct="chips"] span { padding: 6px 11px !important; font-size: 14px !important; }
+  /* cards: tighter padding */
+  [style*="border-radius: 24px"][style*="padding: 40px"], [style*="border-radius: 20px"][style*="padding: 36px"], [style*="border-radius: 24px"][style*="padding: 36px"] { padding: 24px 20px !important; }
+  /* schedule rows: date + status on top line, title, then price */
+  #tct-schedule > div { display: grid !important; grid-template-columns: 1fr auto; gap: 6px 12px !important; padding: 18px 0 !important; }
+  #tct-schedule > div > div:first-child { grid-column: 1; display: flex; align-items: baseline; gap: 8px; }
+  #tct-schedule > div > div:first-child p:first-child { font-size: 20px !important; }
+  #tct-schedule > div > p:last-child { grid-column: 2; grid-row: 1; align-self: center; }
+  #tct-schedule > div > div:nth-child(2) { grid-column: 1 / -1; }
+  #tct-schedule > div > p:nth-child(3) { grid-column: 1 / -1; text-align: left !important; font-size: 16px !important; color: #E3C565; }
+  #tct-schedule > div > p:nth-child(3):empty { display: none; }
+  #news { padding: 56px 20px 0 !important; }
+  #news > div:not(:first-child) > * { padding: 24px 22px !important; }
+  #perks [style*="border-radius: 28px"] { padding: 28px 22px !important; border-radius: 22px !important; }
+  [style*="gap: 56px 72px"] { gap: 36px !important; }
+  #register form, #register [style*="border-radius: 24px"] { padding: 22px 18px !important; }
+  #contact > div { padding-bottom: 56px !important; }
+  header { position: sticky; }
+  header nav a[href="#register"] { position: absolute; top: 14px; right: 18px; }
+  header > div > a:first-child { padding-right: 112px; gap: 10px !important; }
+  header > div > a:first-child > span { font-size: 13px !important; letter-spacing: 0.04em !important; white-space: nowrap; }
+  header > div > a:first-child > span > span { font-size: 10px !important; letter-spacing: 0.12em !important; }
+  footer > div { padding-left: 20px !important; padding-right: 20px !important; }
+  /* events gallery */
+  #activities [style*="grid-auto-rows: 260px"] { grid-template-columns: 1fr 1fr !important; grid-auto-rows: 150px !important; gap: 10px !important; }
+  #activities [style*="grid-auto-rows: 260px"] > * { grid-column: span 1 !important; grid-row: span 1 !important; border-radius: 14px !important; }
+  #activities [style*="grid-auto-rows: 260px"] > *:first-child { grid-column: 1 / -1 !important; grid-row: span 2 !important; }
+}
+</style>
 </head>
 <body>
 <div style="background: #0E0E0C; color: #F2EEE6; font-family: 'IBM Plex Sans Thai', sans-serif; font-size: 17px; line-height: 1.7; min-height: 100vh">
