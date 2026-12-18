@@ -358,11 +358,11 @@ details[open] .faq-plus{transform:rotate(45deg)}
 <div style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 8px"><label for="f-line" style="font-size: 14px; font-weight: 500; color: #D8D3CA">LINE ID</label><input id="f-line" type="text" placeholder="LINE ID" style="background: #0E0E0C; border: 1px solid rgba(242,238,230,0.14); border-radius: 12px; padding: 14px 16px; color: #F2EEE6; font-size: 16px"></div>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 20px">
-<div style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 8px"><label for="f-course" style="font-size: 14px; font-weight: 500; color: #D8D3CA">คอร์สที่สนใจ</label><select id="f-course" style="background: #0E0E0C; border: 1px solid rgba(242,238,230,0.14); border-radius: 12px; padding: 14px 16px; color: #F2EEE6; font-size: 16px"><option>Beginner Training</option><option>Basic Training</option><option>Adventure Training Lv.1+</option><option>Adventure Training Lv.2+</option><option>Special Technic</option><option>คลาสกลุ่ม Lv.1+</option><option>ยังไม่แน่ใจ ขอคำแนะนำ</option></select></div>
+<div style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 8px"><label for="f-course" style="font-size: 14px; font-weight: 500; color: #D8D3CA">คอร์สที่สนใจ</label><select id="f-course" style="background: #0E0E0C; border: 1px solid rgba(242,238,230,0.14); border-radius: 12px; padding: 14px 16px; color: #F2EEE6; font-size: 16px"><optgroup label="คลาสกลุ่ม (เลือกรอบที่เปิดรับ)"><option>คลาสกลุ่ม Lv.1+</option><option>คลาสกลุ่ม Lv.2+</option></optgroup><optgroup label="Private Training (เลือกวันเรียนเอง)"><option>Beginner Training</option><option>Basic Training</option><option>Adventure Training Lv.1+</option><option>Adventure Training Lv.2+</option><option>Special Technic</option></optgroup><option>ยังไม่แน่ใจ ขอคำแนะนำ</option></select></div>
 <div style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 8px"><label for="f-bike-own" style="font-size: 14px; font-weight: 500; color: #D8D3CA">รถที่ใช้เรียน</label><select id="f-bike-own" style="background: #0E0E0C; border: 1px solid rgba(242,238,230,0.14); border-radius: 12px; padding: 14px 16px; color: #F2EEE6; font-size: 16px"><option>ใช้รถตัวเอง</option><option>เช่ารถ TCT</option></select></div>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 20px">
-<div style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 8px"><label for="f-date" style="font-size: 14px; font-weight: 500; color: #D8D3CA">วันที่อยากเรียน</label><input id="f-date" type="date" style="background: #0E0E0C; border: 1px solid rgba(242,238,230,0.14); border-radius: 12px; padding: 14px 16px; color: #F2EEE6; font-size: 16px; color-scheme: dark"></div>
+<div style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 8px"><label id="f-date-label" for="f-date" style="font-size: 14px; font-weight: 500; color: #D8D3CA">วันที่อยากเรียน</label><input id="f-date" type="date" style="background: #0E0E0C; border: 1px solid rgba(242,238,230,0.14); border-radius: 12px; padding: 14px 16px; color: #F2EEE6; font-size: 16px; color-scheme: dark"><select id="f-round" aria-label="รอบเรียนคลาสกลุ่ม" style="display: none; background: #0E0E0C; border: 1px solid rgba(227,197,101,0.45); border-radius: 12px; padding: 14px 16px; color: #F2EEE6; font-size: 16px"></select></div>
 <div style="flex: 1 1 180px; display: flex; flex-direction: column; gap: 8px"><label for="f-bike" style="font-size: 14px; font-weight: 500; color: #D8D3CA">รุ่นรถ (ถ้าใช้รถตัวเอง)</label><input id="f-bike" type="text" placeholder="ยี่ห้อ / รุ่น / ซีซี" style="background: #0E0E0C; border: 1px solid rgba(242,238,230,0.14); border-radius: 12px; padding: 14px 16px; color: #F2EEE6; font-size: 16px"></div>
 </div>
 <button type="button" style="margin-top: 8px; background: #E3C565; color: #0E0E0C; font-weight: 600; font-size: 17px; border: none; border-radius: 999px; padding: 17px; cursor: pointer">ส่งใบสมัคร</button>
@@ -418,13 +418,14 @@ details[open] .faq-plus{transform:rotate(45deg)}
 </section>
 </div>
 <script>
-// ดึงตารางและข่าวจาก Google Sheets อัตโนมัติ (แก้ข้อมูลที่ Sheet ไม่ต้องแก้ไฟล์นี้)
+window.TCT_ROUNDS = [{"start": "2027-01-23", "end": "2027-01-24", "level": "Lv.1+", "days": "23–24", "month": "ม.ค. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "TCT Adventure Training Lv.1+", "meta": "สนาม TCT ขอนแก่น", "price": "4,900 บาท", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)"}, {"start": "2027-02-20", "end": "2027-02-21", "level": "", "days": "20–21", "month": "ก.พ. 2027", "type": "คลินิก", "typeColor": "#9CC3E6", "title": "TCT Clinic @Bangkok (Training on Tour)", "meta": "กรุงเทพฯ", "price": "สอบถามราคา", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)"}, {"start": "2027-03-13", "end": "2027-03-14", "level": "Lv.1+", "days": "13–14", "month": "มี.ค. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "TCT Adventure Training Lv.1+", "meta": "สนาม TCT ขอนแก่น", "price": "4,900 บาท", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)"}, {"start": "2027-04-03", "end": "2027-04-04", "level": "Lv.1+", "days": "3–4", "month": "เม.ย. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "TCT Adventure Training Lv.1+", "meta": "สนาม TCT ขอนแก่น", "price": "4,900 บาท", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)"}, {"start": "2027-05-01", "end": "2027-05-02", "level": "Lv.1+", "days": "1–2", "month": "พ.ค. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "TCT Adventure Training Lv.1+", "meta": "สนาม TCT ขอนแก่น", "price": "4,900 บาท", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)"}, {"start": "2027-05-29", "end": "2027-05-30", "level": "Lv.2+", "days": "29–30", "month": "พ.ค. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "TCT Adventure Training Lv.2+", "meta": "สนาม TCT ขอนแก่น · ต้องผ่าน Lv.1+ ก่อน", "price": "สอบถามราคา", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)"}, {"start": "2027-06-26", "end": "2027-06-27", "level": "Lv.1+", "days": "26–27", "month": "มิ.ย. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "TCT Adventure Training Lv.1+", "meta": "สนาม TCT ขอนแก่น", "price": "4,900 บาท", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)"}, {"start": "2027-07-24", "end": "2027-07-31", "level": "", "days": "24–31", "month": "ก.ค. 2027", "type": "การแข่งขัน", "typeColor": "#F0A27A", "title": "Red Bull Romaniacs", "meta": "โรมาเนีย · ทีม TCT ร่วมแข่ง", "price": "", "status": "", "statusColor": "#A8A29A", "statusBg": "rgba(0,0,0,0)"}, {"start": "2027-08-14", "end": "2027-08-15", "level": "Lv.1+", "days": "14–15", "month": "ส.ค. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "TCT Adventure Training Lv.1+", "meta": "สนาม TCT ขอนแก่น", "price": "4,900 บาท", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)"}, {"start": "2027-08-28", "end": "2027-08-29", "level": "", "days": "28–29", "month": "ส.ค. 2027", "type": "ทริป", "typeColor": "#9CC3E6", "title": "TCT Bangkok Night Ride", "meta": "กรุงเทพฯ", "price": "สอบถามราคา", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)"}, {"start": "2027-09-11", "end": "2027-09-12", "level": "Lv.1+", "days": "11–12", "month": "ก.ย. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "TCT Adventure Training Lv.1+", "meta": "สนาม TCT ขอนแก่น", "price": "4,900 บาท", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)"}, {"start": "2027-10-02", "end": "2027-10-03", "level": "Lv.1+", "days": "2–3", "month": "ต.ค. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "TCT Adventure Training Lv.1+", "meta": "สนาม TCT ขอนแก่น", "price": "4,900 บาท", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)"}, {"start": "2027-10-30", "end": "2027-10-31", "level": "Lv.2+", "days": "30–31", "month": "ต.ค. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "TCT Adventure Training Lv.2+", "meta": "สนาม TCT ขอนแก่น · ต้องผ่าน Lv.1+ ก่อน", "price": "สอบถามราคา", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)"}, {"start": "2027-12-04", "end": "2027-12-05", "level": "", "days": "4–5", "month": "ธ.ค. 2027", "type": "การแข่งขัน", "typeColor": "#F0A27A", "title": "TCT Trophy Thailand 2027 #5", "meta": "สนาม TCT ขอนแก่น · การแข่งขันทักษะแอดเวนเจอร์ไบค์ประจำปี", "price": "", "status": "เร็วๆ นี้", "statusColor": "#E3C565", "statusBg": "rgba(227,197,101,0.12)"}];
+// ตารางรอบเรียน: ดึงจากหน้าหลังบ้าน (Supabase) · ข่าวสาร: ดึงจาก Google Sheet
 (function () {
   var SHEET_ID = '18TlybCogOUEi1JwE95RqDRL4x_D8rlax3wrHe4d3vcA';
   var TPL = {"schedule": ["item", "<div style=\"display: flex; flex-wrap: wrap; align-items: center; gap: 12px 32px; padding: 22px 4px; border-bottom: 1px solid rgba(242,238,230,0.08)\">\n<div style=\"flex: 0 0 150px\"><p style=\"margin: 0; font-family: 'Chakra Petch', sans-serif; font-size: 24px; font-weight: 600; line-height: 1.2\">{{item.days}}</p><p style=\"margin: 0; font-size: 14px; color: #A8A29A\">{{item.month}}</p></div>\n<div style=\"flex: 1 1 300px; min-width: 0\"><p style=\"margin: 0; font-family: 'Chakra Petch', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; color: {{item.typeColor}}\">{{item.type}}</p><h3 style=\"margin: 2px 0 0; font-size: 19px; font-weight: 600; line-height: 1.4\">{{item.title}}</h3><p style=\"margin: 2px 0 0; font-size: 15px; color: #A8A29A\">{{item.meta}}</p></div>\n<p style=\"flex: 0 0 130px; margin: 0; font-family: 'Chakra Petch', sans-serif; font-size: 18px; font-weight: 600; text-align: right\">{{item.price}}</p>\n<p style=\"flex: 0 0 120px; margin: 0; text-align: right\"><span style=\"display: inline-block; font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; color: {{item.statusColor}}; background: {{item.statusBg}}\">{{item.status}}</span></p>\n</div>"], "news": ["n", "<a href=\"{{n.link}}\" style=\"display: block; text-decoration: none; color: #F2EEE6; background: #1B1A17; border: 1px solid rgba(242,238,230,0.08); border-radius: 20px; padding: 28px\"><p style=\"margin: 0 0 10px; font-family: 'Chakra Petch', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; color: #E3C565\">{{n.date}}</p><h3 style=\"margin: 0 0 8px; font-size: 21px; font-weight: 600; line-height: 1.4\">{{n.title}}</h3><p style=\"margin: 0; color: #A8A29A; font-size: 16px\">{{n.text}}</p></a>"]};
   var TM = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
   var COL = {'คลาสเรียน':'#E3C565','การแข่งขัน':'#F0A27A','ทริป':'#9CC3E6','คลินิก':'#9CC3E6'};
-  var ST = {'เปิดรับสมัคร':['#9FD4A8','rgba(127,191,142,0.12)'],'ใกล้เต็ม':['#E3C565','rgba(227,197,101,0.12)'],'เต็มแล้ว':['#F0A27A','rgba(240,162,122,0.12)'],'ยกเลิก':['#A8A29A','rgba(168,162,154,0.12)'],'เร็วๆ นี้':['#E3C565','rgba(227,197,101,0.12)']};
+  var ST = {'เปิดรับสมัคร':['#9FD4A8','rgba(127,191,142,0.12)'],'ใกล้เต็ม':['#E3C565','rgba(227,197,101,0.12)'],'เต็มแล้ว':['#F0A27A','rgba(240,162,122,0.12)'],'ยกเลิก':['#A8A29A','rgba(168,162,154,0.12)'],'เร็วๆ นี้':['#E3C565','rgba(227,197,101,0.12)'],'ปิดรับสมัคร':['#A8A29A','rgba(168,162,154,0.12)']};
   function url(sheet) { return 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:csv&headers=1&sheet=' + encodeURIComponent(sheet); }
   function parseCSV(t) {
     var rows = [], row = [], f = '', q = false;
@@ -459,23 +460,60 @@ details[open] .faq-plus{transform:rotate(45deg)}
       return rows.map(function (r) { var o = {}; h.forEach(function (k, i) { o[k] = (r[i] || '').trim(); }); return o; });
     });
   }
+  function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   var today = new Date(); today.setHours(0, 0, 0, 0);
-  load('ตาราง').then(function (rows) {
-    var items = rows.map(function (r) {
-      var a = toDate(r['วันเริ่ม']), b = toDate(r['วันสิ้นสุด']) || a;
-      if (!a || r['แสดงบนเว็บ'] === 'ซ่อน' || b < today) return null;
-      var days = a.getTime() === b.getTime() ? '' + a.getDate() : a.getDate() + '–' + b.getDate();
-      var month = (a.getMonth() === b.getMonth() ? TM[b.getMonth()] : TM[a.getMonth()] + '–' + TM[b.getMonth()]) + ' ' + b.getFullYear();
-      var p = (r['ราคา'] || '').replace(/[^\d.]/g, '');
-      var typ = r['ประเภท'];
-      return { _t: a.getTime(), days: days, month: month, type: typ, typeColor: COL[typ] || '#CFCAC2',
-        title: r['ชื่อ'] + (r['ระดับ'] ? ' ' + r['ระดับ'] : ''),
-        meta: [r['สถานที่'], r['รายละเอียด']].filter(Boolean).join(' · '),
-        price: p ? Number(p).toLocaleString('en-US') + ' บาท' : (typ === 'การแข่งขัน' ? '' : 'สอบถามราคา'),
-        status: r['สถานะ'], statusColor: (ST[r['สถานะ']] || ['#A8A29A'])[0], statusBg: (ST[r['สถานะ']] || [0,'rgba(0,0,0,0)'])[1] };
-    }).filter(Boolean).sort(function (x, y) { return x._t - y._t; });
-    if (items.length) document.getElementById('tct-schedule').innerHTML = items.map(function (i) { return fill('schedule', i); }).join('');
-  }).catch(function () {});
+  function fmt(a, b, o) {
+    var days = a.getTime() === b.getTime() ? '' + a.getDate() : a.getDate() + '–' + b.getDate();
+    var month = (a.getMonth() === b.getMonth() ? TM[b.getMonth()] : TM[a.getMonth()] + '–' + TM[b.getMonth()]) + ' ' + b.getFullYear();
+    var p = o.price == null ? '' : String(o.price).replace(/[^\d.]/g, '');
+    var st = o.status || '';
+    return { _t: a.getTime(), id: o.id || '', start: iso(a), end: iso(b), level: o.level || '', time: o.time || '', days: days, month: month,
+      type: o.type, typeColor: COL[o.type] || '#CFCAC2',
+      title: o.title + (o.level ? ' ' + o.level : ''),
+      meta: [o.time ? 'เริ่ม ' + o.time + ' น.' : '', o.location, o.detail].filter(Boolean).join(' · '),
+      price: p ? Number(p).toLocaleString('en-US') + ' บาท' : (o.type === 'การแข่งขัน' ? '' : 'สอบถามราคา'),
+      status: st, statusColor: (ST[st] || ['#A8A29A'])[0], statusBg: (ST[st] || [0, 'rgba(0,0,0,0)'])[1] };
+  }
+  function show(items) {
+    items = items.filter(Boolean).sort(function (x, y) { return x._t - y._t; });
+    window.TCT_ROUNDS = items; document.dispatchEvent(new Event('tct-rounds'));
+    var box = document.getElementById('tct-schedule');
+    if (box) box.innerHTML = items.length ? items.map(function (i) { return fill('schedule', i); }).join('')
+      : '<p style="margin:0;padding:24px 0;color:#A8A29A">ยังไม่มีรอบที่ประกาศ ติดตามได้ที่เพจ TCT Thailand</p>';
+  }
+  // 1) ตารางจากหน้าหลังบ้าน (ฐานข้อมูล Supabase)
+  function fromDb() {
+    var C = window.TCT_CONFIG || {};
+    if (!/^https:\/\//.test(C.SUPABASE_URL || '') || (C.SUPABASE_ANON_KEY || '').length < 20) return Promise.reject(0);
+    var base = C.SUPABASE_URL.replace(/\/$/, ''), h = { apikey: C.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + C.SUPABASE_ANON_KEY };
+    var t = iso(today);
+    var q1 = fetch(base + '/rest/v1/rounds?select=*&visible=eq.true&or=(end_date.gte.' + t + ',and(end_date.is.null,start_date.gte.' + t + '))&order=start_date', { headers: h })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); });
+    var q2 = fetch(base + '/rest/v1/rpc/round_taken', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, h), body: '{}' })
+      .then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
+    return Promise.all([q1, q2]).then(function (res) {
+      var taken = {}; (res[1] || []).forEach(function (x) { taken[x.round_id] = x.taken; });
+      return res[0].map(function (r) {
+        var a = toDate(r.start_date), b = toDate(r.end_date) || a, st = r.status, n = taken[r.id] || 0;
+        if (r.seats && st !== 'ยกเลิก' && st !== 'ปิดรับสมัคร') {
+          if (n >= r.seats) st = 'เต็มแล้ว';
+          else if (st === 'เปิดรับสมัคร' && r.seats - n <= 3) st = 'ใกล้เต็ม';
+        }
+        return fmt(a, b, { id: r.id, type: r.type, level: r.level, title: r.title, time: r.start_time, location: r.location, detail: r.detail, price: r.price, status: st });
+      });
+    });
+  }
+  // 2) สำรอง: Google Sheet เดิม
+  function fromSheet() {
+    return load('ตาราง').then(function (rows) {
+      return rows.map(function (r) {
+        var a = toDate(r['วันเริ่ม']), b = toDate(r['วันสิ้นสุด']) || a;
+        if (!a || r['แสดงบนเว็บ'] === 'ซ่อน' || b < today) return null;
+        return fmt(a, b, { type: r['ประเภท'], level: r['ระดับ'], title: r['ชื่อ'], location: r['สถานที่'], detail: r['รายละเอียด'], price: r['ราคา'], status: r['สถานะ'] });
+      });
+    });
+  }
+  fromDb().then(show, function () { return fromSheet().then(function (items) { if (items.filter(Boolean).length) show(items); }); }).catch(function () {});
   load('ข่าวสาร').then(function (rows) {
     var items = rows.map(function (r) {
       var a = toDate(r['วันที่']); if (!a || r['แสดงบนเว็บ'] === 'ซ่อน') return null;
@@ -492,6 +530,10 @@ details[open] .faq-plus{transform:rotate(45deg)}
   var btn = document.querySelector('#register form button');
   if (!btn) return;
   var form = btn.closest('form');
+  var course = document.getElementById('f-course');
+  var date = document.getElementById('f-date');
+  var round = document.getElementById('f-round');
+  var dateLabel = document.getElementById('f-date-label');
   var msg = document.createElement('p');
   msg.setAttribute('role', 'status');
   msg.style.cssText = 'margin:0;padding:14px 16px;border-radius:12px;font-size:15px;display:none';
@@ -503,15 +545,58 @@ details[open] .faq-plus{transform:rotate(45deg)}
     msg.style.color = ok ? '#9FD4A8' : '#F0A27A';
   }
   function v(id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+  // ---------- วันเรียน: คลาสกลุ่ม = เลือกรอบที่เปิด, Private = เลือกวันเอง ----------
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function todayIso(add) { var d = new Date(); d.setDate(d.getDate() + (add || 0)); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  if (date) date.min = todayIso(1);
+  function groupLevel() { var m = (course.value || '').match(/^คลาสกลุ่ม\s*(Lv\.\d\+)/); return m ? m[1] : null; }
+  function openRounds(level) {
+    var t = todayIso(0);
+    return (window.TCT_ROUNDS || []).filter(function (r) {
+      return r.type === 'คลาสเรียน' && r.level === level && r.end >= t && ['เต็มแล้ว','ยกเลิก','ปิดรับสมัคร'].indexOf(r.status) < 0;
+    }).sort(function (a, b) { return a.start < b.start ? -1 : 1; });
+  }
+  function syncDateField() {
+    if (!round || !date) return;
+    var level = groupLevel();
+    if (!level) {
+      round.style.display = 'none'; date.style.display = '';
+      if (dateLabel) { dateLabel.textContent = 'วันที่อยากเรียน'; dateLabel.htmlFor = 'f-date'; }
+      return;
+    }
+    var keep = round.value, list = openRounds(level);
+    round.innerHTML = list.length
+      ? list.map(function (r) { return '<option value="' + r.start + '" data-id="' + (r.id || '') + '">' + r.days + ' ' + r.month + (r.time ? ' · ' + r.time + ' น.' : '') + (r.status && r.status !== 'เปิดรับสมัคร' ? ' · ' + r.status : '') + '</option>'; }).join('')
+      : '<option value="">ยังไม่มีรอบที่เปิดรับ ทีมงานจะแจ้งรอบถัดไป</option>';
+    if (keep && list.some(function (r) { return r.start === keep; })) round.value = keep;
+    date.style.display = 'none'; round.style.display = '';
+    if (dateLabel) { dateLabel.textContent = 'รอบเรียนคลาสกลุ่ม ' + level; dateLabel.htmlFor = 'f-round'; }
+  }
+  if (course) course.addEventListener('change', syncDateField);
+  document.addEventListener('tct-rounds', syncDateField);
+  // ปุ่มจองในส่วนคลาสกลุ่ม: เลือกคลาสกลุ่ม Lv.1+ ให้อัตโนมัติ
+  Array.prototype.forEach.call(document.querySelectorAll('#group a[href="#register"]'), function (a) {
+    a.addEventListener('click', function () { if (course) { course.value = 'คลาสกลุ่ม Lv.1+'; syncDateField(); } });
+  });
+  syncDateField();
+
   function submit(e) {
     if (e) e.preventDefault();
+    var isGroup = !!groupLevel();
     var data = {
       full_name: v('f-name'), phone: v('f-phone'), line_id: v('f-line') || null,
       course: v('f-course'), bike_option: v('f-bike-own') || null,
-      preferred_date: v('f-date') || null, bike_model: v('f-bike') || null
+      preferred_date: (isGroup ? v('f-round') : v('f-date')) || null, bike_model: v('f-bike') || null
     };
+    var opt = isGroup && round && round.selectedOptions[0];
+    if (opt && opt.getAttribute('data-id')) data.round_id = +opt.getAttribute('data-id');
+    if (isGroup && !data.preferred_date) { show('ตอนนี้ยังไม่มีรอบคลาสกลุ่มที่เปิดรับ ทัก LINE pengjapengja เพื่อจองรอบถัดไปได้เลยครับ', false); return; }
     if (!data.full_name || data.phone.replace(/\D/g, '').length < 9) {
       show('กรุณากรอกชื่อ-นามสกุล และเบอร์โทรให้ถูกต้องครับ', false); return;
+    }
+    if (!isGroup && data.preferred_date && data.preferred_date < todayIso(1)) {
+      show('กรุณาเลือกวันเรียนตั้งแต่พรุ่งนี้เป็นต้นไปครับ', false); return;
     }
     if (!ready) { show('ระบบรับใบสมัครยังไม่เปิดใช้งาน ทัก LINE pengjapengja หรือโทร 099-782-3561 ได้เลยครับ', false); return; }
     btn.disabled = true; var label = btn.textContent; btn.textContent = 'กำลังส่ง...';
@@ -522,7 +607,7 @@ details[open] .faq-plus{transform:rotate(45deg)}
       body: JSON.stringify(data)
     }).then(function (r) {
       if (!r.ok) throw new Error(r.status);
-      form.reset();
+      form.reset(); syncDateField();
       show('ส่งใบสมัครเรียบร้อยแล้ว ทีมงาน TCT จะติดต่อกลับโดยเร็วครับ ขอบคุณครับ', true);
     }).catch(function () {
       show('ส่งไม่สำเร็จ ลองใหม่อีกครั้ง หรือทัก LINE pengjapengja / โทร 099-782-3561 ครับ', false);
