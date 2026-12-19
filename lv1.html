@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Adventure Training Lv.1+ คลาสกลุ่ม 2 วัน | TCT Adventure Park Thailand</title>
+<meta name="description" content="กำหนดการเรียน Adventure Training Lv.1+ คลาสกลุ่ม 2 วัน ที่สนาม TCT Adventure Park Thailand ขอนแก่น สอนโดยครูตู่">
+<link rel="icon" href="logo.png">
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&amp;family=IBM+Plex+Sans+Thai:wght@400;500;600&amp;family=Chakra+Petch:wght@500;600&amp;display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#0E0E0C;color:#F2EEE6;font-family:'IBM Plex Sans Thai',sans-serif;font-size:16px;line-height:1.6}
+a{color:#E3C565}a:hover{color:#F3DD94}
+h1,h2,h3{font-family:'Anuphan',sans-serif;letter-spacing:-0.01em;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.eyebrow{margin:0 0 10px;font-family:'Chakra Petch',sans-serif;font-size:13px;font-weight:600;letter-spacing:.18em;color:#E3C565;text-transform:uppercase}
+.btn{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;text-decoration:none;border-radius:999px;padding:14px 26px;font-size:16px}
+.btn-gold{background:#E3C565;color:#14130F}.btn-gold:hover{background:#F3DD94;color:#14130F}
+.btn-line{border:1px solid rgba(242,238,230,0.22);color:#F2EEE6}.btn-line:hover{border-color:#E3C565;color:#E3C565}
+header{position:sticky;top:0;z-index:20;background:rgba(14,14,12,0.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(242,238,230,0.08)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:68px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:#F2EEE6}
+.brand img{width:40px;height:40px;border-radius:50%}
+.brand b{display:block;font-family:'Chakra Petch',sans-serif;font-size:15px;letter-spacing:.06em}
+.brand small{display:block;font-size:11px;letter-spacing:.16em;color:#A8A29A}
+.back{font-size:15px;color:#D8D3CA;text-decoration:none}.back:hover{color:#E3C565}
+.hero{position:relative;min-height:560px;display:flex;align-items:flex-end;overflow:hidden}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0E0E0C 0%,rgba(14,14,12,0.7) 35%,rgba(14,14,12,0.15) 75%),linear-gradient(90deg,rgba(14,14,12,0.75) 0%,rgba(14,14,12,0) 60%)}
+.hero .wrap{position:relative;z-index:1;padding-bottom:56px;width:100%}
+.hero h1{font-size:clamp(38px,5vw,66px);line-height:1.08;max-width:760px}
+.hero p.lead{max-width:600px;color:#D8D3CA;font-size:18px;margin:18px 0 0}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.fact{font-size:14px;color:#D8D3CA;background:rgba(14,14,12,0.6);border:1px solid rgba(242,238,230,0.14);padding:7px 14px;border-radius:999px}
+section{padding:72px 0}
+.grid-top{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(280px,1fr);gap:28px;align-items:start}
+.card{background:#1B1A17;border:1px solid rgba(242,238,230,0.08);border-radius:20px;padding:30px}
+.price-card{position:sticky;top:92px;border-color:rgba(227,197,101,0.45)}
+.price{font-family:'Chakra Petch',sans-serif;font-size:46px;font-weight:600;line-height:1;margin:6px 0 0}
+.muted{color:#A8A29A}
+.small{font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{font-family:'Chakra Petch',sans-serif;font-weight:600;font-size:15px;padding:7px 12px;border-radius:10px;border:1px solid rgba(242,238,230,0.16);color:#D8D3CA}
+.chip.first{border-color:#E3C565;color:#E3C565}
+h2{font-size:clamp(28px,3.4vw,40px);line-height:1.2}
+.days{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:36px}
+.day h3{font-size:24px;margin-bottom:6px}
+.tl{list-style:none;margin:18px 0 0;padding:0}
+.tl li{display:grid;grid-template-columns:72px 1fr;gap:16px;padding:14px 0;border-top:1px solid rgba(242,238,230,0.08)}
+.tl time{font-family:'Chakra Petch',sans-serif;font-weight:600;font-size:17px;color:#E3C565}
+.tl b{display:block;font-weight:600;color:#F2EEE6}
+.tl span{display:block;font-size:14px;color:#A8A29A;margin-top:2px}
+.tl li.break time{color:#A8A29A}.tl li.break b{color:#A8A29A;font-weight:500}
+.incl{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.incl span{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:#D8D3CA;background:rgba(242,238,230,0.05);border:1px solid rgba(242,238,230,0.1);padding:8px 14px;border-radius:999px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.list{list-style:none;margin:14px 0 0;padding:0}
+.list li{padding:10px 0 10px 28px;border-top:1px solid rgba(242,238,230,0.08);position:relative;color:#D8D3CA}
+.list li:before{content:"";position:absolute;left:4px;top:19px;width:8px;height:8px;border-radius:50%;background:#E3C565}
+.photos{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-top:28px}
+.photos img{width:100%;height:100%;min-height:240px;object-fit:cover;border-radius:18px;display:block}
+.cta{text-align:center;background:linear-gradient(180deg,#1B1A17,#14130F);border-top:1px solid rgba(242,238,230,0.08)}
+footer{padding:28px 0 40px;color:#7E786F;font-size:14px;text-align:center}
+@media (max-width:860px){
+  .grid-top,.days,.two,.photos{grid-template-columns:1fr}
+  .price-card{position:static;order:-1}
+  .hero{min-height:500px}
+  section{padding:52px 0}
+}
+@media (max-width:480px){
+  .wrap{padding:0 18px}
+  .card{padding:22px}
+  .tl li{grid-template-columns:58px 1fr;gap:12px}
+  .back{display:none}
+  .brand b{font-size:13px}.brand small{font-size:10px;letter-spacing:.1em}.brand img{width:34px;height:34px}
+  .hero p.lead{font-size:16px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="./"><img src="logo.png" alt=""><span><b>TCT ADVENTURE PARK</b><small>THAILAND · KHON KAEN</small></span></a>
+  <div style="display:flex;align-items:center;gap:18px"><a class="back" href="./">← กลับหน้าหลัก</a><a class="btn btn-gold" style="padding:10px 20px;font-size:15px" href="./#register">สมัครเรียน</a></div>
+</div></header>
+
+<div class="hero">
+  <img data-slot="group1" src="group-main.jpg" alt="นักเรียนคลาสกลุ่ม Adventure Training Lv.1+ ฝึกขี่ในสนาม TCT">
+  <div class="wrap">
+    <p class="eyebrow">คลาสกลุ่ม · 2 วัน</p>
+    <h1>Adventure Training Lv.1+</h1>
+    <p class="lead">คอร์สเริ่มต้นสำหรับคนที่อยากขี่บิ๊กไบค์แอดเวนเจอร์ออฟโรดอย่างมั่นใจ วันแรกปูพื้นฐานให้แน่น วันที่สองลงสนามจริงทดสอบฐาน สอนโดยครูตู่ที่สนาม TCT ขอนแก่น</p>
+    <div class="facts"><span class="fact">2 วัน</span><span class="fact">เริ่ม 09:00 น.</span><span class="fact">สนาม TCT ขอนแก่น</span><span class="fact">ใช้รถตัวเอง หรือเช่ารถ TCT</span></div>
+  </div>
+</div>
+
+<section style="padding-top:48px"><div class="wrap grid-top">
+  <div>
+    <p class="eyebrow">กำหนดการ</p>
+    <h2>เรียนอะไร ช่วงเวลาไหน</h2>
+    <p class="muted" style="margin:12px 0 0">เวลาอาจปรับตามสภาพอากาศและจำนวนผู้เรียน ครูจะแจ้งในกลุ่มไลน์ของรอบก่อนวันเรียน</p>
+    <div class="days">
+      <div class="card day">
+        <p class="eyebrow" style="margin-bottom:4px">Day 1</p>
+        <h3>ปูพื้นฐานให้แน่น</h3>
+        <ul class="tl">
+          <li><time>08:30</time><div><b>ลงทะเบียน</b><span>รับเสื้อ TCT Jersey เครื่องดื่ม และแนะนำตัว</span></div></li>
+          <li><time>09:00</time><div><b>ปรับตั้งตัวรถให้พร้อมก่อนลงฝึก</b><span>กติกาความปลอดภัย เช็กลมยาง ตั้งแฮนด์ คันเบรก คันเกียร์</span></div></li>
+          <li><time>09:45</time><div><b>ท่ายืนขี่และการทรงตัวที่ถูกต้อง</b></div></li>
+          <li><time>10:45</time><div><b>ควบคุมรถความเร็วต่ำและขี่ผ่านพื้นที่แคบ</b></div></li>
+          <li class="break"><time>12:00</time><div><b>พักรับประทานอาหารกลางวัน</b></div></li>
+          <li><time>13:00</time><div><b>ยกรถเมื่อล้ม และตั้งหลักออกตัวใหม่อย่างมั่นใจ</b></div></li>
+          <li><time>14:30</time><div><b>ขี่ผ่านพื้นที่นุ่ม ขี่ผ่านทราย</b></div></li>
+          <li><time>16:30</time><div><b>สรุปบทเรียนวันแรก</b><span>ครูให้คำแนะนำรายคน</span></div></li>
+        </ul>
+      </div>
+      <div class="card day">
+        <p class="eyebrow" style="margin-bottom:4px">Day 2</p>
+        <h3>ลงสนามจริง ทดสอบฐาน</h3>
+        <ul class="tl">
+          <li><time>08:30</time><div><b>วอร์มอัพ ทบทวนพื้นฐานวันแรก</b></div></li>
+          <li><time>09:00</time><div><b>ขึ้น-ลงเนินและทางลาดชัน</b></div></li>
+          <li><time>10:30</time><div><b>ฝึกเลี้ยวต่อเนื่องสไตล์ GS Garage</b></div></li>
+          <li class="break"><time>12:00</time><div><b>พักรับประทานอาหารกลางวัน</b></div></li>
+          <li><time>13:00</time><div><b>เรียนรู้การเบรกและเบรกสไลด์อย่างแม่นยำ</b></div></li>
+          <li><time>14:30</time><div><b>วิ่งเส้นทางจริงนอกสนาม</b></div></li>
+          <li><time>16:30</time><div><b>มอบใบประกาศนียบัตร</b><span>ถ่ายรูปร่วมกัน</span></div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <aside class="card price-card">
+    <p class="muted small" style="margin:0">ราคาต่อคน · 2 วัน</p>
+    <p class="price" data-tct="price">฿4,900</p>
+    <div style="margin-top:22px;padding-top:18px;border-top:1px solid rgba(242,238,230,0.08)">
+      <p class="muted small" style="margin:0">รอบถัดไป</p>
+      <p style="margin:4px 0 0;font-family:'Chakra Petch',sans-serif;font-size:24px;font-weight:600" data-tct="next-full">23–24 ม.ค. 2027</p>
+      <p class="muted small" style="margin:2px 0 0" data-tct="next-meta">เริ่ม 09:00 น. · สนาม TCT ขอนแก่น</p>
+    </div>
+    <div style="margin-top:18px">
+      <p class="muted small" style="margin:0">รอบที่เปิดรับ</p>
+      <div class="chips" data-tct="chips"><span class="chip first">23–24 ม.ค.</span><span class="chip">13–14 มี.ค.</span><span class="chip">3–4 เม.ย.</span></div>
+    </div>
+    <a class="btn btn-gold" style="width:100%;margin-top:24px" href="./#register">จองที่นั่ง</a>
+    <a class="btn btn-line" style="width:100%;margin-top:10px" href="./#schedule">ดูรอบทั้งปี →</a>
+  </aside>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <p class="eyebrow">สิ่งที่ได้รับ</p>
+  <h2>รวมอยู่ในค่าเรียนแล้ว</h2>
+  <div class="incl">
+    <span>✓ อาหารกลางวันวันที่ 1 และ 2</span><span>✓ เครื่องดื่มตลอดวัน</span><span>✓ ภาพถ่ายระหว่างเรียน</span><span>✓ ใบประกาศนียบัตร</span><span>✓ เสื้อ TCT Jersey</span>
+  </div>
+  <div class="photos">
+    <img data-slot="group2" src="group-demo.jpg" alt="ครูตู่สาธิตการขี่ให้นักเรียนดูก่อนลงมือฝึก">
+    <img data-slot="group3" src="group-walk.jpg" alt="นักเรียนเดินดูเส้นทางฝึกพร้อมกันก่อนลงสนาม">
+  </div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap two">
+  <div class="card">
+    <h3 style="font-size:22px">เหมาะกับใคร</h3>
+    <ul class="list">
+      <li>ขี่บิ๊กไบค์บนถนนได้แล้ว อยากเริ่มขี่ทางฝุ่น ทางดิน</li>
+      <li>เพิ่งซื้อรถแอดเวนเจอร์ อยากคุมรถได้มั่นใจขึ้น</li>
+      <li>อยากปูพื้นฐานให้ถูกก่อนไปทริปออฟโรด</li>
+      <li>ผ่านคอร์สนี้แล้วเรียนต่อ Lv.2+ ได้</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3 style="font-size:22px">สิ่งที่ต้องเตรียม</h3>
+    <ul class="list">
+      <li>หมวกกันน็อกเต็มใบ</li>
+      <li>ถุงมือ</li>
+      <li>รองเท้าขี่รถ</li>
+      <li>รถของตัวเอง หรือเช่ารถของ TCT (สอบถามค่าเช่า)</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="cta"><div class="wrap">
+  <p class="eyebrow">พร้อมเริ่มแล้วใช่ไหม</p>
+  <h2>จองที่นั่งรอบที่สะดวก</h2>
+  <p class="muted" style="margin:12px auto 0;max-width:520px">กรอกใบสมัครบนเว็บ ทีมงานจะติดต่อกลับเพื่อยืนยันที่นั่ง</p>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:26px">
+    <a class="btn btn-gold" href="./#register">สมัครเรียน</a>
+    <a class="btn btn-line" href="./">กลับหน้าหลัก</a>
+  </div>
+</div></section>
+
+<footer>TCT Adventure Park Thailand · ขอนแก่น · โทร <a href="tel:0850064834">085-006-4834</a> · LINE tuu1984</footer>
+
+<script>
+(function () {
+  var C = window.TCT_CONFIG || {};
+  if (!/^https:\/\//.test(C.SUPABASE_URL || '') || (C.SUPABASE_ANON_KEY || '').length < 20) return;
+  var base = C.SUPABASE_URL.replace(/\/$/, ''), h = { apikey: C.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + C.SUPABASE_ANON_KEY };
+  var TM = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  function d(s) { if (!s) return null; var p = String(s).split('-'); return new Date(+p[0], p[1] - 1, +p[2]); }
+  function iso(x) { return x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); }
+  function span(a, b) {
+    if (!b || +a === +b) return { days: '' + a.getDate(), m: TM[a.getMonth()], y: a.getFullYear() };
+    if (a.getMonth() === b.getMonth()) return { days: a.getDate() + '–' + b.getDate(), m: TM[a.getMonth()], y: a.getFullYear() };
+    return { days: a.getDate() + ' ' + TM[a.getMonth()] + ' – ' + b.getDate(), m: TM[b.getMonth()], y: b.getFullYear() };
+  }
+  function set(k, v) { Array.prototype.forEach.call(document.querySelectorAll('[data-tct="' + k + '"]'), function (el) { el.textContent = v; }); }
+  function num(p) { var n = parseInt(String(p || '').replace(/[^\d]/g, ''), 10); return isNaN(n) ? null : n; }
+  var t = iso(new Date());
+  Promise.all([
+    fetch(base + '/rest/v1/rounds?select=*&visible=eq.true&type=eq.' + encodeURIComponent('คลาสเรียน') + '&level=eq.' + encodeURIComponent('Lv.1+') + '&or=(end_date.gte.' + t + ',and(end_date.is.null,start_date.gte.' + t + '))&order=start_date', { headers: h }).then(function (r) { if (!r.ok) throw 0; return r.json(); }),
+    fetch(base + '/rest/v1/rpc/round_taken', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, h), body: '{}' }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; })
+  ]).then(function (res) {
+    var taken = {}; (res[1] || []).forEach(function (x) { taken[x.round_id] = x.taken; });
+    var rows = res[0].map(function (r) {
+      var st = r.status, n = taken[r.id] || 0;
+      if (r.seats && st !== 'ยกเลิก' && st !== 'ปิดรับสมัคร') { if (n >= r.seats) st = 'เต็มแล้ว'; else if (st === 'เปิดรับสมัคร' && r.seats - n <= 3) st = 'ใกล้เต็ม'; }
+      var s = span(d(r.start_date), d(r.end_date));
+      return { short: s.days + ' ' + s.m, full: s.days + ' ' + s.m + ' ' + s.y, time: r.start_time, loc: r.location, price: num(r.price), st: st };
+    });
+    var open = rows.filter(function (r) { return ['เต็มแล้ว', 'ยกเลิก', 'ปิดรับสมัคร'].indexOf(r.st) < 0; });
+    var next = open[0];
+    if (next) {
+      set('next-full', next.full);
+      set('next-meta', [next.time ? 'เริ่ม ' + String(next.time).slice(0, 5) + ' น.' : '', next.loc].filter(Boolean).join(' · '));
+      if (next.price != null) set('price', '฿' + next.price.toLocaleString('en-US'));
+    } else {
+      set('next-full', 'ประกาศเร็วๆ นี้'); set('next-meta', 'ติดตามรอบใหม่ที่เพจ TCT Thailand');
+      var any = rows.filter(function (r) { return r.price != null; })[0]; if (any) set('price', '฿' + any.price.toLocaleString('en-US'));
+    }
+    var chips = document.querySelector('[data-tct="chips"]');
+    chips.innerHTML = open.length ? open.slice(0, 8).map(function (r, i) {
+      var el = document.createElement('span'); el.className = 'chip' + (i ? '' : ' first'); el.textContent = r.short + (r.st === 'ใกล้เต็ม' ? ' · ใกล้เต็ม' : ''); return el.outerHTML;
+    }).join('') : '<span class="muted small">ยังไม่มีรอบที่เปิดรับ</span>';
+  }).catch(function () {});
+  fetch(base + '/rest/v1/site_settings?select=key,value', { headers: h }).then(function (r) { return r.ok ? r.json() : []; }).then(function (rows) {
+    rows.forEach(function (x) {
+      if (!x.value || x.key.indexOf('img.') !== 0) return;
+      Array.prototype.forEach.call(document.querySelectorAll('[data-slot="' + x.key.slice(4) + '"]'), function (el) { el.src = x.value; });
+    });
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>
