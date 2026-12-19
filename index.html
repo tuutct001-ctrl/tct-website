@@ -652,12 +652,12 @@ window.TCT_ROUNDS = [{"start": "2027-01-23", "end": "2027-01-24", "level": "Lv.1
     }).catch(function () {});
 })();
 
-// ทางลับเข้าหลังบ้าน: กดโลโก้ด้านบนค้างไว้ 3 วินาที
+// ทางลับเข้าหลังบ้าน: กดโลโก้ด้านบนค้างไว้ 2 วินาที
 (function () {
   var el = document.querySelector('[data-admin-hold]'); if (!el) return;
   var timer = null, sx = 0, sy = 0, fired = false;
   function start(x, y) { fired = false; sx = x; sy = y; clearTimeout(timer);
-    timer = setTimeout(function () { fired = true; if (navigator.vibrate) navigator.vibrate(30); location.href = 'admin.html'; }, 3000); }
+    timer = setTimeout(function () { fired = true; if (navigator.vibrate) navigator.vibrate(30); location.href = 'admin.html'; }, 2000); }
   function cancel() { clearTimeout(timer); timer = null; }
   el.addEventListener('pointerdown', function (e) { start(e.clientX, e.clientY); });
   el.addEventListener('pointermove', function (e) { if (timer && (Math.abs(e.clientX - sx) > 12 || Math.abs(e.clientY - sy) > 12)) cancel(); });
