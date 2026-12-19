@@ -74,6 +74,7 @@ td{padding:14px 16px}
       <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px">
         <input id="q" type="search" placeholder="ค้นหาชื่อ เบอร์โทร LINE หรือรหัสนักเรียน" style="flex:1 1 260px">
         <select id="fCourse" style="flex:0 1 220px"><option value="">ทุกคอร์ส</option></select>
+        <button id="addStu" class="btn pri" style="flex:0 0 auto">+ เพิ่มนักเรียน</button>
       </div>
       <div style="background:var(--s1);border:1px solid var(--line);border-radius:18px;overflow:hidden">
         <div style="overflow-x:auto">
@@ -195,18 +196,74 @@ td{padding:14px 16px}
     el.innerHTML='<p class="mono" style="margin:0 0 6px;font-size:12px;letter-spacing:.16em;color:var(--ac)">ใบสมัคร #'+r.id+'</p>'+
       '<h2 style="font-size:26px;margin-bottom:4px">'+esc(r.full_name)+'</h2><p style="margin:0 0 18px;color:var(--mu);font-size:14px">สมัครเมื่อ '+dt(r.created_at,true)+'</p>'+
       '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px"><a class="btn pri" style="text-decoration:none" href="tel:'+esc(tel)+'">โทร '+esc(r.phone)+'</a>'+(r.line_id?'<a class="btn" style="text-decoration:none;color:var(--tx)" href="https://line.me/ti/p/~'+encodeURIComponent(r.line_id)+'" target="_blank" rel="noopener">LINE '+esc(r.line_id)+'</a>':'')+'</div>'+
-      row('คอร์ส',esc(r.course))+(rd?row('รอบเรียน',esc(roundName(rd))+(rd.start_time?' · '+esc(rd.start_time)+' น.':'')):row('วันที่อยากเรียน',dt(r.preferred_date)))+row('รถที่ใช้เรียน',esc(r.bike_option||'-'))+row('รุ่นรถ',esc(r.bike_model||'-'))+
-      row('รหัสนักเรียน',r.student_code?'<b class="mono" style="color:var(--ac);font-size:17px">'+esc(r.student_code)+'</b>':'<button id="issue" class="btn" style="padding:6px 14px">ออกรหัสนักเรียน</button>')+
+      row('คอร์ส',esc(r.course))+(rd?row('รอบเรียน',esc(roundName(rd))+(rd.start_time?' · '+esc(rd.start_time)+' น.':'')):row('วันเรียน',dt(r.preferred_date)))+row('รถที่ใช้เรียน',esc(r.bike_option||'-'))+row('รุ่นรถ',esc(r.bike_model||'-'))+
+      row('รหัสนักเรียน',r.student_code?'<b class="mono" style="color:var(--ac);font-size:17px">'+esc(r.student_code)+'</b>':'<span style="color:var(--mu)">ยังไม่มี</span>')+
       '<div style="padding-top:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:12px">'+
+      dateField(r,rd)+
+      '<div class="lbl" style="margin:0">รหัสนักเรียน <span style="font-weight:400;color:var(--mu);font-size:13px">· นักเรียนเก่าใส่รหัสเดิมได้</span><div style="display:flex;gap:8px"><input id="code" class="mono" style="flex:1 1 auto;min-width:0;text-transform:uppercase" placeholder="เช่น TCT-2024-0012" value="'+esc(r.student_code||'')+'">'+(r.student_code?'':'<button id="issue" type="button" class="btn" style="flex:0 0 auto;padding:6px 12px">ออกรหัสอัตโนมัติ</button>')+'</div></div>'+
       '<label class="lbl">สถานะ<select id="st">'+STATUSES.map(function(s){return'<option'+(s===r.status?' selected':'')+'>'+s+'</option>'}).join('')+'</select></label>'+
       '<label class="lbl">โน้ตทีมงาน<textarea id="note" rows="4" placeholder="เช่น โทรแล้ว ลูกค้าขอเลื่อนเป็นรอบ มี.ค.">'+esc(r.admin_note||'')+'</textarea></label>'+
       '<button id="save" class="btn pri" style="padding:12px">บันทึก</button><p id="saveMsg" role="status" style="margin:0;font-size:14px;color:var(--mu)"></p></div>';
     $('save').onclick=save;var b=$('issue');if(b)b.onclick=issue;
+    var rs=$('rd');if(rs)rs.onchange=function(){$('pdWrap').style.display=rs.value?'none':'flex'};
+  }
+  // เปลี่ยนวันเรียน: คลาสกลุ่มเลือกรอบ คอร์สส่วนตัวเลือกวันที่
+  function isGroup(r){return !!r.round_id||/คลาสกลุ่ม/.test(r.course||'')}
+  function whenText(rid,pd){var x=rounds.find(function(z){return z.id===rid});return x?roundName(x):(pd?dt(pd):'ยังไม่กำหนด')}
+  function dateField(r,rd){
+    var h='<div style="display:flex;flex-direction:column;gap:8px"><span class="lbl" style="margin:0">วันเรียน <span style="font-weight:400;color:var(--mu);font-size:13px">· แก้ได้หลังคุยกับลูกค้า</span></span>';
+    if(isGroup(r)){
+      var t=todayIso(),opts=rounds.filter(function(x){return x.type==='คลาสเรียน'&&((x.end_date||x.start_date)>=t||x.id===r.round_id)}).sort(function(a,b){return a.start_date<b.start_date?-1:1});
+      h+='<select id="rd" aria-label="รอบคลาสกลุ่ม"><option value="">ไม่อยู่ในรอบ · กำหนดวันเอง</option>'+opts.map(function(x){var n=takenOf(x.id)-(x.id===r.round_id&&r.status!=='ยกเลิก'?1:0);return'<option value="'+x.id+'"'+(x.id===r.round_id?' selected':'')+'>'+esc(roundName(x))+(x.seats?' · ว่าง '+Math.max(0,x.seats-n)+'/'+x.seats:'')+'</option>'}).join('')+'</select>';
+    }
+    h+='<label id="pdWrap" class="lbl" style="display:'+(isGroup(r)&&r.round_id?'none':'flex')+';margin:0">วันที่<input type="date" id="pd" value="'+esc(r.preferred_date||'')+'"></label></div>';
+    return h;
   }
   function upd(id,patch){list=list.map(function(r){return r.id===id?Object.assign({},r,patch):r});if(current&&current.id===id)current=Object.assign({},current,patch)}
   function open(id){current=list.find(function(r){return r.id===id})||null;if(current&&!current.seen){upd(id,{seen:true});if(sb)sb.from('applications').update({seen:true}).eq('id',id).then(function(){})}render();renderDetail()}
-  function save(){var id=current.id,patch={status:$('st').value,admin_note:$('note').value.trim()||null};$('saveMsg').textContent='กำลังบันทึก...';
-    (sb?sb.from('applications').update(patch).eq('id',id):Promise.resolve({})).then(function(res){if(res.error)throw res.error;upd(id,patch);render();renderDetail();$('saveMsg').textContent='บันทึกแล้ว ✓'}).catch(function(e){$('saveMsg').textContent='บันทึกไม่สำเร็จ: '+(e.message||e)})}
+  function save(){var id=current.id,patch={status:$('st').value,admin_note:$('note').value.trim()||null};
+    var rs=$('rd'),pd=$('pd'),rid=rs&&rs.value?+rs.value:null,x=rounds.find(function(z){return z.id===rid});
+    var nd=x?x.start_date:(pd&&pd.value?pd.value:null);
+    if(rid!==(current.round_id||null)||nd!==(current.preferred_date||null)){
+      if(x&&x.seats&&x.id!==current.round_id&&takenOf(x.id)>=x.seats&&!confirm('รอบนี้ที่นั่งเต็มแล้ว ยังต้องการย้ายเข้ารอบนี้ไหม?'))return;
+      patch.round_id=rid;patch.preferred_date=nd;
+      var d=new Date(),stamp=d.getDate()+' '+TM[d.getMonth()]+' '+d.getFullYear();
+      patch.admin_note=((patch.admin_note?patch.admin_note+'\n':'')+'['+stamp+'] เปลี่ยนวันเรียน: '+whenText(current.round_id,current.preferred_date)+' → '+whenText(rid,nd));
+    }
+    var cv=$('code')?$('code').value.trim().toUpperCase():'';if(cv!==(current.student_code||'')){
+      if(current.student_code&&!cv&&!confirm('ลบรหัสนักเรียน '+current.student_code+' ออกจากใบสมัครนี้?'))return;
+      if(cv&&list.some(function(a){return a.id!==id&&a.student_code===cv})){$('saveMsg').textContent='รหัส '+cv+' มีนักเรียนคนอื่นใช้แล้ว';return}
+      patch.student_code=cv||null}
+    $('saveMsg').textContent='กำลังบันทึก...';
+    (sb?sb.from('applications').update(patch).eq('id',id):Promise.resolve({})).then(function(res){if(res.error)throw res.error;upd(id,patch);render();renderDetail();$('saveMsg').textContent='บันทึกแล้ว ✓'}).catch(function(e){$('saveMsg').textContent=/student_code|duplicate/i.test(e.message||'')?'รหัสนี้มีนักเรียนคนอื่นใช้แล้ว':'บันทึกไม่สำเร็จ: '+(e.message||e)})}
+  // เพิ่มนักเรียนเอง (เช่น นักเรียนชุดเก่าที่ยังไม่อยู่ในระบบ)
+  var COURSE_NAMES=['คลาสกลุ่ม Lv.1+','คลาสกลุ่ม Lv.2+','Beginner Training','Basic Training','Adventure Training Lv.1+','Adventure Training Lv.2+','Special Technic','อื่นๆ'];
+  function addForm(){current=null;render();var el=$('detail');
+    el.innerHTML='<p class="mono" style="margin:0 0 6px;font-size:12px;letter-spacing:.16em;color:var(--ac)">เพิ่มนักเรียน</p><h2 style="font-size:24px;margin-bottom:6px">ลงทะเบียนนักเรียนเอง</h2><p style="margin:0 0 16px;color:var(--mu);font-size:14px">ใช้กับนักเรียนชุดเก่าหรือลูกค้าที่สมัครทางโทรศัพท์/แชท</p>'+
+    '<form id="addF" style="display:flex;flex-direction:column;gap:12px">'+
+    '<label class="lbl">ชื่อ-นามสกุล *<input id="aName" required maxlength="120"></label>'+
+    '<label class="lbl">เบอร์โทร *<input id="aPhone" required inputmode="tel" maxlength="30"></label>'+
+    '<label class="lbl">LINE ID<input id="aLine" maxlength="60"></label>'+
+    '<label class="lbl">คอร์ส<select id="aCourse">'+COURSE_NAMES.map(function(c){return'<option>'+c+'</option>'}).join('')+'</select></label>'+
+    '<label class="lbl">วันเรียน<input id="aDate" type="date"></label>'+
+    '<label class="lbl">รหัสนักเรียน<input id="aCode" class="mono" style="text-transform:uppercase" placeholder="เว้นว่างได้ แล้วค่อยออกรหัสทีหลัง"></label>'+
+    '<label class="lbl">สถานะ<select id="aSt">'+STATUSES.map(function(x){return'<option'+(x==='ชำระเงินแล้ว'?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label>'+
+    '<label class="lbl">โน้ตทีมงาน<textarea id="aNote" rows="3" placeholder="เช่น นักเรียนรุ่นปี 2024"></textarea></label>'+
+    '<div style="display:flex;gap:8px"><button class="btn pri" style="flex:1;padding:12px">บันทึกนักเรียน</button><button type="button" id="aCancel" class="btn">ยกเลิก</button></div><p id="aMsg" role="status" style="margin:0;font-size:14px;color:var(--mu)"></p></form>';
+    $('aCancel').onclick=function(){renderDetail()};
+    $('addF').onsubmit=function(ev){ev.preventDefault();
+      var code=$('aCode').value.trim().toUpperCase()||null,msg=$('aMsg');
+      if(code&&list.some(function(a){return a.student_code===code})){msg.textContent='รหัส '+code+' มีนักเรียนคนอื่นใช้แล้ว';return}
+      var base={full_name:$('aName').value.trim(),phone:$('aPhone').value.trim(),line_id:$('aLine').value.trim()||null,course:$('aCourse').value,preferred_date:$('aDate').value||null};
+      if(base.phone.length<6){msg.textContent='กรุณาใส่เบอร์โทรให้ครบ';return}
+      var extra={status:$('aSt').value,admin_note:$('aNote').value.trim()||null,student_code:code,seen:true};
+      msg.textContent='กำลังบันทึก...';
+      var ins=sb?sb.from('applications').insert(base).select().single():Promise.resolve({data:Object.assign({id:Math.max.apply(null,[0].concat(list.map(function(a){return a.id})))+1,created_at:new Date().toISOString(),round_id:null,bike_option:null,bike_model:null,status:'ใหม่',seen:false,admin_note:null,student_code:null},base)});
+      ins.then(function(res){if(res.error)throw res.error;var row=res.data;
+        return (sb?sb.from('applications').update(extra).eq('id',row.id):Promise.resolve({})).then(function(r2){
+          if(r2.error){list=[row].concat(list.filter(function(a){return a.id!==row.id}));current=row;render();renderDetail();$('saveMsg').textContent=/student_code|duplicate/i.test(r2.error.message||'')?'บันทึกนักเรียนแล้ว แต่รหัสนี้มีคนใช้แล้ว ใส่รหัสใหม่แล้วกดบันทึก':'บันทึกนักเรียนแล้ว แต่ตั้งสถานะ/รหัสไม่สำเร็จ: '+r2.error.message;return}
+          row=Object.assign({},row,extra);list=[row].concat(list.filter(function(a){return a.id!==row.id}));current=row;render();renderDetail();$('saveMsg').textContent='เพิ่มนักเรียนแล้ว ✓'})
+      }).catch(function(e){msg.textContent='บันทึกไม่สำเร็จ: '+(e.message||e)})}}
   function issue(){var id=current.id;
     (sb?sb.rpc('issue_student_code',{app_id:id}):Promise.resolve({data:'TCT-2027-'+String(id).padStart(4,'0')})).then(function(res){if(res.error)throw res.error;upd(id,{student_code:res.data});render();renderDetail()}).catch(function(e){note('ออกรหัสไม่สำเร็จ: '+(e.message||e))})}
 
@@ -259,7 +316,7 @@ td{padding:14px 16px}
   $('stats').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(b){filter=b.getAttribute('data-f');render()}});
   $('rows').addEventListener('click',function(e){var tr=e.target.closest('tr[data-id]');if(tr)open(+tr.getAttribute('data-id'))});
   $('rows').addEventListener('keydown',function(e){if(e.key==='Enter'){var tr=e.target.closest('tr[data-id]');if(tr)open(+tr.getAttribute('data-id'))}});
-  $('q').addEventListener('input',render);$('fCourse').addEventListener('change',render);
+  $('q').addEventListener('input',render);$('addStu').addEventListener('click',addForm);$('fCourse').addEventListener('change',render);
   $('bell').onclick=function(){showTab('apps');filter='ทั้งหมด';$('q').value='';render();var r=list.find(function(x){return!x.seen});if(r)open(r.id);if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()};
 
 
