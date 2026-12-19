@@ -106,7 +106,7 @@ details[open] .faq-plus{transform:rotate(45deg)}
 <header style="position: sticky; top: 0; z-index: 20; background: rgba(14,14,12,0.86); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(242,238,230,0.08)">
 <div style="max-width: 1240px; margin: 0 auto; padding: 12px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px">
 <a href="#top" style="display: flex; align-items: center; gap: 12px; text-decoration: none; color: #F2EEE6">
-<img src="logo.png" alt="โลโก้ Tactical Camp Thailand" style="width: 44px; height: 44px; display: block">
+<img data-admin-hold src="logo.png" alt="โลโก้ Tactical Camp Thailand" draggable="false" style="width: 44px; height: 44px; display: block; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none">
 <span style="font-family: 'Chakra Petch', sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 0.08em; line-height: 1.25">TCT ADVENTURE PARK<br><span style="font-weight: 500; font-size: 12px; letter-spacing: 0.16em; color: #A8A29A">THAILAND · KHON KAEN</span></span>
 </a>
 <nav style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; font-size: 15px">
@@ -650,6 +650,20 @@ window.TCT_ROUNDS = [{"start": "2027-01-23", "end": "2027-01-24", "level": "Lv.1
         }
       });
     }).catch(function () {});
+})();
+
+// ทางลับเข้าหลังบ้าน: กดโลโก้ด้านบนค้างไว้ 3 วินาที
+(function () {
+  var el = document.querySelector('[data-admin-hold]'); if (!el) return;
+  var timer = null, sx = 0, sy = 0, fired = false;
+  function start(x, y) { fired = false; sx = x; sy = y; clearTimeout(timer);
+    timer = setTimeout(function () { fired = true; if (navigator.vibrate) navigator.vibrate(30); location.href = 'admin.html'; }, 3000); }
+  function cancel() { clearTimeout(timer); timer = null; }
+  el.addEventListener('pointerdown', function (e) { start(e.clientX, e.clientY); });
+  el.addEventListener('pointermove', function (e) { if (timer && (Math.abs(e.clientX - sx) > 12 || Math.abs(e.clientY - sy) > 12)) cancel(); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { el.addEventListener(t, cancel); });
+  el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  el.closest('a') && el.closest('a').addEventListener('click', function (e) { if (fired) e.preventDefault(); });
 })();
 
 // ส่งใบสมัครจากหน้าเว็บเข้าฐานข้อมูล Supabase
