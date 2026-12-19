@@ -473,14 +473,12 @@ details[open] .faq-plus{transform:rotate(45deg)}
 <p style="margin: 0 0 16px; font-family: 'Chakra Petch', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.22em; color: #E3C565">CONTACT</p>
 <h2 style="margin: 0 0 36px; font-size: clamp(32px, 4vw, 48px); line-height: 1.2; font-weight: 600">ติดต่อ TCT</h2>
 <div data-contact="rows" style="display: flex; flex-direction: column">
-<p style="margin: 0; padding: 16px 0; border-top: 1px solid rgba(242,238,230,0.1); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px"><span style="color: #A8A29A">สมัครเรียน · เฮียเป็ง</span><span><a href="tel:0997823561">099-782-3561</a> · LINE pengjapengja</span></p>
-<p style="margin: 0; padding: 16px 0; border-top: 1px solid rgba(242,238,230,0.1); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px"><span style="color: #A8A29A">Special Technic · คุณตู่</span><span><a href="tel:0850064834">085-006-4834</a> · LINE tuu1984</span></p>
-<p style="margin: 0; padding: 16px 0; border-top: 1px solid rgba(242,238,230,0.1); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px"><span style="color: #A8A29A">โทรสนาม</span><span><a href="tel:0962253346">096-225-3346</a></span></p>
+<p style="margin: 0; padding: 16px 0; border-top: 1px solid rgba(242,238,230,0.1); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px"><span style="color: #A8A29A">ติดต่อเรียน / งานสนาม · แอดมินน้องเนย</span><span><a href="tel:0962253346">096-225-3346</a> · <a href="https://line.me/ti/p/~kn81114">LINE kn81114</a></span></p>
 <p style="margin: 0; padding: 16px 0; border-top: 1px solid rgba(242,238,230,0.1); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px"><span style="color: #A8A29A">English</span><span>WhatsApp <a href="https://wa.me/66962459451">+66 96 245 9451</a> · LINE ff.khan</span></p>
 <p style="margin: 0; padding: 16px 0; border-top: 1px solid rgba(242,238,230,0.1); border-bottom: 1px solid rgba(242,238,230,0.1); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px"><span style="color: #A8A29A">อีเมล</span><span><a href="mailto:tacticalcampthailand@gmail.com">tacticalcampthailand@gmail.com</a></span></p>
 </div>
 <div data-contact="btns" style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px">
-<a href="https://line.me/ti/p/~pengjapengja" style="background: #06C755; color: #0E0E0C; font-weight: 600; text-decoration: none; padding: 13px 26px; border-radius: 999px">แอด LINE</a>
+<a href="https://line.me/ti/p/~kn81114" style="background: #06C755; color: #0E0E0C; font-weight: 600; text-decoration: none; padding: 13px 26px; border-radius: 999px">แอด LINE</a>
 <a href="https://www.facebook.com/tacticalcamp" style="border: 1px solid rgba(242,238,230,0.24); color: #F2EEE6; text-decoration: none; padding: 12px 24px; border-radius: 999px">Facebook</a>
 <a href="https://www.youtube.com/@TacticalCamp" style="border: 1px solid rgba(242,238,230,0.24); color: #F2EEE6; text-decoration: none; padding: 12px 24px; border-radius: 999px">YouTube</a>
 </div>
@@ -798,14 +796,14 @@ window.TCT_applyContact = function (raw) {
     };
     var opt = isGroup && round && round.selectedOptions[0];
     if (opt && opt.getAttribute('data-id')) data.round_id = +opt.getAttribute('data-id');
-    if (isGroup && !data.preferred_date) { show('ตอนนี้ยังไม่มีรอบคลาสกลุ่มที่เปิดรับ ทัก LINE pengjapengja เพื่อจองรอบถัดไปได้เลยครับ', false); return; }
+    if (isGroup && !data.preferred_date) { show('ตอนนี้ยังไม่มีรอบคลาสกลุ่มที่เปิดรับ ทัก LINE kn81114 เพื่อจองรอบถัดไปได้เลยครับ', false); return; }
     if (!data.full_name || data.phone.replace(/\D/g, '').length < 9) {
       show('กรุณากรอกชื่อ-นามสกุล และเบอร์โทรให้ถูกต้องครับ', false); return;
     }
     if (!isGroup && data.preferred_date && data.preferred_date < todayIso(1)) {
       show('กรุณาเลือกวันเรียนตั้งแต่พรุ่งนี้เป็นต้นไปครับ', false); return;
     }
-    if (!ready) { show('ระบบรับใบสมัครยังไม่เปิดใช้งาน ทัก LINE pengjapengja หรือโทร 099-782-3561 ได้เลยครับ', false); return; }
+    if (!ready) { show('ระบบรับใบสมัครยังไม่เปิดใช้งาน ทัก LINE kn81114 หรือโทร 096-225-3346 ได้เลยครับ', false); return; }
     btn.disabled = true; var label = btn.textContent; btn.textContent = 'กำลังส่ง...';
     fetch(C.SUPABASE_URL.replace(/\/$/, '') + '/rest/v1/applications', {
       method: 'POST',
@@ -817,7 +815,7 @@ window.TCT_applyContact = function (raw) {
       form.reset(); syncDateField();
       show('ส่งใบสมัครเรียบร้อยแล้ว ทีมงาน TCT จะติดต่อกลับโดยเร็วครับ ขอบคุณครับ', true);
     }).catch(function () {
-      show('ส่งไม่สำเร็จ ลองใหม่อีกครั้ง หรือทัก LINE pengjapengja / โทร 099-782-3561 ครับ', false);
+      show('ส่งไม่สำเร็จ ลองใหม่อีกครั้ง หรือทัก LINE kn81114 / โทร 096-225-3346 ครับ', false);
     }).then(function () { btn.disabled = false; btn.textContent = label; });
   }
   btn.addEventListener('click', submit);

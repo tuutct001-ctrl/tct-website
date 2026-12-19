@@ -102,7 +102,7 @@ footer{padding:28px 0 40px;color:#7E786F;font-size:14px;text-align:center;line-h
 <section class="band" id="sponsor"><div class="wrap"><h2>ร่วมเป็นสปอนเซอร์ TCT Trophy</h2><p class="muted" style="margin:12px auto 0;max-width:560px">พบนักแข่งและผู้ชมสายแอดเวนเจอร์ไบค์จากทั่วประเทศและต่างประเทศ ติดต่อคุณตู่เพื่อรับรายละเอียด</p>
 <div class="cta-row" style="justify-content:center"><a class="btn btn-gold" href="tel:0850064834">โทร 085-006-4834</a><a class="btn btn-line" href="mailto:tacticalcampthailand@gmail.com">อีเมลทีมงาน</a></div></div></section>
 
-<footer>© 2026 TCT Adventure Thailand · Tactical Camp Thailand · สนาม TCT Adventure Park ขอนแก่น<br><span data-contact="foot">สมัครเรียน โทร <a href="tel:0997823561">099-782-3561</a> · LINE <a href="https://line.me/ti/p/~pengjapengja">pengjapengja</a></span><br><a href="https://www.facebook.com/tacticalcamp">Facebook TCT Thailand</a></footer>
+<footer>© 2026 TCT Adventure Thailand · Tactical Camp Thailand · สนาม TCT Adventure Park ขอนแก่น<br><span data-contact="foot">ติดต่อเรียน / งานสนาม · แอดมินน้องเนย <a href="tel:0962253346">096-225-3346</a> · <a href="https://line.me/ti/p/~kn81114">LINE kn81114</a></span><br><a href="https://www.facebook.com/tacticalcamp">Facebook TCT Thailand</a></footer>
 <script>window.TCT_FILTER=function(r){return /trophy/i.test(r.title||'')};</script>
 <script>// ช่องทางติดต่อ: ตั้งจากหลังบ้าน (site_settings key "contact") ถ้ายังไม่ได้ตั้ง หน้าเว็บจะแสดงข้อมูลเดิม
 window.TCT_applyContact = function (raw) {
@@ -163,7 +163,7 @@ window.TCT_renderShop = function (m) {
   var list = []; try { list = JSON.parse(m.products || '[]') || []; } catch (e) {}
   list = list.filter(function (p) { return p && p.name && p.show !== false; });
   var c = window.TCT_CONTACT || {}, first = (c.buttons || [])[0];
-  var order = safe(m['shop.order']) || (first && safe(first.url)) || 'https://line.me/ti/p/~pengjapengja';
+  var order = safe(m['shop.order']) || (first && safe(first.url)) || 'https://line.me/ti/p/~kn81114';
   var filt = document.getElementById('shopFilter'), cur = 'all';
   if (!list.length) { box.innerHTML = '<p class="empty" style="grid-column:1/-1">' + esc(box.getAttribute('data-empty')) + '</p>'; if (filt) filt.style.display = 'none'; return; }
   var hasP = list.some(function (p) { return p.by === 'partner'; }), hasT = list.some(function (p) { return p.by !== 'partner'; });

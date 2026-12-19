@@ -495,8 +495,8 @@ td{padding:14px 16px}
     $('pOrderMsg').textContent='กำลังบันทึก…';saveSetting([{key:'shop.order',value:u}]).then(function(){$('pOrderMsg').textContent='บันทึกแล้ว'}).catch(function(err){$('pOrderMsg').textContent='บันทึกไม่สำเร็จ: '+(err.message||err)})};
 
   // ---------- ช่องทางติดต่อ (site_settings key "contact") ----------
-  var CONTACT_DEFAULT={rows:[{label:'สมัครเรียน · เฮียเป็ง',phone:'099-782-3561',line:'pengjapengja'},{label:'Special Technic · คุณตู่',phone:'085-006-4834',line:'tuu1984'},{label:'โทรสนาม',phone:'096-225-3346'},{label:'English',whatsapp:'+66 96 245 9451',line:'ff.khan'},{label:'อีเมล',email:'tacticalcampthailand@gmail.com'}],
-    buttons:[{label:'แอด LINE',url:'https://line.me/ti/p/~pengjapengja'},{label:'Facebook',url:'https://www.facebook.com/tacticalcamp'},{label:'YouTube',url:'https://www.youtube.com/@TacticalCamp'}],
+  var CONTACT_DEFAULT={rows:[{label:'ติดต่อเรียน / งานสนาม · แอดมินน้องเนย',phone:'096-225-3346',line:'kn81114'},{label:'English',whatsapp:'+66 96 245 9451',line:'ff.khan'},{label:'อีเมล',email:'tacticalcampthailand@gmail.com'}],
+    buttons:[{label:'แอด LINE',url:'https://line.me/ti/p/~kn81114'},{label:'Facebook',url:'https://www.facebook.com/tacticalcamp'},{label:'YouTube',url:'https://www.youtube.com/@TacticalCamp'}],
     address:'207 ม.10 บ้านทรัพย์เจริญ ต.โนนท่อน อ.เมือง จ.ขอนแก่น 40000',map:'https://www.google.com/maps/search/?api=1&query=TCT+Adventure+Park+Thailand+%E0%B9%82%E0%B8%99%E0%B8%99%E0%B8%97%E0%B9%88%E0%B8%AD%E0%B8%99+%E0%B8%82%E0%B8%AD%E0%B8%99%E0%B9%81%E0%B8%81%E0%B9%88%E0%B8%99'};
   var cData=null;
   function cRowHtml(r,i,n){var f=function(k,l,ph){return '<label class="lbl" style="flex:1 1 150px">'+l+'<input data-c="'+k+'" value="'+esc(r[k])+'" placeholder="'+ph+'"></label>'};
