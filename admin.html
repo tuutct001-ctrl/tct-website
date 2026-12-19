@@ -62,6 +62,7 @@ td{padding:14px 16px}
     <nav role="tablist" style="max-width:1400px;margin:0 auto;padding:0 24px;display:flex;gap:28px">
       <button class="tab" role="tab" id="tabApps" aria-selected="true">ใบสมัคร</button>
       <button class="tab" role="tab" id="tabRounds" aria-selected="false">รอบเรียน & ตาราง</button>
+      <button class="tab" role="tab" id="tabSite" aria-selected="false">รูปและราคา</button>
     </nav>
   </header>
 
@@ -114,6 +115,23 @@ td{padding:14px 16px}
       <p style="margin:0;color:var(--mu)">เลือกรายการทางซ้ายเพื่อแก้ไข หรือกด "+ เพิ่มรอบ / กิจกรรม"</p>
     </aside>
   </div>
+
+  <!-- SITE VIEW: images & prices -->
+  <div id="viewSite" class="hide" style="max-width:1400px;margin:0 auto;padding:24px">
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px">
+      <div><h2 style="font-size:22px">รูปภาพบนหน้าเว็บ</h2><p style="margin:4px 0 0;color:var(--mu);font-size:14px">กด "เปลี่ยนรูป" แล้วเลือกรูปจากเครื่อง ระบบย่อขนาดให้อัตโนมัติ และขึ้นหน้าเว็บทันทีที่บันทึก</p></div>
+      <a href="./" target="_blank" rel="noopener" class="btn" style="text-decoration:none;color:var(--tx)">ดูหน้าเว็บ ↗</a>
+    </div>
+    <div id="sImgs" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:36px"></div>
+    <div style="max-width:760px">
+      <h2 style="font-size:22px">ราคาคอร์สเรียนส่วนตัว</h2>
+      <p style="margin:4px 0 16px;color:var(--mu);font-size:14px">ใส่เป็นตัวเลข (บาท) ช่องที่เว้นว่างจะแสดงคำว่า "สอบถามราคา" · ราคาคลาสกลุ่ม Lv.1+ ตั้งที่แท็บ "รอบเรียน &amp; ตาราง"</p>
+      <form id="sPrices" style="background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:8px 20px 20px">
+        <div id="sPriceRows"></div>
+        <div style="display:flex;align-items:center;gap:14px;margin-top:18px"><button class="btn pri" type="submit">บันทึกราคา</button><span id="sPriceMsg" style="font-size:14px;color:var(--mu)"></span></div>
+      </form>
+    </div>
+  </div>
 </div>
 
 <div id="toasts" aria-live="polite" style="position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:10px;z-index:20"></div>
@@ -153,8 +171,8 @@ td{padding:14px 16px}
   function confirmBox(text){return new Promise(function(res){$('dlgText').textContent=text;$('dlg').classList.remove('hide');$('dlgNo').focus();function done(v){$('dlg').classList.add('hide');$('dlgYes').onclick=$('dlgNo').onclick=null;res(v)}$('dlgYes').onclick=function(){done(true)};$('dlgNo').onclick=function(){done(false)}})}
 
   // ---------- tabs ----------
-  function showTab(t){var a=t==='apps';$('tabApps').setAttribute('aria-selected',a);$('tabRounds').setAttribute('aria-selected',!a);$('viewApps').classList.toggle('hide',!a);$('viewRounds').classList.toggle('hide',a);if(!a)renderRounds()}
-  $('tabApps').onclick=function(){showTab('apps')};$('tabRounds').onclick=function(){showTab('rounds')};
+  function showTab(t){[['apps','tabApps','viewApps'],['rounds','tabRounds','viewRounds'],['site','tabSite','viewSite']].forEach(function(x){var on=x[0]===t;$(x[1]).setAttribute('aria-selected',on);$(x[2]).classList.toggle('hide',!on)});if(t==='rounds')renderRounds();if(t==='site')loadSite()}
+  $('tabApps').onclick=function(){showTab('apps')};$('tabRounds').onclick=function(){showTab('rounds')};$('tabSite').onclick=function(){showTab('site')};
 
   // ---------- applications ----------
   function render(){
@@ -243,6 +261,65 @@ td{padding:14px 16px}
   $('q').addEventListener('input',render);$('fCourse').addEventListener('change',render);
   $('bell').onclick=function(){showTab('apps');filter='ทั้งหมด';$('q').value='';render();var r=list.find(function(x){return!x.seen});if(r)open(r.id);if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()};
 
+
+  // ---------- รูปและราคา (site_settings + storage bucket "site") ----------
+  var SLOTS=[
+    {k:'hero',n:'ภาพปกหน้าแรก',d:'hero-pasan.webp',w:1920,r:'16 / 10',h:'แนะนำภาพแนวนอน ตัวรถอยู่กลางภาพ'},
+    {k:'group1',n:'คลาสกลุ่ม · ภาพใหญ่',d:'group-main.jpg',w:1400,r:'4 / 3'},
+    {k:'group2',n:'คลาสกลุ่ม · ภาพข้างราคา',d:'group-demo.jpg',w:1200,r:'4 / 3'},
+    {k:'group3',n:'คลาสกลุ่ม · ภาพเดินดูเส้นทาง',d:'group-walk.jpg',w:1200,r:'4 / 3'},
+    {k:'lv2',n:'การ์ดคอร์ส Lv.2+',d:'lv2-jump.webp',w:900,r:'3 / 2',h:'ใช้ส่วนบนของภาพเป็นพื้นหลังการ์ด'},
+    {k:'act1',n:'กิจกรรม · ภาพใหญ่ (ใช้ท้ายหน้าเว็บด้วย)',d:'g1.jpg',w:1600,r:'16 / 9'},
+    {k:'act2',n:'กิจกรรม · ภาพที่ 2',d:'g2.jpg',w:1000,r:'4 / 3'},
+    {k:'act3',n:'กิจกรรม · ภาพที่ 3',d:'g3.jpg',w:1000,r:'4 / 3'}];
+  var COURSES=[['beginner','Beginner Training',8000,14000],['basic','Basic Training',8000,14000],['adv1','Adventure Training Lv.1+',12000,21000],['adv2','Adventure Training Lv.2+',15000,30000],['special','Special Technic',8000,18000]];
+  var site=null,siteBusy={};
+  function loadSite(){if(site){renderSite();return}
+    if(DEMO){site={};renderSite();return}
+    sb.from('site_settings').select('key,value').then(function(res){if(res.error){note('โหลดการตั้งค่ารูป/ราคาไม่ได้: '+res.error.message);site={}}else{site={};res.data.forEach(function(r){site[r.key]=r.value})}renderSite()})}
+  function saveSetting(rows){if(DEMO){rows.forEach(function(r){site[r.key]=r.value});return Promise.resolve()}
+    return sb.from('site_settings').upsert(rows.map(function(r){return{key:r.key,value:r.value,updated_at:new Date().toISOString()}})).then(function(res){if(res.error)throw res.error;rows.forEach(function(r){site[r.key]=r.value})})}
+  function renderSite(){
+    $('sImgs').innerHTML=SLOTS.map(function(x){var cur=site['img.'+x.k],busy=siteBusy[x.k];
+      return '<div style="background:var(--s1);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column">'
+       +'<div style="position:relative;aspect-ratio:'+x.r+';background:#000"><img src="'+esc(cur||x.d)+'" alt="" style="width:100%;height:100%;object-fit:cover;display:block;opacity:'+(busy?'.35':'1')+'">'
+       +(busy?'<span class="mono" style="position:absolute;inset:0;display:grid;place-items:center;font-weight:600">'+esc(busy)+'</span>':'')+'</div>'
+       +'<div style="padding:14px 16px;display:flex;flex-direction:column;gap:8px;flex:1"><p style="margin:0;font-weight:600">'+esc(x.n)+'</p>'
+       +'<p style="margin:0;font-size:13px;color:var(--mu)">'+(cur?'รูปที่อัปโหลดเอง':'รูปเดิมของเว็บ')+(x.h?' · '+esc(x.h):'')+'</p>'
+       +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto"><label class="btn pri" style="cursor:pointer">เปลี่ยนรูป<input type="file" accept="image/*" data-slot="'+x.k+'" style="display:none"'+(busy?' disabled':'')+'></label>'
+       +(cur?'<button class="btn" type="button" data-reset="'+x.k+'">ใช้รูปเดิม</button>':'')+'</div></div></div>'}).join('');
+    $('sPriceRows').innerHTML='<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(84px,120px) minmax(84px,120px);gap:10px;padding:12px 0 6px;font-size:13px;color:var(--mu)"><span>คอร์ส</span><span>ใช้รถตัวเอง</span><span>เช่ารถ TCT</span></div>'
+      +COURSES.map(function(c){function v(t,d){var x=site['price.'+c[0]+'.'+t];return x==null?d:x}
+        return '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(84px,120px) minmax(84px,120px);gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)"><span style="font-weight:500">'+esc(c[1])+'</span>'
+          +'<input inputmode="numeric" aria-label="'+esc(c[1])+' ใช้รถตัวเอง" data-p="'+c[0]+'.own" value="'+esc(v('own',c[2]))+'">'
+          +'<input inputmode="numeric" aria-label="'+esc(c[1])+' เช่ารถ TCT" data-p="'+c[0]+'.rent" value="'+esc(v('rent',c[3]))+'"></div>'}).join('')}
+  function shrink(file,maxW){return new Promise(function(ok,bad){var u=URL.createObjectURL(file),im=new Image();
+    im.onload=function(){var w=im.naturalWidth,h=im.naturalHeight,s=Math.min(1,maxW/w),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+      c.toBlob(function(b){if(b&&b.type==='image/webp')return ok(b);c.toBlob(function(j){j?ok(j):bad(new Error('แปลงรูปไม่ได้'))},'image/jpeg',.85)},'image/webp',.82)};
+    im.onerror=function(){URL.revokeObjectURL(u);bad(new Error('เปิดไฟล์รูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG'))};im.src=u})}
+  $('sImgs').addEventListener('change',function(e){var inp=e.target.closest('input[data-slot]');if(!inp||!inp.files[0])return;
+    var k=inp.getAttribute('data-slot'),x=SLOTS.find(function(s){return s.k===k}),file=inp.files[0],old=site['img.'+k];
+    siteBusy[k]='กำลังย่อรูป…';renderSite();
+    shrink(file,x.w).then(function(blob){siteBusy[k]='กำลังอัปโหลด…';renderSite();
+      if(DEMO)return URL.createObjectURL(blob);
+      var path=k+'-'+Date.now()+(blob.type==='image/webp'?'.webp':'.jpg');
+      return sb.storage.from('site').upload(path,blob,{contentType:blob.type,cacheControl:'31536000',upsert:false}).then(function(res){if(res.error)throw res.error;return sb.storage.from('site').getPublicUrl(path).data.publicUrl})
+    }).then(function(url){return saveSetting([{key:'img.'+k,value:url}]).then(function(){
+        if(!DEMO&&old&&old.indexOf('/storage/v1/object/public/site/')>0)sb.storage.from('site').remove([decodeURIComponent(old.split('/storage/v1/object/public/site/')[1])]).catch(function(){});
+        delete siteBusy[k];renderSite();note('เปลี่ยน "'+x.n+'" แล้ว หน้าเว็บจะแสดงรูปใหม่เมื่อรีเฟรช')})
+    }).catch(function(err){delete siteBusy[k];renderSite();note('อัปโหลดไม่สำเร็จ: '+(err.message||err))})});
+  $('sImgs').addEventListener('click',function(e){var b=e.target.closest('[data-reset]');if(!b)return;var k=b.getAttribute('data-reset'),x=SLOTS.find(function(s){return s.k===k}),old=site['img.'+k];
+    confirmBox('กลับไปใช้รูปเดิมของ "'+x.n+'" ใช่ไหม?').then(function(yes){if(!yes)return;
+      var p=DEMO?Promise.resolve():sb.from('site_settings').delete().eq('key','img.'+k).then(function(res){if(res.error)throw res.error});
+      p.then(function(){delete site['img.'+k];if(!DEMO&&old&&old.indexOf('/storage/v1/object/public/site/')>0)sb.storage.from('site').remove([decodeURIComponent(old.split('/storage/v1/object/public/site/')[1])]).catch(function(){});renderSite();note('กลับไปใช้รูปเดิมแล้ว')})
+       .catch(function(err){note('ทำรายการไม่สำเร็จ: '+(err.message||err))})})});
+  $('sPrices').onsubmit=function(e){e.preventDefault();var rows=[],bad=false;
+    Array.prototype.forEach.call($('sPriceRows').querySelectorAll('input[data-p]'),function(i){var v=i.value.replace(/[,\s฿]/g,'');if(v!==''&&!/^\d+$/.test(v)){bad=true;i.style.borderColor='#F0A27A'}else i.style.borderColor='';rows.push({key:'price.'+i.getAttribute('data-p'),value:v})});
+    if(bad){$('sPriceMsg').textContent='ใส่ได้เฉพาะตัวเลข';return}
+    $('sPriceMsg').textContent='กำลังบันทึก…';
+    saveSetting(rows).then(function(){$('sPriceMsg').textContent='บันทึกแล้ว · หน้าเว็บอัปเดตเมื่อรีเฟรช';renderSite()}).catch(function(err){$('sPriceMsg').textContent='บันทึกไม่สำเร็จ: '+(err.message||err)})};
+
   function startApp(email){
     $('login').classList.add('hide');$('app').classList.remove('hide');$('who').textContent=email||'';
     if(DEMO){$('demoTag').classList.remove('hide');$('logout').classList.add('hide');
@@ -260,7 +337,7 @@ td{padding:14px 16px}
   $('logout').onclick=function(){sb.auth.signOut().then(function(){location.reload()})};
   $('loginForm').onsubmit=function(e){e.preventDefault();$('loginMsg').textContent='';
     sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value}).then(function(res){if(res.error){$('loginMsg').textContent='อีเมลหรือรหัสผ่านไม่ถูกต้อง';return}startApp(res.data.user.email)})};
-  if(location.hash==='#rounds')setTimeout(function(){showTab('rounds')},0);
+  if(location.hash==='#rounds')setTimeout(function(){showTab('rounds')},0);if(location.hash==='#site')setTimeout(function(){showTab('site')},0);
   if(DEMO){startApp('demo@tct')}else{sb.auth.getSession().then(function(res){var s=res.data.session;if(s)startApp(s.user.email);else $('login').classList.remove('hide')})}
 })();
 </script>
