@@ -43,7 +43,7 @@ h2{font-size:clamp(28px,3.4vw,40px);line-height:1.2}
 .stat{background:#1B1A17;border:1px solid rgba(242,238,230,0.08);border-radius:18px;padding:22px}
 .stat b{display:block;font-family:'Chakra Petch',sans-serif;font-size:34px;color:#E3C565;line-height:1.1}
 .stat span{display:block;color:#D8D3CA;font-size:15px;margin-top:6px}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:32px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:32px}
 .card{background:#1B1A17;border:1px solid rgba(242,238,230,0.08);border-radius:20px;padding:28px}
 .card h3{font-size:21px;margin-bottom:8px}.card p{margin:0;color:#D8D3CA}
 .events{display:flex;flex-direction:column;gap:12px;margin-top:28px}
@@ -83,21 +83,23 @@ footer{padding:28px 0 40px;color:#7E786F;font-size:14px;text-align:center;line-h
 <body>
 <header><div class="wrap hrow">
   <a class="brand" href="./"><img src="logo.png" alt="โลโก้ TCT"><span><b>TCT ADVENTURE</b><small>THAILAND · KHON KAEN</small></span></a>
-  <nav class="main" aria-label="เมนูหลัก"><a href="./#group">เรียน</a><a href="clinic.html">TCT Clinic</a><a href="trips.html" aria-current="page">ทริป & กิจกรรม</a><a href="trophy.html">TCT Trophy</a><a href="shop.html">สินค้า</a><a href="./#news">ข่าว</a><a href="./#perks">พาร์ทเนอร์</a></nav>
+  <nav class="main" aria-label="เมนูหลัก"><a href="./#group">เรียน</a><a href="trips.html" aria-current="page">ทริป & กิจกรรม</a><a href="trophy.html">TCT Trophy</a><a href="shop.html">สินค้า</a><a href="./#news">ข่าว</a><a href="./#perks">พาร์ทเนอร์</a></nav>
   <a class="btn btn-gold hdr-btn" style="padding:10px 20px;font-size:15px" href="./#register">สมัครเรียน</a>
 </div></header>
 
 <div class="hero"><img data-slot="trips" src="hero-pasan.webp" alt="ขี่บิ๊กไบค์แอดเวนเจอร์ผ่านป่าสน">
 <div class="wrap"><p class="eyebrow">ไปขี่ด้วยกัน</p><h1>ทริป & กิจกรรม</h1>
-<p class="lead">ออกทริปขี่แอดเวนเจอร์ไบค์กับทีม TCT สนุกและปลอดภัย ติดตามทีม TCT ไปแข่งต่างประเทศ และกิจกรรมตลอดปี</p>
+<p class="lead">ออกทริปขี่แอดเวนเจอร์ไบค์กับทีม TCT สนุกและปลอดภัย เรียน TCT Clinic นอกสถานที่ ติดตามทีม TCT ไปแข่งต่างประเทศ และกิจกรรมตลอดปี</p>
 <div class="cta-row"><a class="btn btn-gold" href="https://www.facebook.com/tacticalcamp">ติดตามเพจ TCT Thailand</a><a class="btn btn-line" href="#events-sec">ดูกิจกรรมที่จะถึง</a></div></div></div>
-<section id="events-sec"><div class="wrap"><p class="eyebrow">ปฏิทิน</p><h2>ทริปและการแข่งที่จะถึง</h2>
+<section id="events-sec"><div class="wrap"><p class="eyebrow">ปฏิทิน</p><h2>ทริป Clinic และการแข่งที่จะถึง</h2>
 <div class="events" id="events" data-empty="ยังไม่มีทริปที่ประกาศ ติดตามได้ที่เพจ TCT Thailand">
+<div class="ev"><div class="d"><b>20–21</b><span>ก.พ. 2027</span></div><div><p class="t">คลินิก</p><h3>TCT Clinic @Bangkok (Training on Tour)</h3><p class="m">กรุงเทพฯ</p></div><span class="s chip open">เปิดรับสมัคร</span></div>
 <div class="ev"><div class="d"><b>24–31</b><span>ก.ค. 2027</span></div><div><p class="t">การแข่งขัน</p><h3>Red Bull Romaniacs</h3><p class="m">โรมาเนีย · ทีม TCT ร่วมแข่ง</p></div><span class="s chip">เร็วๆ นี้</span></div>
 <div class="ev"><div class="d"><b>28–29</b><span>ส.ค. 2027</span></div><div><p class="t">ทริป</p><h3>TCT Bangkok Night Ride</h3><p class="m">กรุงเทพฯ</p></div><span class="s chip open">เปิดรับสมัคร</span></div>
 </div></div></section>
 <section style="padding-top:0"><div class="wrap"><div class="cards">
 <div class="card"><h3>TCT on Tour</h3><p>ทริปขี่แอดเวนเจอร์ไบค์กับทีม TCT สนุกและปลอดภัย</p></div>
+<div class="card"><h3>TCT Clinic</h3><p>คลาสนอกสถานที่ ทีม TCT ไปสอนใกล้บ้านคุณ</p><p style="margin-top:12px"><a href="clinic.html">ดูรอบ Clinic และสมัคร →</a></p></div>
 <div class="card"><h3>ไปแข่งต่างประเทศ</h3><p>ติดตามทีม TCT ในสนามแข่งระดับโลก เช่น Red Bull Romaniacs</p></div>
 <div class="card"><h3>บริการสำหรับงานอีเวนต์</h3><p>Event, Technical, Security, Transport Management และ Media Services</p></div>
 </div>
@@ -105,7 +107,7 @@ footer{padding:28px 0 40px;color:#7E786F;font-size:14px;text-align:center;line-h
 </div></section>
 
 <footer>© 2026 TCT Adventure Thailand · Tactical Camp Thailand · สนาม TCT Adventure Park ขอนแก่น<br><span data-contact="foot">สมัครเรียน โทร <a href="tel:0997823561">099-782-3561</a> · LINE <a href="https://line.me/ti/p/~pengjapengja">pengjapengja</a></span><br><a href="https://www.facebook.com/tacticalcamp">Facebook TCT Thailand</a></footer>
-<script>window.TCT_FILTER=function(r){return (r.type==='ทริป'||r.type==='การแข่งขัน')&&!/trophy/i.test(r.title||'')};</script>
+<script>window.TCT_FILTER=function(r){return (r.type==='ทริป'||r.type==='การแข่งขัน'||r.type==='คลินิก')&&!/trophy/i.test(r.title||'')};</script>
 <script>// ช่องทางติดต่อ: ตั้งจากหลังบ้าน (site_settings key "contact") ถ้ายังไม่ได้ตั้ง หน้าเว็บจะแสดงข้อมูลเดิม
 window.TCT_applyContact = function (raw) {
   var c; try { c = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) { return; }
