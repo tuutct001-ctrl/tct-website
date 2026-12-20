@@ -292,6 +292,7 @@ td{padding:14px 16px}
   var C=window.TCT_CONFIG||{};
   var DEMO=!(/^https:\/\//.test(C.SUPABASE_URL||'')&&(C.SUPABASE_ANON_KEY||'').length>20);
   var AUTH_HASH=location.hash||'',LINK_TYPE=(AUTH_HASH.match(/type=(invite|magiclink|recovery)/)||[])[1]||'',
+      JOIN=(function(){var m=AUTH_HASH.match(/join=([^&]+)/);if(!m)return null;var g=function(k){var x=AUTH_HASH.match(new RegExp(k+'=([^&]*)'));return x?decodeURIComponent(x[1]):''};return{token:decodeURIComponent(m[1]),type:g('type')==='magiclink'?'magiclink':'invite',email:g('email')}})(),
       LINK_ERR=/error_description=/.test(AUTH_HASH)?decodeURIComponent(((AUTH_HASH.match(/error_description=([^&]*)/)||[])[1]||'').replace(/\+/g,' ')):'';
   var sb=DEMO?null:window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
   var ME={id:null,role:'owner',email:''},TAKEN=null,team=[],pfTarget=null;
@@ -736,9 +737,12 @@ td{padding:14px 16px}
   if(location.hash==='#rounds')setTimeout(function(){showTab('rounds')},0);if(location.hash==='#site')setTimeout(function(){showTab('site')},0);if(location.hash==='#shop')setTimeout(function(){showTab('shop')},0);if(location.hash==='#contact')setTimeout(function(){showTab('contact')},0);
   $('setpwForm').onsubmit=function(e){e.preventDefault();var a=$('npw1').value,b=$('npw2').value;$('setpwMsg').textContent='';
     if(a.length<8)return $('setpwMsg').textContent='รหัสผ่านต้องมีอย่างน้อย 8 ตัว';if(a!==b)return $('setpwMsg').textContent='รหัสผ่านสองช่องไม่ตรงกัน';
-    sb.auth.updateUser({password:a}).then(function(res){if(res.error)return $('setpwMsg').textContent='ตั้งรหัสผ่านไม่สำเร็จ: '+res.error.message;
+    var btn=$('setpwForm').querySelector('button');btn.disabled=true;$('setpwMsg').style.color='var(--mu)';$('setpwMsg').textContent='กำลังตั้งรหัสผ่าน…';
+    var step=JOIN?sb.auth.verifyOtp({token_hash:JOIN.token,type:JOIN.type}).then(function(r){if(r.error)throw new Error('ลิงก์นี้หมดอายุหรือถูกใช้ไปแล้ว ขอให้เจ้าของกด "สร้างลิงก์ใหม่" แล้วส่งมาอีกครั้ง');JOIN=null}):Promise.resolve();
+    step.then(function(){return sb.auth.updateUser({password:a})}).catch(function(err){return{error:err}}).then(function(res){btn.disabled=false;$('setpwMsg').style.color='#F0A27A';if(res.error)return $('setpwMsg').textContent=(res.error.message||'').indexOf('ลิงก์')===0?res.error.message:'ตั้งรหัสผ่านไม่สำเร็จ: '+res.error.message;
       history.replaceState(null,'',location.pathname);note('ตั้งรหัสผ่านแล้ว ครั้งต่อไปเข้าด้วยอีเมลและรหัสผ่านนี้');startApp(res.data.user)})};
-  if(DEMO){startApp({email:'demo@tct',id:'demo-owner'})}else{sb.auth.getSession().then(function(res){var s=res.data.session;
+  if(!DEMO&&JOIN){$('setpwEmail').textContent=JOIN.email||'ของคุณ';$('setpw').classList.remove('hide')}
+  else if(DEMO){startApp({email:'demo@tct',id:'demo-owner'})}else{sb.auth.getSession().then(function(res){var s=res.data.session;
     if(LINK_ERR&&!s){$('login').classList.remove('hide');$('loginMsg').textContent='ลิงก์เชิญหมดอายุหรือถูกใช้ไปแล้ว ขอลิงก์ใหม่จากเจ้าของ';history.replaceState(null,'',location.pathname);return}
     if(s&&LINK_TYPE){$('setpwEmail').textContent=s.user.email;$('setpw').classList.remove('hide');return}
     if(s)startApp(s.user);else $('login').classList.remove('hide')})}
