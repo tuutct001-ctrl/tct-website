@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Chakra+Petch:wght@500;600&display=swap" rel="stylesheet">
 <script src="config.js"></script>
+<script src="stages.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#0E0E0C;--s1:#151412;--s2:#1B1A17;--line:rgba(242,238,230,.09);--tx:#F2EEE6;--mu:#A8A29A;--ac:#E3C565}
@@ -80,6 +81,7 @@ td{padding:14px 16px}
       <button class="tab" role="tab" id="tabRounds" aria-selected="false">รอบเรียน & ตาราง</button>
       <button class="tab" role="tab" id="tabSite" aria-selected="false">รูปและราคา</button>
       <button class="tab" role="tab" id="tabShop" aria-selected="false">สินค้า</button>
+      <button class="tab" role="tab" id="tabStages" aria-selected="false">สเตจ Trophy</button>
       <button class="tab" role="tab" id="tabContact" aria-selected="false">ช่องทางติดต่อ</button>
       <button class="tab" role="tab" id="tabTeam" aria-selected="false">ทีมงาน</button>
     </nav>
@@ -175,6 +177,18 @@ td{padding:14px 16px}
     <aside id="pDetail" style="flex:1 1 380px;max-width:520px;position:sticky;top:130px;background:var(--s2);border:1px solid var(--line);border-radius:20px;padding:28px">
       <p style="margin:0;color:var(--mu)">เลือกสินค้าทางซ้ายเพื่อแก้ไข หรือกด "+ เพิ่มสินค้า"</p>
     </aside>
+  </div>
+
+  <!-- STAGES VIEW (site_settings key "trophy.stages") -->
+  <div id="viewStages" class="hide" style="max-width:1400px;margin:0 auto;padding:24px">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:18px">
+      <div><h2 style="font-size:22px">สเตจแข่งขัน TCT Trophy</h2><p style="margin:2px 0 0;color:var(--mu);font-size:14px">ใส่รูปได้สเตจละ 1–3 รูป แก้ชื่อและคำอธิบายได้ กด "บันทึก" แล้วหน้า TCT Trophy จะอัปเดตทันที</p></div>
+      <span style="flex:1"></span>
+      <a href="trophy.html#stages" target="_blank" rel="noopener" class="btn" style="text-decoration:none;color:var(--tx)">ดูหน้า TCT Trophy ↗</a>
+      <button id="addStage" class="btn">+ เพิ่มสเตจ</button>
+      <button id="saveStages" class="btn pri">บันทึกทั้งหมด</button>
+    </div>
+    <div id="stgGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:18px"></div>
   </div>
 
   <!-- CONTACT VIEW (site_settings key "contact") -->
@@ -318,8 +332,8 @@ td{padding:14px 16px}
   function confirmBox(text){return new Promise(function(res){$('dlgText').textContent=text;$('dlg').classList.remove('hide');$('dlgNo').focus();function done(v){$('dlg').classList.add('hide');$('dlgYes').onclick=$('dlgNo').onclick=null;res(v)}$('dlgYes').onclick=function(){done(true)};$('dlgNo').onclick=function(){done(false)}})}
 
   // ---------- tabs ----------
-  function showTab(t){[['apps','tabApps','viewApps'],['rounds','tabRounds','viewRounds'],['site','tabSite','viewSite'],['shop','tabShop','viewShop'],['contact','tabContact','viewContact'],['team','tabTeam','viewTeam']].forEach(function(x){var on=x[0]===t;$(x[1]).setAttribute('aria-selected',on);$(x[2]).classList.toggle('hide',!on)});if(t==='rounds')renderRounds();if(t==='site')loadSite();if(t==='shop')loadSite(renderShop);if(t==='contact')loadSite(renderContact);if(t==='team')loadTeam()}
-  $('tabApps').onclick=function(){showTab('apps')};$('tabRounds').onclick=function(){showTab('rounds')};$('tabSite').onclick=function(){showTab('site')};$('tabShop').onclick=function(){showTab('shop')};$('tabContact').onclick=function(){showTab('contact')};$('tabTeam').onclick=function(){showTab('team')};
+  function showTab(t){[['apps','tabApps','viewApps'],['rounds','tabRounds','viewRounds'],['site','tabSite','viewSite'],['shop','tabShop','viewShop'],['contact','tabContact','viewContact'],['stages','tabStages','viewStages'],['team','tabTeam','viewTeam']].forEach(function(x){var on=x[0]===t;$(x[1]).setAttribute('aria-selected',on);$(x[2]).classList.toggle('hide',!on)});if(t==='rounds')renderRounds();if(t==='site')loadSite();if(t==='shop')loadSite(renderShop);if(t==='contact')loadSite(renderContact);if(t==='stages')loadSite(renderStg);if(t==='team')loadTeam()}
+  $('tabApps').onclick=function(){showTab('apps')};$('tabRounds').onclick=function(){showTab('rounds')};$('tabSite').onclick=function(){showTab('site')};$('tabShop').onclick=function(){showTab('shop')};$('tabContact').onclick=function(){showTab('contact')};$('tabStages').onclick=function(){showTab('stages')};$('tabTeam').onclick=function(){showTab('team')};
 
   // ---------- applications ----------
   function render(){
@@ -590,6 +604,59 @@ td{padding:14px 16px}
   $('pOrderForm').onsubmit=function(e){e.preventDefault();var u=$('pOrder').value.trim();if(u&&!safeUrl(u)){$('pOrderMsg').textContent='ลิงก์ต้องขึ้นต้นด้วย https://';return}
     $('pOrderMsg').textContent='กำลังบันทึก…';saveSetting([{key:'shop.order',value:u}]).then(function(){$('pOrderMsg').textContent='บันทึกแล้ว'}).catch(function(err){$('pOrderMsg').textContent='บันทึกไม่สำเร็จ: '+(err.message||err)})};
 
+  // ---------- สเตจ TCT Trophy (site_settings key "trophy.stages") ----------
+  var STG_DEF=window.TCT_STAGES_DEFAULT||[],stg=null,stgBusy={};
+  function getStg(){if(stg)return stg;try{stg=JSON.parse(site['trophy.stages']||'null')}catch(e){stg=null}
+    if(!Array.isArray(stg)||!stg.length)stg=JSON.parse(JSON.stringify(STG_DEF));stg.forEach(function(x){x.imgs=(x.imgs||[]).filter(safeUrl);if(!x.id)x.id='s'+Math.random().toString(36).slice(2,9)});return stg}
+  function syncStg(){Array.prototype.forEach.call($('stgGrid').querySelectorAll('[data-sid]'),function(card){var x=stg.find(function(s){return s.id===card.getAttribute('data-sid')});if(!x)return;
+    card.querySelectorAll('[data-f]').forEach(function(i){var f=i.getAttribute('data-f');x[f]=i.type==='checkbox'?!i.checked:i.value.trim()})})}
+  function stgPath(u){return u&&u.indexOf('/storage/v1/object/public/site/')>0?decodeURIComponent(u.split('/storage/v1/object/public/site/')[1]):''}
+  function saveStg(msg){syncStg();var bad=stg.find(function(x){return !x.name});if(bad){note('ทุกสเตจต้องมีชื่อ');return Promise.resolve()}
+    var clean=stg.map(function(x){return{id:x.id,name:x.name,tag:x.tag||'',tag_en:x.tag_en||'',desc:x.desc||'',desc_en:x.desc_en||'',imgs:x.imgs||[],show:x.show!==false}});
+    return saveSetting([{key:'trophy.stages',value:JSON.stringify(clean)}]).then(function(){if(msg)note(msg)}).catch(function(err){note('บันทึกไม่สำเร็จ: '+(err.message||err))})}
+  function renderStg(){var L=getStg();
+    $('stgGrid').innerHTML=L.map(function(x,i){var busy=stgBusy[x.id],n=x.imgs.length;
+      return '<form data-sid="'+x.id+'" style="background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px'+(x.show===false?';opacity:.6':'')+'">'
+       +'<div style="display:flex;align-items:center;gap:8px"><b class="mono" style="color:var(--ac);letter-spacing:.08em">STAGE '+(i+1)+'</b><span style="flex:1"></span>'
+       +'<label style="display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mu)"><input type="checkbox" data-f="show"'+(x.show===false?' checked':'')+' style="width:auto"> ซ่อน</label>'
+       +'<button class="btn" type="button" data-smv="-1" aria-label="เลื่อนขึ้น" style="padding:4px 10px"'+(i?'':' disabled')+'>↑</button><button class="btn" type="button" data-smv="1" aria-label="เลื่อนลง" style="padding:4px 10px"'+(i<L.length-1?'':' disabled')+'>↓</button></div>'
+       +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">'
+       +x.imgs.map(function(u,k){return '<div style="position:relative;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#000"><img src="'+esc(u)+'" alt="" style="width:100%;height:100%;object-fit:cover;display:block">'
+         +'<div style="position:absolute;left:4px;right:4px;bottom:4px;display:flex;gap:4px;justify-content:space-between">'
+         +'<button class="btn" type="button" data-iml="'+k+'" aria-label="เลื่อนรูปไปซ้าย" style="padding:2px 8px;background:rgba(0,0,0,.65)"'+(k?'':' disabled')+'>←</button>'
+         +'<button class="btn danger" type="button" data-imx="'+k+'" aria-label="ลบรูปนี้" style="padding:2px 8px;background:rgba(0,0,0,.65)">✕</button>'
+         +'<button class="btn" type="button" data-imr="'+k+'" aria-label="เลื่อนรูปไปขวา" style="padding:2px 8px;background:rgba(0,0,0,.65)"'+(k<n-1?'':' disabled')+'>→</button></div></div>'}).join('')
+       +(busy?'<div class="mono" style="aspect-ratio:4/3;border-radius:10px;border:1px dashed var(--line);display:grid;place-items:center;font-size:13px;color:var(--mu)">'+esc(busy)+'</div>'
+         :(n<3?'<label style="aspect-ratio:4/3;border-radius:10px;border:1px dashed var(--line);display:grid;place-items:center;text-align:center;font-size:13px;color:var(--mu);cursor:pointer;padding:6px">+ เพิ่มรูป<br>('+n+'/3)<input type="file" accept="image/*" multiple data-imadd style="display:none"></label>':''))
+       +'</div>'
+       +'<label class="lbl">ชื่อสเตจ / แบรนด์ *<input data-f="name" value="'+esc(x.name)+'" required></label>'
+       +'<label class="lbl">คำโปรยสั้นๆ<input data-f="tag" value="'+esc(x.tag)+'" placeholder="เช่น ยางรถมอเตอร์ไซค์"></label>'
+       +'<label class="lbl">คำอธิบาย<textarea data-f="desc" rows="4">'+esc(x.desc)+'</textarea></label>'
+       +'<details><summary style="cursor:pointer;font-size:14px;color:var(--mu)">ภาษาอังกฤษ (แสดงเมื่อผู้ชมกด EN · ไม่ใส่ก็ได้)</summary><div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">'
+       +'<label class="lbl">คำโปรย (EN)<input data-f="tag_en" value="'+esc(x.tag_en)+'"></label><label class="lbl">คำอธิบาย (EN)<textarea data-f="desc_en" rows="3">'+esc(x.desc_en)+'</textarea></label></div></details>'
+       +'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn pri" type="submit">บันทึก</button><span style="flex:1"></span><button class="btn danger" type="button" data-sdel>ลบสเตจ</button></div></form>'}).join('')}
+  function stgOf(el){var c=el.closest('[data-sid]');return c&&stg.find(function(s){return s.id===c.getAttribute('data-sid')})}
+  $('stgGrid').addEventListener('submit',function(e){e.preventDefault();var x=stgOf(e.target);saveStg('บันทึก "'+(x&&x.name||'')+'" แล้ว').then(function(){syncStg();renderStg()})});
+  $('saveStages').onclick=function(){if(!stg)return;saveStg('บันทึกสเตจทั้งหมดแล้ว').then(renderStg)};
+  $('addStage').onclick=function(){loadSite(function(){getStg();syncStg();stg.push({id:'s'+Date.now(),name:'สเตจใหม่',tag:'',desc:'',imgs:[],show:true});renderStg();
+    var f=$('stgGrid').lastElementChild;f.scrollIntoView({behavior:'smooth',block:'center'});var i=f.querySelector('[data-f=name]');i.focus();i.select()})};
+  $('stgGrid').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||b.type==='submit')return;var x=stgOf(b);if(!x)return;syncStg();
+    if(b.hasAttribute('data-smv')){var i=stg.indexOf(x),j=i+(+b.getAttribute('data-smv'));stg[i]=stg[j];stg[j]=x;renderStg();saveStg();return}
+    if(b.hasAttribute('data-iml')||b.hasAttribute('data-imr')){var k=+(b.getAttribute('data-iml')||b.getAttribute('data-imr')),m=b.hasAttribute('data-iml')?k-1:k+1,t=x.imgs[k];x.imgs[k]=x.imgs[m];x.imgs[m]=t;renderStg();saveStg();return}
+    if(b.hasAttribute('data-imx')){var k2=+b.getAttribute('data-imx');confirmBox('ลบรูปนี้ออกจาก "'+x.name+'" ?').then(function(yes){if(!yes)return;var u=x.imgs.splice(k2,1)[0];renderStg();
+      saveStg('ลบรูปแล้ว').then(function(){var pth=stgPath(u);if(!DEMO&&pth)sb.storage.from('site').remove([pth]).catch(function(){})})});return}
+    if(b.hasAttribute('data-sdel')){confirmBox('ลบ "'+x.name+'" ทั้งสเตจ รวมรูปทั้งหมด?').then(function(yes){if(!yes)return;stg.splice(stg.indexOf(x),1);renderStg();
+      saveStg('ลบสเตจแล้ว').then(function(){var ps=x.imgs.map(stgPath).filter(Boolean);if(!DEMO&&ps.length)sb.storage.from('site').remove(ps).catch(function(){})})})}});
+  $('stgGrid').addEventListener('change',function(e){var inp=e.target.closest('input[data-imadd]');if(!inp||!inp.files.length)return;var x=stgOf(inp);syncStg();
+    var files=Array.prototype.slice.call(inp.files,0,3-x.imgs.length);if(inp.files.length>files.length)note('ใส่ได้สเตจละไม่เกิน 3 รูป ระบบใช้ '+files.length+' รูปแรก');
+    var done=0;stgBusy[x.id]='กำลังอัปโหลด 0/'+files.length;renderStg();
+    files.reduce(function(p,f){return p.then(function(){return shrink(f,1600)}).then(function(blob){if(DEMO)return URL.createObjectURL(blob);
+        var path='stage-'+Date.now()+'-'+Math.random().toString(36).slice(2,6)+(blob.type==='image/webp'?'.webp':'.jpg');
+        return sb.storage.from('site').upload(path,blob,{contentType:blob.type,cacheControl:'31536000',upsert:false}).then(function(res){if(res.error)throw res.error;return sb.storage.from('site').getPublicUrl(path).data.publicUrl})
+      }).then(function(url){x.imgs.push(url);done++;stgBusy[x.id]='กำลังอัปโหลด '+done+'/'+files.length;syncStg();renderStg()})},Promise.resolve())
+      .then(function(){delete stgBusy[x.id];renderStg();return saveStg('เพิ่มรูปให้ "'+x.name+'" แล้ว')})
+      .catch(function(err){delete stgBusy[x.id];renderStg();if(done)saveStg();note('อัปโหลดไม่สำเร็จ: '+(err.message||err))})});
+
   // ---------- ช่องทางติดต่อ (site_settings key "contact") ----------
   var CONTACT_DEFAULT={rows:[{label:'ติดต่อเรียน / งานสนาม · แอดมินน้องเนย',phone:'096-225-3346',line:'kn81114'},{label:'English',whatsapp:'+66 96 245 9451',line:'ff.khan'},{label:'อีเมล',email:'tacticalcampthailand@gmail.com'}],
     buttons:[{label:'แอด LINE',url:'https://line.me/ti/p/~kn81114'},{label:'Facebook',url:'https://www.facebook.com/tacticalcamp'},{label:'YouTube',url:'https://www.youtube.com/@TacticalCamp'}],
@@ -711,7 +778,7 @@ td{padding:14px 16px}
     var apps=canApps();['tabApps','bell'].forEach(function(id){$(id).classList.toggle('hide',!apps)});
     $('inviteBox').classList.toggle('hide',ME.role!=='owner');
     applyRoleName();
-    if(!apps){var h=location.hash.replace('#','');showTab(['rounds','site','shop','contact','team'].indexOf(h)>=0?h:'rounds')}
+    if(!apps){var h=location.hash.replace('#','');showTab(['rounds','site','shop','stages','contact','team'].indexOf(h)>=0?h:'rounds')}
   }
   function denied(msg){if(sb)sb.auth.signOut();$('app').classList.add('hide');$('setpw').classList.add('hide');$('login').classList.remove('hide');$('loginMsg').textContent=msg}
   function startApp(user){
