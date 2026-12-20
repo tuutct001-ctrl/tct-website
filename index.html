@@ -39,6 +39,16 @@ details[open] .faq-plus{transform:rotate(45deg)}
   #top div[style*="margin-top: 88px"] { text-align: left; }
 }
 </style>
+<style id="tct-header-mid">
+/* จอขนาดกลาง: ให้ปุ่มสมัครเรียนอยู่มุมขวาบนเสมอ แม้เมนูจะตกลงบรรทัดที่สอง */
+@media (min-width: 641px) and (max-width: 1199px) {
+  header > div { position: relative; }
+  header nav a[href="#register"] { position: absolute; top: 12px; right: 32px; }
+}
+@media (min-width: 900px) and (max-width: 1199px) {
+  header nav { padding-right: 150px; }
+}
+</style>
 <style id="tct-mobile">
 @media (max-width: 640px) {
   /* header: logo row + one swipeable menu row */
