@@ -306,7 +306,8 @@ td{padding:14px 16px}
   function range(a,b){if(!a)return'-';var x=pd(a),y=pd(b||a);if(x.getTime()===y.getTime())return dt(a);return x.getMonth()===y.getMonth()?x.getDate()+'–'+y.getDate()+' '+TM[y.getMonth()]+' '+y.getFullYear():x.getDate()+' '+TM[x.getMonth()]+' – '+y.getDate()+' '+TM[y.getMonth()]+' '+y.getFullYear()}
   function todayIso(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
   function pill(st,map){var c=(map||SC)[st]||['#A8A29A','rgba(168,162,154,.14)'];return '<span class="pill" style="color:'+c[0]+';background:'+c[1]+'">'+esc(st)+'</span>'}
-  function roundName(r){return r?(r.title+(r.level?' '+r.level:'')+' · '+range(r.start_date,r.end_date)):''}
+  function nextCohort(){return Math.max.apply(null,[40].concat(rounds.map(function(r){return r.cohort||0})))+1}
+  function roundName(r){return r?((r.cohort?'รุ่นที่ '+r.cohort+' · ':'')+r.title+(r.level?' '+r.level:'')+' · '+range(r.start_date,r.end_date)):''}
   function takenOf(id){if(TAKEN)return TAKEN[id]||0;return list.filter(function(a){return a.round_id===id&&a.status!=='ยกเลิก'}).length}
 
   // ---------- notifications ----------
@@ -344,7 +345,7 @@ td{padding:14px 16px}
       row('รหัสนักเรียน',r.student_code?'<b class="mono" style="color:var(--ac);font-size:17px">'+esc(r.student_code)+'</b>':'<span style="color:var(--mu)">ยังไม่มี</span>')+
       '<div style="padding-top:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:12px">'+
       dateField(r,rd)+
-      '<div class="lbl" style="margin:0">รหัสนักเรียน <span style="font-weight:400;color:var(--mu);font-size:13px">· นักเรียนเก่าใส่รหัสเดิมได้</span><div style="display:flex;gap:8px"><input id="code" class="mono" style="flex:1 1 auto;min-width:0;text-transform:uppercase" placeholder="เช่น TCT-2024-0012" value="'+esc(r.student_code||'')+'">'+(r.student_code?'':'<button id="issue" type="button" class="btn" style="flex:0 0 auto;padding:6px 12px">ออกรหัสอัตโนมัติ</button>')+'</div></div>'+
+      '<div class="lbl" style="margin:0">รหัสนักเรียน <span style="font-weight:400;color:var(--mu);font-size:13px">· นักเรียนเก่าใส่รหัสเดิมได้</span><div style="display:flex;gap:8px"><input id="code" class="mono" style="flex:1 1 auto;min-width:0;text-transform:uppercase" placeholder="เช่น TCT-41-001" value="'+esc(r.student_code||'')+'">'+(r.student_code?'':'<button id="issue" type="button" class="btn" style="flex:0 0 auto;padding:6px 12px">ออกรหัสอัตโนมัติ</button>')+'</div></div>'+
       '<label class="lbl">สถานะ<select id="st">'+STATUSES.map(function(s){return'<option'+(s===r.status?' selected':'')+'>'+s+'</option>'}).join('')+'</select></label>'+
       '<label class="lbl">โน้ตทีมงาน<textarea id="note" rows="4" placeholder="เช่น โทรแล้ว ลูกค้าขอเลื่อนเป็นรอบ มี.ค.">'+esc(r.admin_note||'')+'</textarea></label>'+
       '<button id="save" class="btn pri" style="padding:12px">บันทึก</button><p id="saveMsg" role="status" style="margin:0;font-size:14px;color:var(--mu)"></p></div>';
@@ -416,7 +417,7 @@ td{padding:14px 16px}
     var t=todayIso(),f=$('rFilter').value;
     var rows=rounds.filter(function(r){var end=r.end_date||r.start_date;return f==='all'||(f==='up'?end>=t:end<t)}).sort(function(a,b){return f==='past'?(a.start_date<b.start_date?1:-1):(a.start_date<b.start_date?-1:1)});
     $('rEmpty').classList.toggle('hide',rows.length>0);
-    $('rRows').innerHTML=rows.map(function(r){var sel=curRound&&curRound.id===r.id,tk=takenOf(r.id);return '<tr data-rid="'+r.id+'" tabindex="0" style="cursor:pointer;border-top:1px solid var(--line);background:'+(sel?'rgba(227,197,101,.07)':'transparent')+';opacity:'+(r.visible?1:.55)+'"><td style="white-space:nowrap"><b>'+esc(range(r.start_date,r.end_date))+'</b><div style="font-size:13px;color:var(--mu)">'+esc(r.start_time||'')+(r.start_time?' น.':'')+'</div></td><td><span style="font-size:12px;color:var(--ac)">'+esc(r.type)+'</span><div>'+esc(r.title)+(r.level?' <b>'+esc(r.level)+'</b>':'')+'</div><div style="font-size:13px;color:var(--mu)">'+esc(r.location||'')+'</div></td><td class="mono" style="white-space:nowrap">'+(r.price!=null?'฿'+Number(r.price).toLocaleString('en-US'):'<span style="color:var(--mu)">-</span>')+'</td><td class="mono">'+tk+(r.seats?' / '+r.seats:'')+'</td><td>'+pill(r.status,RSC)+'</td><td>'+(r.visible?'แสดง':'<span style="color:var(--mu)">ซ่อน</span>')+'</td></tr>'}).join('');
+    $('rRows').innerHTML=rows.map(function(r){var sel=curRound&&curRound.id===r.id,tk=takenOf(r.id);return '<tr data-rid="'+r.id+'" tabindex="0" style="cursor:pointer;border-top:1px solid var(--line);background:'+(sel?'rgba(227,197,101,.07)':'transparent')+';opacity:'+(r.visible?1:.55)+'"><td style="white-space:nowrap"><b>'+esc(range(r.start_date,r.end_date))+'</b><div style="font-size:13px;color:var(--mu)">'+esc(r.start_time||'')+(r.start_time?' น.':'')+'</div></td><td><span style="font-size:12px;color:var(--ac)">'+esc(r.type)+'</span><div>'+(r.cohort?'<span class="pill" style="color:#0E0E0C;background:var(--ac);margin-right:6px">รุ่น '+r.cohort+'</span>':'')+esc(r.title)+(r.level?' <b>'+esc(r.level)+'</b>':'')+'</div><div style="font-size:13px;color:var(--mu)">'+esc(r.location||'')+'</div></td><td class="mono" style="white-space:nowrap">'+(r.price!=null?'฿'+Number(r.price).toLocaleString('en-US'):'<span style="color:var(--mu)">-</span>')+'</td><td class="mono">'+tk+(r.seats?' / '+r.seats:'')+'</td><td>'+pill(r.status,RSC)+'</td><td>'+(r.visible?'แสดง':'<span style="color:var(--mu)">ซ่อน</span>')+'</td></tr>'}).join('');
   }
   function renderRoundForm(){
     var r=curRound,el=$('rDetail');if(!r){el.innerHTML='<p style="margin:0;color:var(--mu)">เลือกรายการทางซ้ายเพื่อแก้ไข หรือกด "+ เพิ่มรอบ / กิจกรรม"</p>';return}
@@ -427,6 +428,7 @@ td{padding:14px 16px}
       (isNew?'':'<p style="margin:0 0 16px;font-size:14px;color:var(--mu)">ผู้สมัครรอบนี้ (ไม่นับที่ยกเลิก): <b class="mono" style="color:var(--tx)">'+tk+'</b>'+(r.seats?' จาก '+r.seats+' ที่นั่ง':'')+'</p>')+
       '<form id="rForm" style="display:flex;flex-direction:column;gap:12px">'+
       '<div class="grid2"><label class="lbl">ประเภท<select id="rType">'+opt(TYPES,r.type||'คลาสเรียน')+'</select></label><label class="lbl">ระดับ (คลาสเรียน)<select id="rLevel"><option value="">-</option>'+opt(['Lv.1+','Lv.2+'],r.level||'')+'</select></label></div>'+
+      '<label class="lbl" id="rCohortWrap">รุ่นที่ (คลาสกลุ่ม Lv.1+ / Lv.2+ นับรวมกัน)<input id="rCohort" type="number" min="1" max="9999" inputmode="numeric" value="'+(r.cohort!=null?r.cohort:'')+'" placeholder="เช่น '+nextCohort()+'"></label>'+
       '<label class="lbl">ชื่อรายการ<input id="rTitle" required maxlength="120" value="'+esc(r.title||'TCT Adventure Training')+'"></label>'+
       '<div class="grid2"><label class="lbl">วันเริ่ม<input id="rStart" type="date" required value="'+esc(r.start_date||'')+'"></label><label class="lbl">วันสิ้นสุด<input id="rEnd" type="date" value="'+esc(r.end_date||'')+'"></label></div>'+
       '<div class="grid2"><label class="lbl">เวลาเริ่ม<input id="rTime" type="time" value="'+esc(r.start_time||'09:00')+'"></label><label class="lbl">สถานที่<input id="rLoc" maxlength="120" value="'+esc(r.location||'สนาม TCT ขอนแก่น')+'"></label></div>'+
@@ -437,17 +439,19 @@ td{padding:14px 16px}
       '<p style="margin:0;font-size:13px;color:var(--mu)">เมื่อผู้สมัครครบจำนวนที่นั่ง หน้าเว็บจะซ่อนรอบนี้จากฟอร์มให้อัตโนมัติ</p>'+
       '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:6px"><button class="btn pri" type="submit" style="flex:1 1 140px;padding:12px">'+(isNew?'เพิ่มรายการ':'บันทึก')+'</button>'+(isNew?'':'<button id="rDup" class="btn" type="button">ทำซ้ำเป็นรอบใหม่</button><button id="rDel" class="btn danger" type="button">ลบ</button>')+'</div>'+
       '<p id="rMsg" role="status" style="margin:0;font-size:14px;color:var(--mu)"></p></form>';
+    var syncC=function(){var cls=$('rType').value==='คลาสเรียน'&&$('rLevel').value;$('rCohortWrap').classList.toggle('hide',!cls);if(cls&&!$('rCohort').value&&!r.id)$('rCohort').value=nextCohort()};$('rType').onchange=syncC;$('rLevel').onchange=syncC;syncC();
     $('rForm').onsubmit=saveRound;var d=$('rDup');if(d)d.onclick=dupRound;var x=$('rDel');if(x)x.onclick=delRound;
   }
-  function readRound(){var n=function(v){v=v.trim();return v===''?null:parseInt(v,10)};return{type:$('rType').value,level:$('rLevel').value||null,title:$('rTitle').value.trim(),start_date:$('rStart').value,end_date:$('rEnd').value||null,start_time:$('rTime').value||null,location:$('rLoc').value.trim()||null,price:n($('rPrice').value),seats:n($('rSeats').value),status:$('rStatus').value,detail:$('rDetailTxt').value.trim()||null,visible:$('rVisible').checked}}
+  function readRound(){var n=function(v){v=v.trim();return v===''?null:parseInt(v,10)};return{type:$('rType').value,level:$('rLevel').value||null,title:$('rTitle').value.trim(),start_date:$('rStart').value,end_date:$('rEnd').value||null,start_time:$('rTime').value||null,location:$('rLoc').value.trim()||null,price:n($('rPrice').value),seats:n($('rSeats').value),status:$('rStatus').value,detail:$('rDetailTxt').value.trim()||null,visible:$('rVisible').checked,cohort:n($('rCohort').value)}}
   function saveRound(e){e.preventDefault();var data=readRound();
     if(!data.title||!data.start_date){$('rMsg').textContent='กรุณาใส่ชื่อรายการและวันเริ่ม';return}
     if(data.end_date&&data.end_date<data.start_date){$('rMsg').textContent='วันสิ้นสุดต้องไม่ก่อนวันเริ่ม';return}
-    if(data.type!=='คลาสเรียน')data.level=null;
+    if(data.type!=='คลาสเรียน')data.level=null;if(!data.level)data.cohort=null;
+    if(data.cohort&&rounds.some(function(x){return x.cohort===data.cohort&&x.id!==curRound.id})){$('rMsg').textContent='รุ่นที่ '+data.cohort+' มีอยู่แล้ว ใช้เลขอื่น';return}
     $('rMsg').textContent='กำลังบันทึก...';var id=curRound.id;
     var p=sb?(id?sb.from('rounds').update(data).eq('id',id).select().single():sb.from('rounds').insert(data).select().single()):Promise.resolve({data:Object.assign({id:id||Math.max.apply(null,[0].concat(rounds.map(function(r){return r.id})))+1},data)});
     p.then(function(res){if(res.error)throw res.error;var row=res.data;if(id){rounds=rounds.map(function(r){return r.id===id?row:r})}else{rounds.push(row)}curRound=row;renderRounds();renderRoundForm();note(id?'บันทึกแล้ว ✓':'เพิ่มรายการแล้ว ✓')}).catch(function(e){$('rMsg').textContent='บันทึกไม่สำเร็จ: '+(e.message||e)})}
-  function dupRound(){var c=Object.assign({},curRound);delete c.id;delete c.created_at;c.status='เปิดรับสมัคร';c.start_date='';c.end_date='';curRound=c;renderRounds();renderRoundForm();$('rStart').focus();note('คัดลอกรายละเอียดแล้ว เลือกวันใหม่แล้วกด "เพิ่มรายการ"')}
+  function dupRound(){var c=Object.assign({},curRound);delete c.id;delete c.created_at;c.status='เปิดรับสมัคร';c.start_date='';c.end_date='';if(c.cohort)c.cohort=nextCohort();curRound=c;renderRounds();renderRoundForm();$('rStart').focus();note('คัดลอกรายละเอียดแล้ว เลือกวันใหม่แล้วกด "เพิ่มรายการ"')}
   function delRound(){var r=curRound,tk=takenOf(r.id);confirmBox('ลบ "'+roundName(r)+'" ?'+(tk?' รายการนี้มีผู้สมัคร '+tk+' คน ใบสมัครจะยังอยู่แต่จะไม่ผูกกับรอบนี้แล้ว':'')+' ถ้าแค่อยากซ่อนจากหน้าเว็บ ให้เอาติ๊ก "แสดงบนหน้าเว็บ" ออกแทน').then(function(ok){if(!ok)return;
     (sb?sb.from('rounds').delete().eq('id',r.id):Promise.resolve({})).then(function(res){if(res.error)throw res.error;rounds=rounds.filter(function(x){return x.id!==r.id});list=list.map(function(a){return a.round_id===r.id?Object.assign({},a,{round_id:null}):a});curRound=null;renderRounds();renderRoundForm();note('ลบแล้ว')}).catch(function(e){note('ลบไม่สำเร็จ: '+(e.message||e))})})}
   $('rFilter').onchange=renderRounds;
