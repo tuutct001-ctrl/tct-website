@@ -29,6 +29,8 @@ a{color:var(--ac)}
 .tab{white-space:nowrap;background:none;border:0;border-bottom:2px solid transparent;padding:14px 4px;color:var(--mu);font-weight:500}
 .tab[aria-selected=true]{color:var(--tx);border-color:var(--ac)}
 .lbl{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#D8D3CA}
+.tcard{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.av{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--s2);border:1px solid var(--line);flex:0 0 auto;display:grid;place-items:center;font-family:'Anuphan',sans-serif;font-size:24px;color:var(--ac)}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 th{padding:12px 16px;font-weight:500;text-align:left}
 td{padding:14px 16px}
@@ -45,6 +47,19 @@ td{padding:14px 16px}
     <label class="lbl">รหัสผ่าน<input id="password" type="password" autocomplete="current-password" required></label>
     <button class="btn pri" type="submit" style="padding:13px">เข้าสู่ระบบ</button>
     <p id="loginMsg" role="alert" style="margin:0;color:#F0A27A;font-size:14px"></p>
+  </form>
+</main>
+
+<!-- SET PASSWORD (from invite link) -->
+<main id="setpw" class="hide" style="min-height:100vh;display:grid;place-items:center;padding:24px">
+  <form id="setpwForm" style="width:100%;max-width:420px;background:var(--s2);border:1px solid var(--line);border-radius:24px;padding:36px;display:flex;flex-direction:column;gap:16px">
+    <img src="logo.png" alt="" style="width:56px;height:56px">
+    <div><p class="mono" style="margin:0 0 6px;font-size:12px;letter-spacing:.2em;color:var(--ac)">TCT ADMIN</p><h1 style="font-size:26px">ยินดีต้อนรับสู่ทีม TCT</h1>
+      <p style="margin:8px 0 0;color:var(--mu);font-size:14px">ตั้งรหัสผ่านของคุณเอง ใช้คู่กับอีเมล <b id="setpwEmail" style="color:var(--tx)"></b> เพื่อเข้าหลังบ้านครั้งต่อไป</p></div>
+    <label class="lbl">รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)<input id="npw1" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label class="lbl">พิมพ์รหัสผ่านอีกครั้ง<input id="npw2" type="password" autocomplete="new-password" minlength="8" required></label>
+    <button class="btn pri" type="submit" style="padding:13px">ตั้งรหัสผ่านและเข้าหลังบ้าน</button>
+    <p id="setpwMsg" role="alert" style="margin:0;color:#F0A27A;font-size:14px"></p>
   </form>
 </main>
 
@@ -66,6 +81,7 @@ td{padding:14px 16px}
       <button class="tab" role="tab" id="tabSite" aria-selected="false">รูปและราคา</button>
       <button class="tab" role="tab" id="tabShop" aria-selected="false">สินค้า</button>
       <button class="tab" role="tab" id="tabContact" aria-selected="false">ช่องทางติดต่อ</button>
+      <button class="tab" role="tab" id="tabTeam" aria-selected="false">ทีมงาน</button>
     </nav>
   </header>
 
@@ -187,6 +203,75 @@ td{padding:14px 16px}
       </div>
     </form>
   </div>
+
+  <!-- TEAM VIEW -->
+  <div id="viewTeam" class="hide" style="max-width:1400px;margin:0 auto;padding:24px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+    <section style="flex:1 1 640px;min-width:0;display:flex;flex-direction:column;gap:20px">
+      <div id="inviteBox" class="hide" style="background:var(--s2);border:1px solid var(--line);border-radius:20px;padding:24px">
+        <h2 style="font-size:20px">+ เพิ่มแอดมิน</h2>
+        <p style="margin:4px 0 16px;color:var(--mu);font-size:14px">ใส่อีเมลของคนที่จะเพิ่ม ระบบจะสร้างลิงก์เชิญให้ส่งทาง LINE ผู้รับกดลิงก์แล้วตั้งรหัสผ่านเอง</p>
+        <form id="invForm" style="display:flex;flex-direction:column;gap:12px">
+          <div class="grid2">
+            <label class="lbl">อีเมล<input id="invEmail" type="email" required placeholder="name@gmail.com"></label>
+            <label class="lbl">ชื่อ / ชื่อเล่น<input id="invName" maxlength="80" placeholder="เช่น น้องเนย"></label>
+          </div>
+          <label class="lbl">สิทธิ์<select id="invRole">
+            <option value="editor">ผู้แก้ไขเนื้อหา · แก้รูป ราคา รอบเรียน สินค้า ช่องทางติดต่อ (ไม่เห็นใบสมัคร)</option>
+            <option value="manager">แอดมิน · ทำได้ทุกอย่างรวมถึงดูใบสมัคร แต่เพิ่มแอดมินไม่ได้</option>
+            <option value="owner">เจ้าของ · สิทธิ์เต็มเหมือนครูตู่ รวมถึงจัดการทีมงาน</option>
+          </select></label>
+          <div><button class="btn pri" type="submit" style="padding:11px 22px">สร้างลิงก์เชิญ</button> <span id="invMsg" style="font-size:14px;color:var(--mu);margin-left:8px"></span></div>
+        </form>
+        <div id="invOut" class="hide" style="margin-top:18px;border:1px solid var(--ac);border-radius:16px;padding:18px;background:rgba(227,197,101,.06)">
+          <p id="invOutTitle" style="margin:0 0 10px;font-weight:600">ลิงก์เชิญพร้อมแล้ว ส่งให้ผู้รับได้เลย</p>
+          <textarea id="invLink" readonly rows="3" style="font-size:13px;word-break:break-all"></textarea>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px">
+            <button id="invCopy" type="button" class="btn pri">คัดลอกลิงก์</button>
+            <a id="invLine" class="btn" target="_blank" rel="noopener" style="text-decoration:none;color:var(--tx)">ส่งทาง LINE</a>
+          </div>
+          <p style="margin:10px 0 0;font-size:13px;color:var(--mu)">ลิงก์ใช้ได้ครั้งเดียวและหมดอายุใน 1 ชั่วโมง ถ้าหมดอายุ กด "สร้างลิงก์ใหม่" ที่การ์ดของคนนั้น</p>
+        </div>
+      </div>
+      <div>
+        <h2 style="font-size:20px;margin-bottom:12px">ทีมงาน TCT <span id="teamCount" class="mono" style="color:var(--mu);font-size:15px"></span></h2>
+        <div id="teamGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px"></div>
+      </div>
+    </section>
+    <aside style="flex:1 1 380px;max-width:520px;position:sticky;top:130px;background:var(--s2);border:1px solid var(--line);border-radius:20px;padding:24px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px">
+        <h2 id="pfTitle" style="font-size:20px">โปรไฟล์ของฉัน</h2>
+        <button id="pfBack" type="button" class="btn hide" style="padding:6px 12px;font-size:13px">← โปรไฟล์ของฉัน</button>
+      </div>
+      <form id="pfForm" style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div id="pfAv" class="av" style="width:84px;height:84px"></div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <label class="btn" style="cursor:pointer;text-align:center">เปลี่ยนรูปโปรไฟล์<input id="pfPhoto" type="file" accept="image/*" class="hide"></label>
+            <span id="pfPhotoMsg" style="font-size:12px;color:var(--mu)"></span>
+          </div>
+        </div>
+        <div class="grid2">
+          <label class="lbl">ชื่อ-นามสกุล<input id="pfName" maxlength="80"></label>
+          <label class="lbl">ชื่อเล่น<input id="pfNick" maxlength="40"></label>
+        </div>
+        <label class="lbl">ตำแหน่ง / หน้าที่<input id="pfPos" maxlength="80" placeholder="เช่น แอดมินคอร์สเรียน, ช่างภาพ, ครูฝึก"></label>
+        <div class="grid2">
+          <label class="lbl">เบอร์โทร<input id="pfPhone" maxlength="30" inputmode="tel"></label>
+          <label class="lbl">LINE ID<input id="pfLine" maxlength="60"></label>
+        </div>
+        <label class="lbl">ประวัติ / แนะนำตัว<textarea id="pfBio" rows="5" maxlength="1000" placeholder="ประสบการณ์ ความถนัด งานที่ดูแลใน TCT"></textarea></label>
+        <div><button class="btn pri" type="submit" style="padding:11px 22px">บันทึกโปรไฟล์</button> <span id="pfMsg" style="font-size:14px;color:var(--mu);margin-left:8px"></span></div>
+      </form>
+      <form id="pwForm" style="display:flex;flex-direction:column;gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)">
+        <h3 style="font-size:16px">เปลี่ยนรหัสผ่าน</h3>
+        <div class="grid2">
+          <label class="lbl">รหัสผ่านใหม่<input id="cpw1" type="password" autocomplete="new-password" minlength="8" required></label>
+          <label class="lbl">พิมพ์อีกครั้ง<input id="cpw2" type="password" autocomplete="new-password" minlength="8" required></label>
+        </div>
+        <div><button class="btn" type="submit">เปลี่ยนรหัสผ่าน</button> <span id="pwMsg" style="font-size:14px;color:var(--mu);margin-left:8px"></span></div>
+      </form>
+    </aside>
+  </div>
 </div>
 
 <div id="toasts" aria-live="polite" style="position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:10px;z-index:20"></div>
@@ -206,7 +291,12 @@ td{padding:14px 16px}
   var TYPES=['คลาสเรียน','การแข่งขัน','ทริป','คลินิก','กิจกรรมอื่น'];
   var C=window.TCT_CONFIG||{};
   var DEMO=!(/^https:\/\//.test(C.SUPABASE_URL||'')&&(C.SUPABASE_ANON_KEY||'').length>20);
+  var AUTH_HASH=location.hash||'',LINK_TYPE=(AUTH_HASH.match(/type=(invite|magiclink|recovery)/)||[])[1]||'',
+      LINK_ERR=/error_description=/.test(AUTH_HASH)?decodeURIComponent(((AUTH_HASH.match(/error_description=([^&]*)/)||[])[1]||'').replace(/\+/g,' ')):'';
   var sb=DEMO?null:window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
+  var ME={id:null,role:'owner',email:''},TAKEN=null,team=[],pfTarget=null;
+  var ROLE={owner:['เจ้าของ','#E3C565','rgba(227,197,101,.14)'],manager:['แอดมิน','#9CC3E6','rgba(156,195,230,.14)'],editor:['ผู้แก้ไขเนื้อหา','#9FD4A8','rgba(127,191,142,.14)']};
+  function canApps(){return ME.role==='owner'||ME.role==='manager'}
   var list=[],rounds=[],filter='ทั้งหมด',current=null,curRound=null,$=function(id){return document.getElementById(id)};
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   var TM=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
@@ -216,7 +306,7 @@ td{padding:14px 16px}
   function todayIso(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
   function pill(st,map){var c=(map||SC)[st]||['#A8A29A','rgba(168,162,154,.14)'];return '<span class="pill" style="color:'+c[0]+';background:'+c[1]+'">'+esc(st)+'</span>'}
   function roundName(r){return r?(r.title+(r.level?' '+r.level:'')+' · '+range(r.start_date,r.end_date)):''}
-  function takenOf(id){return list.filter(function(a){return a.round_id===id&&a.status!=='ยกเลิก'}).length}
+  function takenOf(id){if(TAKEN)return TAKEN[id]||0;return list.filter(function(a){return a.round_id===id&&a.status!=='ยกเลิก'}).length}
 
   // ---------- notifications ----------
   function beep(){try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.setValueAtTime(.12,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.5);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.5)}catch(e){}}
@@ -226,8 +316,8 @@ td{padding:14px 16px}
   function confirmBox(text){return new Promise(function(res){$('dlgText').textContent=text;$('dlg').classList.remove('hide');$('dlgNo').focus();function done(v){$('dlg').classList.add('hide');$('dlgYes').onclick=$('dlgNo').onclick=null;res(v)}$('dlgYes').onclick=function(){done(true)};$('dlgNo').onclick=function(){done(false)}})}
 
   // ---------- tabs ----------
-  function showTab(t){[['apps','tabApps','viewApps'],['rounds','tabRounds','viewRounds'],['site','tabSite','viewSite'],['shop','tabShop','viewShop'],['contact','tabContact','viewContact']].forEach(function(x){var on=x[0]===t;$(x[1]).setAttribute('aria-selected',on);$(x[2]).classList.toggle('hide',!on)});if(t==='rounds')renderRounds();if(t==='site')loadSite();if(t==='shop')loadSite(renderShop);if(t==='contact')loadSite(renderContact)}
-  $('tabApps').onclick=function(){showTab('apps')};$('tabRounds').onclick=function(){showTab('rounds')};$('tabSite').onclick=function(){showTab('site')};$('tabShop').onclick=function(){showTab('shop')};$('tabContact').onclick=function(){showTab('contact')};
+  function showTab(t){[['apps','tabApps','viewApps'],['rounds','tabRounds','viewRounds'],['site','tabSite','viewSite'],['shop','tabShop','viewShop'],['contact','tabContact','viewContact'],['team','tabTeam','viewTeam']].forEach(function(x){var on=x[0]===t;$(x[1]).setAttribute('aria-selected',on);$(x[2]).classList.toggle('hide',!on)});if(t==='rounds')renderRounds();if(t==='site')loadSite();if(t==='shop')loadSite(renderShop);if(t==='contact')loadSite(renderContact);if(t==='team')loadTeam()}
+  $('tabApps').onclick=function(){showTab('apps')};$('tabRounds').onclick=function(){showTab('rounds')};$('tabSite').onclick=function(){showTab('site')};$('tabShop').onclick=function(){showTab('shop')};$('tabContact').onclick=function(){showTab('contact')};$('tabTeam').onclick=function(){showTab('team')};
 
   // ---------- applications ----------
   function render(){
@@ -365,7 +455,8 @@ td{padding:14px 16px}
   $('rRows').addEventListener('keydown',function(e){if(e.key==='Enter'){var tr=e.target.closest('tr[data-rid]');if(tr)tr.click()}});
 
   // ---------- data ----------
-  function load(){return Promise.all([sb.from('applications').select('*').order('created_at',{ascending:false}).limit(2000),sb.from('rounds').select('*').order('start_date')]).then(function(res){if(res[0].error)throw res[0].error;list=res[0].data;rounds=res[1].error?[]:res[1].data;render();renderRounds();if(current)open(current.id)})}
+  function load(){if(!DEMO&&!canApps())return Promise.all([sb.from('rounds').select('*').order('start_date'),sb.rpc('round_taken')]).then(function(res){if(res[0].error)throw res[0].error;rounds=res[0].data;TAKEN={};(res[1].data||[]).forEach(function(x){TAKEN[x.round_id]=x.taken});renderRounds()});
+    return Promise.all([sb.from('applications').select('*').order('created_at',{ascending:false}).limit(2000),sb.from('rounds').select('*').order('start_date')]).then(function(res){if(res[0].error)throw res[0].error;list=res[0].data;rounds=res[1].error?[]:res[1].data;render();renderRounds();if(current)open(current.id)})}
   $('stats').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(b){filter=b.getAttribute('data-f');render()}});
   $('rows').addEventListener('click',function(e){var tr=e.target.closest('tr[data-id]');if(tr)open(+tr.getAttribute('data-id'))});
   $('rows').addEventListener('keydown',function(e){if(e.key==='Enter'){var tr=e.target.closest('tr[data-id]');if(tr)open(+tr.getAttribute('data-id'))}});
@@ -530,8 +621,103 @@ td{padding:14px 16px}
     var p=DEMO?Promise.resolve():sb.from('site_settings').delete().eq('key','contact').then(function(res){if(res.error)throw res.error});
     p.then(function(){delete site.contact;renderContact();$('cMsg').textContent='กลับไปใช้ข้อมูลเดิมแล้ว'}).catch(function(err){$('cMsg').textContent='ทำรายการไม่สำเร็จ: '+(err.message||err)})})};
 
-  function startApp(email){
-    $('login').classList.add('hide');$('app').classList.remove('hide');$('who').textContent=email||'';
+  // ---------- team ----------
+  function initials(m){return esc(((m.nickname||m.display_name||m.email||'?').trim().charAt(0))||'?')}
+  function avatar(m,size){var st=size?'width:'+size+'px;height:'+size+'px':'';return m.photo_url?'<img class="av" style="'+st+'" src="'+esc(m.photo_url)+'" alt="">':'<div class="av" style="'+st+'">'+initials(m)+'</div>'}
+  function rolePill(r){var x=ROLE[r]||ROLE.editor;return '<span class="pill" style="color:'+x[1]+';background:'+x[2]+'">'+x[0]+'</span>'}
+  function loadTeam(){
+    var p=DEMO?Promise.resolve({data:window.TCT_DEMO_TEAM||(window.TCT_DEMO_TEAM=[
+        {user_id:'demo-owner',role:'owner',email:'tuutct001@gmail.com',display_name:'ตู่ เกรียงศักดิ์ แสนสำโรง',nickname:'ครูตู่',position:'ครูฝึก · เจ้าของ TCT',phone:'085-006-4834',line_id:'',bio:'แชมป์ GS Trophy Thailand 2022',photo_url:'',created_at:'2026-01-01',last_sign_in_at:'2026-12-20'},
+        {user_id:'demo-2',role:'editor',email:'noey@example.com',display_name:'',nickname:'น้องเนย',position:'แอดมินคอร์สเรียน',phone:'096-225-3346',line_id:'kn81114',bio:'',photo_url:'',created_at:'2026-12-20',last_sign_in_at:null}])})
+      :sb.rpc('list_team');
+    return p.then(function(res){if(res.error)throw res.error;team=res.data||[];renderTeam();if(!pfTarget)pfOpen(ME.id)}).catch(function(e){note('โหลดทีมงานไม่ได้: '+(e.message||e))})
+  }
+  function renderTeam(){
+    var owner=ME.role==='owner';$('teamCount').textContent='('+team.length+' คน)';
+    $('teamGrid').innerHTML=team.map(function(m){var me=m.user_id===ME.id;
+      var contact=[m.phone?'📞 '+esc(m.phone):'',m.line_id?'LINE '+esc(m.line_id):''].filter(Boolean).join(' · ');
+      var ctl='';
+      if(owner&&!me)ctl='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;padding-top:12px;border-top:1px solid var(--line)">'+
+        '<select data-role="'+esc(m.user_id)+'" style="flex:1 1 100%;padding:8px 10px;font-size:14px" aria-label="สิทธิ์ของ '+esc(m.nickname||m.email)+'">'+['owner','manager','editor'].map(function(r){return '<option value="'+r+'"'+(m.role===r?' selected':'')+'>สิทธิ์: '+ROLE[r][0]+'</option>'}).join('')+'</select>'+
+        '<button class="btn" data-edit="'+esc(m.user_id)+'" style="padding:6px 12px;font-size:13px">แก้ไขโปรไฟล์</button>'+
+        '<button class="btn" data-relink="'+esc(m.user_id)+'" style="padding:6px 12px;font-size:13px">สร้างลิงก์ใหม่</button>'+
+        '<button class="btn danger" data-remove="'+esc(m.user_id)+'" style="padding:6px 12px;font-size:13px">ลบออกจากทีม</button></div>';
+      return '<article class="tcard"'+(me?' style="border-color:rgba(227,197,101,.45)"':'')+'>'+
+        '<div style="display:flex;gap:14px;align-items:center">'+avatar(m)+'<div style="min-width:0">'+
+          '<h3 style="font-size:17px;line-height:1.3">'+esc(m.nickname||m.display_name||m.email)+(me?' <span style="font-size:12px;color:var(--mu);font-weight:400">(คุณ)</span>':'')+'</h3>'+
+          (m.nickname&&m.display_name?'<p style="margin:0;font-size:13px;color:var(--mu)">'+esc(m.display_name)+'</p>':'')+
+          '<div style="margin-top:4px">'+rolePill(m.role)+(m.last_sign_in_at?'':' <span class="pill" style="color:#F0A27A;background:rgba(240,162,122,.12)">ยังไม่ได้เข้าใช้งาน</span>')+'</div></div></div>'+
+        (m.position?'<p style="margin:0;font-weight:500">'+esc(m.position)+'</p>':'')+
+        (m.bio?'<p style="margin:0;font-size:14px;color:#D8D3CA;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden">'+esc(m.bio)+'</p>':'')+
+        '<p style="margin:0;font-size:13px;color:var(--mu);word-break:break-all">'+esc(m.email||'')+(contact?'<br>'+contact:'')+'</p>'+ctl+'</article>'}).join('');
+  }
+  function pfOpen(uid){
+    var m=team.find(function(x){return x.user_id===uid})||{};pfTarget=uid;var me=uid===ME.id;
+    $('pfTitle').textContent=me?'โปรไฟล์ของฉัน':'แก้ไขโปรไฟล์: '+(m.nickname||m.display_name||m.email||'');
+    $('pfBack').classList.toggle('hide',me);$('pwForm').classList.toggle('hide',!me);
+    $('pfName').value=m.display_name||'';$('pfNick').value=m.nickname||'';$('pfPos').value=m.position||'';$('pfPhone').value=m.phone||'';$('pfLine').value=m.line_id||'';$('pfBio').value=m.bio||'';
+    $('pfAv').outerHTML='<div id="pfAv">'+avatar(m,84)+'</div>';$('pfMsg').textContent='';$('pfPhotoMsg').textContent='';
+  }
+  function pfData(photo){var m=team.find(function(x){return x.user_id===pfTarget})||{};
+    return {display_name:$('pfName').value,nickname:$('pfNick').value,position:$('pfPos').value,phone:$('pfPhone').value,line_id:$('pfLine').value,bio:$('pfBio').value,photo_url:photo===undefined?(m.photo_url||''):photo}}
+  function pfSave(photo){var d=pfData(photo),t=pfTarget;
+    var p=DEMO?Promise.resolve({}):sb.rpc('update_admin_profile',{target:t,p:d});
+    return p.then(function(res){if(res.error)throw res.error;var m=team.find(function(x){return x.user_id===t});if(m)Object.assign(m,d);
+      if(t===ME.id){Object.assign(ME,d);applyRoleName()}renderTeam();pfOpen(t)})}
+  function applyRoleName(){var nm=ME.nickname||ME.display_name||ME.email||'';$('who').textContent=nm+' · '+(ROLE[ME.role]||ROLE.editor)[0]}
+  $('pfForm').onsubmit=function(e){e.preventDefault();$('pfMsg').textContent='กำลังบันทึก…';pfSave().then(function(){$('pfMsg').textContent='บันทึกแล้ว ✓'}).catch(function(err){$('pfMsg').textContent='บันทึกไม่สำเร็จ: '+(err.message||err)})};
+  $('pfBack').onclick=function(){pfOpen(ME.id)};
+  $('pfPhoto').onchange=function(e){var f=e.target.files[0];if(!f)return;var t=pfTarget,m=team.find(function(x){return x.user_id===t})||{},old=m.photo_url||'';$('pfPhotoMsg').textContent='กำลังอัปโหลด…';
+    shrink(f,480).then(function(blob){if(DEMO)return URL.createObjectURL(blob);
+      var path='team/'+t+'-'+Date.now()+(blob.type==='image/webp'?'.webp':'.jpg');
+      return sb.storage.from('site').upload(path,blob,{contentType:blob.type,cacheControl:'31536000',upsert:false}).then(function(res){if(res.error)throw res.error;return sb.storage.from('site').getPublicUrl(path).data.publicUrl})
+    }).then(function(url){return pfSave(url).then(function(){$('pfPhotoMsg').textContent='เปลี่ยนรูปแล้ว ✓';
+      if(!DEMO&&old.indexOf('/storage/v1/object/public/site/team/')>0)sb.storage.from('site').remove([decodeURIComponent(old.split('/storage/v1/object/public/site/')[1])]).catch(function(){})})
+    }).catch(function(err){$('pfPhotoMsg').textContent='อัปโหลดไม่สำเร็จ: '+(err.message||err)});e.target.value=''};
+  $('pwForm').onsubmit=function(e){e.preventDefault();var a=$('cpw1').value,b=$('cpw2').value;
+    if(a!==b)return $('pwMsg').textContent='รหัสผ่านสองช่องไม่ตรงกัน';$('pwMsg').textContent='กำลังเปลี่ยน…';
+    (DEMO?Promise.resolve({}):sb.auth.updateUser({password:a})).then(function(res){if(res.error)throw res.error;$('cpw1').value=$('cpw2').value='';$('pwMsg').textContent='เปลี่ยนรหัสผ่านแล้ว ✓'}).catch(function(err){$('pwMsg').textContent='ไม่สำเร็จ: '+(err.message||err)})};
+  function invite(body){
+    if(DEMO)return Promise.resolve({link:'https://example.supabase.co/auth/v1/verify?token=demo&type=invite&redirect_to=https://tctadventure.com/admin.html'});
+    return sb.functions.invoke('invite-admin',{body:body}).then(function(res){
+      if(res.error){var c=res.error.context;return (c&&c.json?c.json().catch(function(){return{}}):Promise.resolve({})).then(function(j){throw new Error(j.error||res.error.message)})}
+      if(res.data&&res.data.error)throw new Error(res.data.error);return res.data})
+  }
+  function showLink(link,who,isNew){$('invOut').classList.remove('hide');$('invLink').value=link;
+    $('invOutTitle').textContent=(isNew?'เพิ่ม '+who+' แล้ว · ':'ลิงก์ใหม่ของ '+who+' · ')+'ส่งลิงก์นี้ให้เขาได้เลย';
+    var msg='เชิญเข้าทีมหลังบ้าน TCT Adventure\nกดลิงก์นี้แล้วตั้งรหัสผ่านของคุณเอง (ใช้ได้ภายใน 1 ชั่วโมง)\n'+link;
+    $('invLine').href='https://line.me/R/share?text='+encodeURIComponent(msg);$('invOut').scrollIntoView({behavior:'smooth',block:'center'})}
+  $('invCopy').onclick=function(){var t=$('invLink');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(function(){note('คัดลอกลิงก์แล้ว')}).catch(function(){document.execCommand('copy');note('คัดลอกลิงก์แล้ว')})};
+  $('invForm').onsubmit=function(e){e.preventDefault();var email=$('invEmail').value.trim(),name=$('invName').value.trim(),role=$('invRole').value;$('invMsg').textContent='กำลังสร้างลิงก์…';
+    invite({email:email,display_name:name,role:role}).then(function(r){$('invMsg').textContent='';$('invEmail').value=$('invName').value='';$('invRole').value='editor';
+      if(DEMO)team.push({user_id:'demo-'+Date.now(),role:role,email:email,display_name:name,nickname:'',created_at:new Date().toISOString(),last_sign_in_at:null});
+      showLink(r.link,name||email,true);loadTeam()}).catch(function(err){$('invMsg').textContent='ไม่สำเร็จ: '+(err.message||err)})};
+  $('teamGrid').addEventListener('change',function(e){var s=e.target.closest('select[data-role]');if(!s)return;var uid=s.getAttribute('data-role'),m=team.find(function(x){return x.user_id===uid}),r=s.value;
+    confirmBox('เปลี่ยนสิทธิ์ของ '+(m.nickname||m.display_name||m.email)+' เป็น "'+ROLE[r][0]+'" ใช่ไหม?').then(function(yes){if(!yes){s.value=m.role;return}
+      (DEMO?Promise.resolve({}):sb.rpc('set_admin_role',{target:uid,new_role:r})).then(function(res){if(res.error)throw res.error;m.role=r;renderTeam();note('เปลี่ยนสิทธิ์แล้ว')}).catch(function(err){s.value=m.role;note('เปลี่ยนสิทธิ์ไม่สำเร็จ: '+(err.message||err))})})});
+  $('teamGrid').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var uid=b.getAttribute('data-edit')||b.getAttribute('data-relink')||b.getAttribute('data-remove');if(!uid)return;
+    var m=team.find(function(x){return x.user_id===uid}),nm=m.nickname||m.display_name||m.email;
+    if(b.hasAttribute('data-edit')){pfOpen(uid);if(window.innerWidth<900)$('pfForm').scrollIntoView({behavior:'smooth'});return}
+    if(b.hasAttribute('data-relink')){b.disabled=true;invite({email:m.email,resend:true}).then(function(r){showLink(r.link,nm,false)}).catch(function(err){note('สร้างลิงก์ไม่สำเร็จ: '+(err.message||err))}).then(function(){b.disabled=false});return}
+    confirmBox('ลบ '+nm+' ออกจากทีม? เขาจะเข้าหลังบ้านไม่ได้อีก (เพิ่มกลับได้ภายหลัง)').then(function(yes){if(!yes)return;
+      (DEMO?Promise.resolve({}):sb.rpc('remove_admin',{target:uid})).then(function(res){if(res.error)throw res.error;team=team.filter(function(x){return x.user_id!==uid});if(pfTarget===uid)pfOpen(ME.id);renderTeam();note('ลบ '+nm+' ออกจากทีมแล้ว')}).catch(function(err){note('ลบไม่สำเร็จ: '+(err.message||err))})})});
+
+  function applyRole(){
+    var apps=canApps();['tabApps','bell'].forEach(function(id){$(id).classList.toggle('hide',!apps)});
+    $('inviteBox').classList.toggle('hide',ME.role!=='owner');
+    applyRoleName();
+    if(!apps){var h=location.hash.replace('#','');showTab(['rounds','site','shop','contact','team'].indexOf(h)>=0?h:'rounds')}
+  }
+  function denied(msg){if(sb)sb.auth.signOut();$('app').classList.add('hide');$('setpw').classList.add('hide');$('login').classList.remove('hide');$('loginMsg').textContent=msg}
+  function startApp(user){
+    var email=user&&user.email||'';ME.id=user&&user.id;ME.email=email;
+    if(DEMO){ME.role=(location.search.match(/role=(owner|manager|editor)/)||[])[1]||'owner';ME.display_name='ตู่ เกรียงศักดิ์ แสนสำโรง';ME.nickname='ครูตู่';return startApp2(email)}
+    sb.from('admins').select('*').eq('user_id',ME.id).maybeSingle().then(function(res){
+      if(res.error||!res.data)return denied('บัญชีนี้ยังไม่ได้รับสิทธิ์เข้าหลังบ้าน ติดต่อเจ้าของเพื่อขอสิทธิ์');
+      Object.assign(ME,res.data,{id:ME.id,email:email});startApp2(email)})
+  }
+  function startApp2(email){
+    $('login').classList.add('hide');$('setpw').classList.add('hide');$('app').classList.remove('hide');applyRole();
     if(DEMO){$('demoTag').classList.remove('hide');$('logout').classList.add('hide');
       rounds=(window.TCT_DEMO_ROUNDS||[]).map(function(r,i){return Object.assign({id:i+1,visible:true,start_time:'09:00'},r)});
       var now=Date.now(),g1=rounds.find(function(r){return r.level==='Lv.1+'});list=[
@@ -539,16 +725,23 @@ td{padding:14px 16px}
         {id:2,created_at:new Date(now-26*3600000).toISOString(),full_name:'วิภาวดี ทองดี',phone:'089-555-1212',line_id:'wipa.ride',course:'Beginner Training',round_id:null,bike_option:'เช่ารถ TCT',preferred_date:'2027-01-10',bike_model:null,status:'ติดต่อแล้ว',seen:true,admin_note:'โทรแล้ว รอยืนยันวัน',student_code:null},
         {id:1,created_at:new Date(now-3*86400000).toISOString(),full_name:'ธนพล ศรีสุข',phone:'062-111-9898',line_id:null,course:'คลาสกลุ่ม Lv.1+',round_id:g1?g1.id:null,bike_option:'ใช้รถตัวเอง',preferred_date:g1?g1.start_date:null,bike_model:'Honda Transalp 750',status:'ชำระเงินแล้ว',seen:true,admin_note:'โอนแล้ว 4,900',student_code:'TCT-2027-0001'}];
       render();renderRounds();return}
-    load().catch(function(e){note('โหลดข้อมูลไม่ได้: '+(e.message||e)+' บัญชีนี้อาจยังไม่ได้เพิ่มเป็นผู้ดูแล')});
-    sb.channel('applications-feed').on('postgres_changes',{event:'INSERT',schema:'public',table:'applications'},function(p){if(!list.some(function(r){return r.id===p.new.id})){list.unshift(p.new);render();renderRounds();toast(p.new)}})
+    load().catch(function(e){note('โหลดข้อมูลไม่ได้: '+(e.message||e))});
+    if(canApps())sb.channel('applications-feed').on('postgres_changes',{event:'INSERT',schema:'public',table:'applications'},function(p){if(!list.some(function(r){return r.id===p.new.id})){list.unshift(p.new);render();renderRounds();toast(p.new)}})
       .on('postgres_changes',{event:'UPDATE',schema:'public',table:'applications'},function(p){upd(p.new.id,p.new);render()}).subscribe();
     setInterval(function(){load().catch(function(){})},60000);
   }
   $('logout').onclick=function(){sb.auth.signOut().then(function(){location.reload()})};
   $('loginForm').onsubmit=function(e){e.preventDefault();$('loginMsg').textContent='';
-    sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value}).then(function(res){if(res.error){$('loginMsg').textContent='อีเมลหรือรหัสผ่านไม่ถูกต้อง';return}startApp(res.data.user.email)})};
+    sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value}).then(function(res){if(res.error){$('loginMsg').textContent='อีเมลหรือรหัสผ่านไม่ถูกต้อง';return}startApp(res.data.user)})};
   if(location.hash==='#rounds')setTimeout(function(){showTab('rounds')},0);if(location.hash==='#site')setTimeout(function(){showTab('site')},0);if(location.hash==='#shop')setTimeout(function(){showTab('shop')},0);if(location.hash==='#contact')setTimeout(function(){showTab('contact')},0);
-  if(DEMO){startApp('demo@tct')}else{sb.auth.getSession().then(function(res){var s=res.data.session;if(s)startApp(s.user.email);else $('login').classList.remove('hide')})}
+  $('setpwForm').onsubmit=function(e){e.preventDefault();var a=$('npw1').value,b=$('npw2').value;$('setpwMsg').textContent='';
+    if(a.length<8)return $('setpwMsg').textContent='รหัสผ่านต้องมีอย่างน้อย 8 ตัว';if(a!==b)return $('setpwMsg').textContent='รหัสผ่านสองช่องไม่ตรงกัน';
+    sb.auth.updateUser({password:a}).then(function(res){if(res.error)return $('setpwMsg').textContent='ตั้งรหัสผ่านไม่สำเร็จ: '+res.error.message;
+      history.replaceState(null,'',location.pathname);note('ตั้งรหัสผ่านแล้ว ครั้งต่อไปเข้าด้วยอีเมลและรหัสผ่านนี้');startApp(res.data.user)})};
+  if(DEMO){startApp({email:'demo@tct',id:'demo-owner'})}else{sb.auth.getSession().then(function(res){var s=res.data.session;
+    if(LINK_ERR&&!s){$('login').classList.remove('hide');$('loginMsg').textContent='ลิงก์เชิญหมดอายุหรือถูกใช้ไปแล้ว ขอลิงก์ใหม่จากเจ้าของ';history.replaceState(null,'',location.pathname);return}
+    if(s&&LINK_TYPE){$('setpwEmail').textContent=s.user.email;$('setpw').classList.remove('hide');return}
+    if(s)startApp(s.user);else $('login').classList.remove('hide')})}
 })();
 </script>
 </body>
