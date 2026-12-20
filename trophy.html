@@ -80,6 +80,16 @@ footer{padding:28px 0 40px;color:#7E786F;font-size:14px;text-align:center;line-h
  .ev{grid-template-columns:76px minmax(0,1fr);gap:14px;padding:18px}.ev .s{grid-column:2}}
 @media (max-width:480px){.wrap{padding:0 18px}.brand b{font-size:13px}.brand small{font-size:10px;letter-spacing:.1em}.brand img{width:36px;height:36px}.hero p.lead{font-size:16px}.hdr-btn{padding:9px 16px!important;font-size:14px!important}}
 
+.tslide{position:relative;margin-top:32px;aspect-ratio:16/9;max-height:640px;width:100%;border-radius:20px;overflow:hidden;background:#14130F;touch-action:pan-y}
+.tslide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease;display:block}
+.tslide img.on{opacity:1}
+.tnav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:1px solid rgba(242,238,230,0.3);background:rgba(14,14,12,0.55);color:#F2EEE6;font-size:26px;line-height:1;cursor:pointer;z-index:2}
+.tprev{left:14px}.tnext{right:14px}.tnav:hover{border-color:#E3C565;color:#E3C565}
+.tdots{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;display:flex;gap:2px;padding:0 6px;border-radius:999px;background:rgba(14,14,12,0.5);z-index:2}
+.tdots button{width:28px;height:28px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.tdots button:before{content:"";width:9px;height:9px;border-radius:50%;background:rgba(242,238,230,0.7);transition:all .3s}
+.tdots button[aria-current=true]:before{width:24px;border-radius:5px;background:#E3C565}
+@media (max-width:760px){.tslide{aspect-ratio:4/3}.tnav{width:38px;height:38px;font-size:22px}}
 .stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:32px}
 .stg{background:#1B1A17;border:1px solid rgba(242,238,230,0.08);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
 .sg-ph{display:grid;gap:4px;aspect-ratio:16/10;background:#14130F}
@@ -109,7 +119,7 @@ footer{padding:28px 0 40px;color:#7E786F;font-size:14px;text-align:center;line-h
 <div class="cta-row"><a class="btn btn-gold" href="https://www.facebook.com/tacticalcamp">ติดตามประกาศรับสมัคร</a><a class="btn btn-line" href="#sponsor">สนใจเป็นสปอนเซอร์</a></div></div></div>
 <section><div class="wrap"><p class="eyebrow">ครั้งล่าสุด · TCT Trophy Challenge 2026</p><h2>ทดสอบทักษะครบทุกฐาน</h2>
 <div class="stats"><div class="stat"><b>12</b><span>ฐานทดสอบทักษะ</span></div><div class="stat"><b>100+</b><span>นักแข่งไทยและต่างชาติ</span></div><div class="stat"><b>2</b><span>ประเภท เดี่ยว และทีม 3 คน</span></div><div class="stat"><b>#5</b><span>ครั้งที่ 5 ในปี 2027</span></div></div>
-<div class="photos"><img data-slot="act1" src="g1.jpg" alt="นักแข่งขี่ข้ามสะพานไม้"><img data-slot="act2" src="g2.jpg" alt="นักแข่งขี่ในสนามทางฝุ่น"><img data-slot="act3" src="g3.jpg" alt="นักแข่งบังคับรถผ่านกรวย"></div>
+<div class="tslide" id="tSlide" role="region" aria-roledescription="carousel" aria-label="ภาพ TCT Trophy"><img data-slot="trophy1" src="g1.jpg" alt="บรรยากาศการแข่งขัน TCT Trophy" class="on"><img data-slot="trophy2" src="g2.jpg" alt="บรรยากาศการแข่งขัน TCT Trophy" loading="lazy"><img data-slot="trophy3" src="g3.jpg" alt="บรรยากาศการแข่งขัน TCT Trophy" loading="lazy"><img data-slot="trophy4" src="hero.jpg" alt="บรรยากาศการแข่งขัน TCT Trophy" loading="lazy"><button type="button" class="tnav tprev">‹</button><button type="button" class="tnav tnext">›</button><div class="tdots"></div></div>
 </div></section>
 <section id="stages" style="padding-top:0"><div class="wrap"><p class="eyebrow">TCT Trophy Challenge 2026 · 8 สเตจ</p><h2>สเตจการแข่งขัน</h2>
 <p class="muted" style="margin:12px 0 0;max-width:640px">แต่ละสเตจทดสอบทักษะต่างกัน และได้รับการสนับสนุนจากแบรนด์พาร์ทเนอร์ที่อยู่เคียงข้างนักแข่ง TCT Trophy</p>

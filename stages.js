@@ -64,3 +64,29 @@ window.TCT_renderStages = function (m) {
   lb.addEventListener('click', function (e) { if (e.target !== lb.querySelector('img')) close(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lb.hidden) close(); });
 })();
+
+// สไลด์ภาพ TCT Trophy (4 ภาพ เลื่อนอัตโนมัติวนลูป) · แอดมินเปลี่ยนรูปได้ที่ "รูปและราคา" > TCT Trophy · สไลด์ 1–4
+(function () {
+  var box = document.getElementById('tSlide'); if (!box) return;
+  var en = window.TCT_LANG === 'en', imgs = box.querySelectorAll('img'), dots = box.querySelector('.tdots'), cur = 0, timer = null, N = imgs.length;
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  box.querySelector('.tprev').setAttribute('aria-label', en ? 'Previous photo' : 'ภาพก่อนหน้า');
+  box.querySelector('.tnext').setAttribute('aria-label', en ? 'Next photo' : 'ภาพถัดไป');
+  for (var i = 0; i < N; i++) { var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-i', i); b.setAttribute('aria-label', (en ? 'Photo ' : 'ภาพที่ ') + (i + 1)); dots.appendChild(b); }
+  function show(n) {
+    cur = (n + N) % N;
+    for (var i = 0; i < N; i++) { imgs[i].classList.toggle('on', i === cur); imgs[i].removeAttribute('loading'); dots.children[i].setAttribute('aria-current', i === cur ? 'true' : 'false'); }
+  }
+  function play() { stop(); if (!still) timer = setInterval(function () { show(cur + 1); }, 4500); }
+  function stop() { if (timer) clearInterval(timer); timer = null; }
+  box.querySelector('.tprev').onclick = function () { show(cur - 1); play(); };
+  box.querySelector('.tnext').onclick = function () { show(cur + 1); play(); };
+  dots.onclick = function (e) { var b = e.target.closest('[data-i]'); if (b) { show(+b.getAttribute('data-i')); play(); } };
+  box.addEventListener('mouseenter', stop); box.addEventListener('mouseleave', play);
+  box.addEventListener('focusin', stop); box.addEventListener('focusout', play);
+  var x0 = null;
+  box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener('touchend', function (e) { if (x0 == null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) { show(cur + (dx < 0 ? 1 : -1)); play(); } });
+  document.addEventListener('visibilitychange', function () { document.hidden ? stop() : play(); });
+  show(0); play();
+})();
