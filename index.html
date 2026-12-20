@@ -40,10 +40,11 @@ details[open] .faq-plus{transform:rotate(45deg)}
 }
 </style>
 <style id="tct-header-mid">
+@media (min-width: 1200px) { header nav { margin-left: auto; } }
 /* จอขนาดกลาง: ให้ปุ่มสมัครเรียนอยู่มุมขวาบนเสมอ แม้เมนูจะตกลงบรรทัดที่สอง */
 @media (min-width: 641px) and (max-width: 1199px) {
   header > div { position: relative; }
-  header nav a[href="#register"] { position: absolute; top: 12px; right: 32px; }
+  header > div > a[href="#register"] { position: absolute; top: 12px; right: 32px; }
 }
 @media (min-width: 900px) and (max-width: 1199px) {
   header nav { padding-right: 150px; }
@@ -57,7 +58,7 @@ details[open] .faq-plus{transform:rotate(45deg)}
   header nav { width: 100%; flex-wrap: nowrap !important; overflow-x: auto; gap: 0 18px !important; font-size: 14px !important; scrollbar-width: none; -webkit-overflow-scrolling: touch; margin: 0 -18px; padding: 0 18px; box-sizing: content-box; }
   header nav::-webkit-scrollbar { display: none; }
   header nav a { white-space: nowrap; flex: 0 0 auto; }
-  header nav a[href="#register"] { padding: 6px 16px !important; min-height: 36px !important; }
+  header > div > a[href="#register"] { padding: 6px 16px !important; min-height: 36px !important; }
   /* hero */
   #top { min-height: 0 !important; }
   #top > div[style*="padding"] { padding-top: 96px !important; padding-bottom: 8px !important; padding-left: 20px !important; padding-right: 20px !important; }
@@ -99,7 +100,7 @@ details[open] .faq-plus{transform:rotate(45deg)}
   #register form, #register form > div > div { min-width: 0 !important; }
   #register select { max-width: 100%; min-width: 0; }
   header { position: sticky; }
-  header nav a[href="#register"] { position: absolute; top: 14px; right: 18px; }
+  header > div > a[href="#register"] { position: absolute; top: 14px; right: 18px; z-index: 2; }
   header > div > a:first-child { padding-right: 112px; gap: 10px !important; }
   header > div > a:first-child > span { font-size: 13px !important; letter-spacing: 0.04em !important; white-space: nowrap; }
   header > div > a:first-child > span > span { font-size: 10px !important; letter-spacing: 0.12em !important; }
@@ -129,8 +130,8 @@ details[open] .faq-plus{transform:rotate(45deg)}
 <a href="#schedule" style="color: #D8D3CA; text-decoration: none; padding: 10px 0">ตาราง 2027</a>
 <a href="#news" style="color: #D8D3CA; text-decoration: none; padding: 10px 0">ข่าว</a>
 <a href="#perks" style="color: #D8D3CA; text-decoration: none; padding: 10px 0">พาร์ทเนอร์</a>
-<a href="#register" style="background: #E3C565; color: #0E0E0C; font-weight: 600; text-decoration: none; padding: 10px 22px; border-radius: 999px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">สมัครเรียน</a>
 </nav>
+<a href="#register" style="background: #E3C565; color: #0E0E0C; font-weight: 600; text-decoration: none; padding: 10px 22px; border-radius: 999px; min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center">สมัครเรียน</a>
 </div>
 </header>
 
