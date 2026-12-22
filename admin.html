@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Chakra+Petch:wght@500;600&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <script src="stages.js"></script>
+<script src="avengers-data.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#0E0E0C;--s1:#151412;--s2:#1B1A17;--line:rgba(242,238,230,.09);--tx:#F2EEE6;--mu:#A8A29A;--ac:#E3C565}
@@ -82,6 +83,7 @@ td{padding:14px 16px}
       <button class="tab" role="tab" id="tabSite" aria-selected="false">รูปและราคา</button>
       <button class="tab" role="tab" id="tabShop" aria-selected="false">สินค้า</button>
       <button class="tab" role="tab" id="tabStages" aria-selected="false">สเตจ Trophy</button>
+      <button class="tab" role="tab" id="tabAv" aria-selected="false">TCT Avengers</button>
       <button class="tab" role="tab" id="tabContact" aria-selected="false">ช่องทางติดต่อ</button>
       <button class="tab" role="tab" id="tabTeam" aria-selected="false">ทีมงาน</button>
     </nav>
@@ -177,6 +179,21 @@ td{padding:14px 16px}
     <aside id="pDetail" style="flex:1 1 380px;max-width:520px;position:sticky;top:130px;background:var(--s2);border:1px solid var(--line);border-radius:20px;padding:28px">
       <p style="margin:0;color:var(--mu)">เลือกสินค้าทางซ้ายเพื่อแก้ไข หรือกด "+ เพิ่มสินค้า"</p>
     </aside>
+  </div>
+
+  <!-- AVENGERS VIEW (site_settings key "avengers") -->
+  <div id="viewAv" class="hide" style="max-width:1400px;margin:0 auto;padding:24px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
+    <section style="flex:1 1 640px;min-width:0">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:16px">
+        <div><h2 style="font-size:22px">TCT Avengers</h2><p style="margin:2px 0 0;color:var(--mu);font-size:14px">โปรไฟล์และยอดผู้ติดตามของสมาชิก ขึ้นหน้าเว็บทันทีที่บันทึก · รวมทีม <b id="avSum" class="mono" style="color:var(--ac)"></b></p></div>
+        <span style="flex:1"></span>
+        <a href="avengers.html" target="_blank" rel="noopener" class="btn" style="text-decoration:none;color:var(--tx)">ดูหน้าเว็บ ↗</a>
+        <button id="avAdd" class="btn pri">+ เพิ่มสมาชิก</button>
+      </div>
+      <div style="background:var(--s1);border:1px solid var(--line);border-radius:18px;overflow:hidden"><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:760px">
+        <thead><tr style="color:var(--mu);font-size:13px"><th></th><th>ชื่อเพจ</th><th>Facebook</th><th>Instagram</th><th>TikTok</th><th>YouTube</th><th>รวม</th><th>ลำดับ</th></tr></thead><tbody id="avRows"></tbody></table></div></div>
+    </section>
+    <aside id="avDetail" style="flex:1 1 380px;max-width:520px;background:var(--s2);border:1px solid var(--line);border-radius:20px;padding:28px"><p style="margin:0;color:var(--mu)">เลือกสมาชิกทางซ้ายเพื่อแก้ไข หรือกด "+ เพิ่มสมาชิก"</p></aside>
   </div>
 
   <!-- STAGES VIEW (site_settings key "trophy.stages") -->
@@ -332,8 +349,8 @@ td{padding:14px 16px}
   function confirmBox(text){return new Promise(function(res){$('dlgText').textContent=text;$('dlg').classList.remove('hide');$('dlgNo').focus();function done(v){$('dlg').classList.add('hide');$('dlgYes').onclick=$('dlgNo').onclick=null;res(v)}$('dlgYes').onclick=function(){done(true)};$('dlgNo').onclick=function(){done(false)}})}
 
   // ---------- tabs ----------
-  function showTab(t){[['apps','tabApps','viewApps'],['rounds','tabRounds','viewRounds'],['site','tabSite','viewSite'],['shop','tabShop','viewShop'],['contact','tabContact','viewContact'],['stages','tabStages','viewStages'],['team','tabTeam','viewTeam']].forEach(function(x){var on=x[0]===t;$(x[1]).setAttribute('aria-selected',on);$(x[2]).classList.toggle('hide',!on)});if(t==='rounds')renderRounds();if(t==='site')loadSite();if(t==='shop')loadSite(renderShop);if(t==='contact')loadSite(renderContact);if(t==='stages')loadSite(renderStg);if(t==='team')loadTeam()}
-  $('tabApps').onclick=function(){showTab('apps')};$('tabRounds').onclick=function(){showTab('rounds')};$('tabSite').onclick=function(){showTab('site')};$('tabShop').onclick=function(){showTab('shop')};$('tabContact').onclick=function(){showTab('contact')};$('tabStages').onclick=function(){showTab('stages')};$('tabTeam').onclick=function(){showTab('team')};
+  function showTab(t){[['apps','tabApps','viewApps'],['rounds','tabRounds','viewRounds'],['site','tabSite','viewSite'],['shop','tabShop','viewShop'],['contact','tabContact','viewContact'],['stages','tabStages','viewStages'],['avengers','tabAv','viewAv'],['team','tabTeam','viewTeam']].forEach(function(x){var on=x[0]===t;$(x[1]).setAttribute('aria-selected',on);$(x[2]).classList.toggle('hide',!on)});if(t==='rounds')renderRounds();if(t==='site')loadSite();if(t==='shop')loadSite(renderShop);if(t==='contact')loadSite(renderContact);if(t==='stages')loadSite(renderStg);if(t==='avengers')loadSite(renderAv);if(t==='team')loadTeam()}
+  $('tabApps').onclick=function(){showTab('apps')};$('tabRounds').onclick=function(){showTab('rounds')};$('tabSite').onclick=function(){showTab('site')};$('tabShop').onclick=function(){showTab('shop')};$('tabContact').onclick=function(){showTab('contact')};$('tabStages').onclick=function(){showTab('stages')};$('tabTeam').onclick=function(){showTab('team')};$('tabAv').onclick=function(){showTab('avengers')};
 
   // ---------- applications ----------
   function render(){
@@ -608,6 +625,50 @@ td{padding:14px 16px}
   $('pOrderForm').onsubmit=function(e){e.preventDefault();var u=$('pOrder').value.trim();if(u&&!safeUrl(u)){$('pOrderMsg').textContent='ลิงก์ต้องขึ้นต้นด้วย https://';return}
     $('pOrderMsg').textContent='กำลังบันทึก…';saveSetting([{key:'shop.order',value:u}]).then(function(){$('pOrderMsg').textContent='บันทึกแล้ว'}).catch(function(err){$('pOrderMsg').textContent='บันทึกไม่สำเร็จ: '+(err.message||err)})};
 
+  // ---------- TCT Avengers (site_settings key "avengers") ----------
+  var avs=null,avCur=null,avCrop=null,AV=window.TCT_AV;
+  function getAv(){if(!avs)avs=AV.parse(site.avengers);return avs}
+  function avStore(u){return u&&u.indexOf('/storage/v1/object/public/site/')>0?decodeURIComponent(u.split('/storage/v1/object/public/site/')[1]):''}
+  function avDrop(u){var p=avStore(u);if(p&&!DEMO)sb.storage.from('site').remove([p]).catch(function(){})}
+  function avCount(s){s=String(s).trim().replace(/[,\s]/g,'');if(!s)return null;var m=s.match(/^(\d+(?:\.\d+)?)(k|m|พัน|หมื่น|แสน|ล้าน)?$/i);return m?Math.round(m[1]*({k:1e3,m:1e6,'พัน':1e3,'หมื่น':1e4,'แสน':1e5,'ล้าน':1e6}[(m[2]||'').toLowerCase()]||1)):NaN}
+  function avUrl(s){s=String(s).trim();if(!s)return '';s=s.replace(/^http:/i,'https:');if(!/^https:/i.test(s))s='https://'+s;try{var u=new URL(s);return u.protocol==='https:'&&u.hostname.indexOf('.')>0?u.href:null}catch(e){return null}}
+  function avToday(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+  function saveAv(next,msg){return saveSetting([{key:'avengers',value:JSON.stringify(next)}]).then(function(){avs=next;if(msg)note(msg)})}
+  function renderAv(){var L=getAv(),on=L.filter(function(x){return x.show!==false});
+    $('avSum').textContent=AV.fmt(AV.P.reduce(function(a,p){return a+AV.sum(on,p[0])},0));
+    $('avRows').innerHTML=L.map(function(m,i){return '<tr data-i="'+i+'" tabindex="0" style="border-top:1px solid var(--line);cursor:pointer'+(avCur===m.id?';background:var(--s2)':'')+'"><td style="width:64px"><img src="'+esc(AV.img(m.img)||'logo.png')+'" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:8px;display:block"></td><td style="font-weight:500">'+esc(m.name)+(m.show===false?' <span class="pill" style="background:rgba(168,162,154,.14);color:var(--mu)">ซ่อน</span>':'')+'</td>'
+      +AV.P.map(function(p){return '<td class="mono">'+AV.fmt(m[p[0]])+'</td>'}).join('')+'<td class="mono" style="color:var(--ac);font-weight:600">'+AV.fmt(AV.tot(m))+'</td>'
+      +'<td style="white-space:nowrap"><button class="btn" type="button" data-mv="-1" data-i="'+i+'" aria-label="เลื่อนขึ้น" style="padding:4px 10px"'+(i?'':' disabled')+'>↑</button> <button class="btn" type="button" data-mv="1" data-i="'+i+'" aria-label="เลื่อนลง" style="padding:4px 10px"'+(i<L.length-1?'':' disabled')+'>↓</button></td></tr>'}).join('')}
+  function avDraw(){if(!avCrop)return;var c=$('avCv'),x=c.getContext('2d'),im=avCrop,z=+$('avZ').value,s=Math.min(im.naturalWidth,im.naturalHeight)/z;
+    x.fillStyle='#000';x.fillRect(0,0,640,640);x.drawImage(im,(im.naturalWidth-s)*$('avX').value,(im.naturalHeight-s)*$('avY').value,s,s,0,0,640,640)}
+  function avForm(m){var isNew=!m;m=m||{name:'',show:true};avCur=m.id||null;avCrop=null;renderAv();
+    $('avDetail').innerHTML='<form id="avF" style="display:flex;flex-direction:column;gap:12px"><h3 style="font-size:19px">'+(isNew?'เพิ่มสมาชิก':'แก้ไข '+esc(m.name))+'</h3>'
+      +'<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start"><img id="avPrev" src="'+esc(AV.img(m.img)||'logo.png')+'" alt="" style="width:150px;height:150px;object-fit:cover;border-radius:14px;background:#000"><canvas id="avCv" class="hide" width="640" height="640" style="width:150px;height:150px;border-radius:14px"></canvas>'
+      +'<div style="flex:1 1 170px;display:flex;flex-direction:column;gap:8px"><label class="btn" style="cursor:pointer;align-self:flex-start">เลือกรูปโปรไฟล์<input id="avFile" type="file" accept="image/*" style="display:none"></label><div id="avTools" class="hide"><label class="lbl">ซูม<input id="avZ" type="range" min="1" max="4" step="0.05" value="1" style="padding:0"></label><label class="lbl">ซ้าย ขวา<input id="avX" type="range" min="0" max="1" step="0.01" value="0.5" style="padding:0"></label><label class="lbl">บน ล่าง<input id="avY" type="range" min="0" max="1" step="0.01" value="0.3" style="padding:0"></label></div></div></div>'
+      +'<label class="lbl">ชื่อเพจ *<input id="avN" required maxlength="80" value="'+esc(m.name)+'"></label>'
+      +AV.P.map(function(p){var k=p[0];return '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px"><label class="lbl">'+p[1]+'<input id="av_'+k+'" value="'+(m[k]==null?'':(+m[k]).toLocaleString('en-US'))+'" placeholder="เช่น 58.9K"></label><label class="lbl">ลิงก์ '+p[1]+'<input id="av_'+k+'u" inputmode="url" value="'+esc(m[k+'u'])+'" placeholder="https://"></label></div>'}).join('')
+      +'<p style="margin:0;color:var(--mu);font-size:13px">พิมพ์ 58900, 58.9K หรือ 1.2M ก็ได้ เว้นว่างถ้าไม่มีช่องนั้น</p>'
+      +'<label class="lbl">แนะนำตัวสั้นๆ<textarea id="avB" rows="3" maxlength="600">'+esc(m.bio)+'</textarea></label>'
+      +'<label class="lbl">แสดงบนเว็บ<select id="avS"><option value="1">แสดง</option><option value="0"'+(m.show===false?' selected':'')+'>ซ่อน</option></select></label>'
+      +'<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button class="btn pri" id="avSave" type="submit">บันทึก</button>'+(isNew?'':'<button class="btn danger" type="button" id="avDel">ลบสมาชิก</button>')+'<span id="avMsg" role="status" style="font-size:14px;color:var(--mu)"></span></div></form>';
+    ['avZ','avX','avY'].forEach(function(i){$(i).oninput=avDraw});
+    $('avFile').onchange=function(){var f=this.files[0];if(!f)return;var u=URL.createObjectURL(f),im=new Image();im.onload=function(){URL.revokeObjectURL(u);avCrop=im;$('avPrev').classList.add('hide');$('avCv').classList.remove('hide');$('avTools').classList.remove('hide');avDraw();$('avMsg').textContent='จัดรูปแล้วกด "บันทึก"'};im.onerror=function(){URL.revokeObjectURL(u);$('avMsg').textContent='เปิดไฟล์รูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG'};im.src=u};
+    $('avF').onsubmit=function(e){e.preventDefault();var d={name:$('avN').value.trim(),bio:$('avB').value.trim(),show:$('avS').value==='1'},bad='';
+      AV.P.forEach(function(p){var k=p[0];d[k]=avCount($('av_'+k).value);d[k+'u']=avUrl($('av_'+k+'u').value);if(d[k]!==d[k])bad='ตัวเลข '+p[1]+' ไม่ถูกต้อง';if(d[k+'u']===null)bad='ลิงก์ '+p[1]+' ไม่ถูกต้อง'});
+      if(!d.name)bad='กรุณาใส่ชื่อเพจ';if(bad){$('avMsg').textContent=bad;return}
+      $('avSave').disabled=true;$('avMsg').textContent='กำลังบันทึก…';var old=m.img,up=Promise.resolve(m.img||'');
+      if(avCrop)up=new Promise(function(ok,no){$('avCv').toBlob(function(b){b?ok(b):no(new Error('แปลงรูปไม่ได้'))},'image/jpeg',.87)}).then(function(b){if(DEMO)return URL.createObjectURL(b);var path='avengers-'+Date.now()+'.jpg';
+        return sb.storage.from('site').upload(path,b,{contentType:'image/jpeg',cacheControl:'31536000',upsert:false}).then(function(r){if(r.error)throw r.error;return sb.storage.from('site').getPublicUrl(path).data.publicUrl})});
+      up.then(function(img){var t=Object.assign({},m,d,{img:img,id:m.id||'m'+Date.now(),date:avToday()}),L=getAv().slice(),i=L.findIndex(function(x){return x.id===t.id});if(i<0)L.push(t);else L[i]=t;
+        return saveAv(L,'บันทึก "'+t.name+'" แล้ว หน้าเว็บอัปเดตเมื่อรีเฟรช').then(function(){if(old&&old!==img)avDrop(old);avForm(t)})})
+      .catch(function(err){if($('avSave'))$('avSave').disabled=false;$('avMsg').textContent='บันทึกไม่สำเร็จ: '+(err.message||err)})};
+    if($('avDel'))$('avDel').onclick=function(){confirmBox('ลบ "'+m.name+'" ออกจาก TCT Avengers? ลบแล้วกู้คืนไม่ได้').then(function(yes){if(!yes)return;saveAv(getAv().filter(function(x){return x.id!==m.id}),'ลบแล้ว').then(function(){avDrop(m.img);avCur=null;renderAv();$('avDetail').innerHTML='<p style="margin:0;color:var(--mu)">ลบแล้ว เลือกสมาชิกทางซ้ายเพื่อแก้ไข</p>'}).catch(function(err){note('ลบไม่สำเร็จ: '+(err.message||err))})})}}
+  $('avAdd').onclick=function(){loadSite(function(){avForm(null)})};
+  $('avRows').addEventListener('click',function(e){var L=getAv(),mv=e.target.closest('[data-mv]');
+    if(mv){var i=+mv.getAttribute('data-i'),j=i+(+mv.getAttribute('data-mv')),N=L.slice();if(j<0||j>=N.length)return;var t=N[i];N[i]=N[j];N[j]=t;saveAv(N).then(renderAv).catch(function(err){note('บันทึกไม่สำเร็จ: '+(err.message||err))});return}
+    var tr=e.target.closest('tr[data-i]');if(tr)avForm(L[+tr.getAttribute('data-i')])});
+  $('avRows').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches('tr[data-i]'))e.target.click()});
+
   // ---------- สเตจ TCT Trophy (site_settings key "trophy.stages") ----------
   var STG_DEF=window.TCT_STAGES_DEFAULT||[],stg=null,stgBusy={};
   function getStg(){if(stg)return stg;try{stg=JSON.parse(site['trophy.stages']||'null')}catch(e){stg=null}
@@ -782,7 +843,7 @@ td{padding:14px 16px}
     var apps=canApps();['tabApps','bell'].forEach(function(id){$(id).classList.toggle('hide',!apps)});
     $('inviteBox').classList.toggle('hide',ME.role!=='owner');
     applyRoleName();
-    if(!apps){var h=location.hash.replace('#','');showTab(['rounds','site','shop','stages','contact','team'].indexOf(h)>=0?h:'rounds')}
+    if(!apps){var h=location.hash.replace('#','');showTab(['rounds','site','shop','stages','avengers','contact','team'].indexOf(h)>=0?h:'rounds')}
   }
   function denied(msg){if(sb)sb.auth.signOut();$('app').classList.add('hide');$('setpw').classList.add('hide');$('login').classList.remove('hide');$('loginMsg').textContent=msg}
   function startApp(user){
@@ -809,7 +870,7 @@ td{padding:14px 16px}
   $('logout').onclick=function(){sb.auth.signOut().then(function(){location.reload()})};
   $('loginForm').onsubmit=function(e){e.preventDefault();$('loginMsg').textContent='';
     sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value}).then(function(res){if(res.error){$('loginMsg').textContent='อีเมลหรือรหัสผ่านไม่ถูกต้อง';return}startApp(res.data.user)})};
-  if(location.hash==='#rounds')setTimeout(function(){showTab('rounds')},0);if(location.hash==='#site')setTimeout(function(){showTab('site')},0);if(location.hash==='#shop')setTimeout(function(){showTab('shop')},0);if(location.hash==='#contact')setTimeout(function(){showTab('contact')},0);
+  if(location.hash==='#rounds')setTimeout(function(){showTab('rounds')},0);if(location.hash==='#site')setTimeout(function(){showTab('site')},0);if(location.hash==='#avengers')setTimeout(function(){showTab('avengers')},0);if(location.hash==='#shop')setTimeout(function(){showTab('shop')},0);if(location.hash==='#contact')setTimeout(function(){showTab('contact')},0);
   $('setpwForm').onsubmit=function(e){e.preventDefault();var a=$('npw1').value,b=$('npw2').value;$('setpwMsg').textContent='';
     if(a.length<8)return $('setpwMsg').textContent='รหัสผ่านต้องมีอย่างน้อย 8 ตัว';if(a!==b)return $('setpwMsg').textContent='รหัสผ่านสองช่องไม่ตรงกัน';
     var btn=$('setpwForm').querySelector('button');btn.disabled=true;$('setpwMsg').style.color='var(--mu)';$('setpwMsg').textContent='กำลังตั้งรหัสผ่าน…';
