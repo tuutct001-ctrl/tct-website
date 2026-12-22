@@ -8,7 +8,7 @@ window.TCT_STAGES_DEFAULT = [
   { name: 'Moto Sporting', tag: 'Thai Moto Jersey', tag_en: 'Thai Moto Jersey',
     desc: 'Moto Sporting (Thai Moto Jersey) แบรนด์เสื้อเจอร์ซีย์สำหรับนักบิดโดยคนไทย ออกแบบมาให้ใส่ลุยได้ทั้งวันในสนาม และบอกตัวตนของทีมผ่านลายเสื้อ สเตจนี้ทดสอบความคล่องตัวของนักแข่ง แบบเดียวกับเสื้อที่ต้องขยับตัวได้อย่างอิสระ',
     desc_en: 'Moto Sporting (Thai Moto Jersey) is a Thai jersey brand for riders, made to be worn all day on track and to show off a team’s identity. This stage tests agility, just like a jersey that lets you move freely.',
-    logo: 'partners/thai-moto-jersey.png', logo_bg: '#ffffff', pdesc: 'Thai Moto Jersey ผู้ออกแบบและผลิตเสื้อเจอร์ซีย์ · ผู้สนับสนุนสเตจแข่งขัน TCT Trophy', pdesc_en: 'Thai Moto Jersey, jersey design and production · TCT Trophy stage sponsor' },
+    logo: 'partners/motosporting.svg', logo_bg: '#121212', pdesc: 'Thai Moto Jersey ผู้ออกแบบและผลิตเสื้อเจอร์ซีย์ · ผู้สนับสนุนสเตจแข่งขัน TCT Trophy', pdesc_en: 'Thai Moto Jersey, jersey design and production · TCT Trophy stage sponsor' },
   { name: 'Hug Sticker', tag: 'สติ๊กเกอร์และกราฟิกแต่งรถ', tag_en: 'Custom stickers and bike graphics',
     desc: 'ฮักสติ๊กเกอร์ งานสติ๊กเกอร์และกราฟิกแต่งรถแบบสั่งทำ ให้รถทุกคันมีเอกลักษณ์ไม่ซ้ำใคร สเตจนี้วัดความแม่นในทุกรายละเอียด เหมือนงานติดสติ๊กเกอร์ที่ต้องเป๊ะทุกเส้น',
     desc_en: 'Hug Sticker makes custom stickers and graphics so every bike looks like no other. This stage rewards precision in every detail, like a decal that has to line up perfectly.',
