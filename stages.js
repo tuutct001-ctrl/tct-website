@@ -28,7 +28,7 @@ window.TCT_STAGES_DEFAULT = [
   { name: 'Alpinestars', tag: 'อุปกรณ์ป้องกันและชุดขับขี่', tag_en: 'Protective gear and riding apparel',
     desc: 'Alpinestars แบรนด์อุปกรณ์ป้องกันและชุดขับขี่จากอิตาลี ก่อตั้งปี 1963 อยู่คู่สนามแข่งระดับโลก ทั้งทางเรียบและออฟโรด สเตจนี้ย้ำว่าความปลอดภัยมาก่อนเสมอ ขี่ให้สุดได้เมื่ออุปกรณ์พร้อม',
     desc_en: 'Alpinestars is an Italian protective-gear and riding-apparel brand founded in 1963, a fixture of world-class racing on road and off-road. This stage is a reminder that safety comes first: you can push hard when your gear is ready.',
-    logo: 'partners/alpinestars-dark.svg', logo_bg: '#000000', perk: '15%', perk_en: '15%', pdesc: 'นักเรียน TCT ทุกคนใช้ได้ตั้งแต่วันลงทะเบียน ทั้งหน้าร้านและออนไลน์', pdesc_en: 'For every TCT student from the day you enrol, in store and online' },
+    logo: 'partners/alpinestars-outline.png', logo_bg: '#000000', perk: '15%', perk_en: '15%', pdesc: 'นักเรียน TCT ทุกคนใช้ได้ตั้งแต่วันลงทะเบียน ทั้งหน้าร้านและออนไลน์', pdesc_en: 'For every TCT student from the day you enrol, in store and online' },
   { name: 'Bridgestone', tag: 'ยางรถมอเตอร์ไซค์', tag_en: 'Motorcycle tyres',
     desc: 'Bridgestone ยางจากญี่ปุ่นที่นักบิดทั่วโลกไว้วางใจ สเตจปิดท้ายที่ต้องอ่านพื้นผิวให้ขาด และใช้การยึดเกาะของยางให้คุ้มทุกจังหวะ ทั้งการเลี้ยว การเบรก และการออกตัว',
     desc_en: 'Bridgestone is the Japanese tyre brand trusted by riders worldwide. The final stage is about reading the surface and using every bit of grip when turning, braking and pulling away.',
@@ -50,7 +50,7 @@ window.TCT_fillPartner = function (s) {
   var k = key(s.name), d; k = ALIAS[k] || k;
   d = window.TCT_STAGES_DEFAULT.filter(function (x) { return key(x.name) === k; })[0] || {};
   // โลโก้ชุดเดิมที่ถูกเปลี่ยนเป็นพื้นดำแล้ว แต่ชื่อไฟล์ยังค้างในข้อมูลที่บันทึกไว้
-  if (/^partners\/(lone-rider\.png|csm\.jpg|alpinestars\.svg|bridgestone\.jpg|thai-moto-jersey\.png)$/.test(s.logo || '')) { s.logo = d.logo; s.logo_bg = d.logo_bg; }
+  if (/^partners\/(lone-rider\.png|csm\.jpg|alpinestars(-dark)?\.svg|bridgestone\.jpg|thai-moto-jersey\.png)$/.test(s.logo || '')) { s.logo = d.logo; s.logo_bg = d.logo_bg; }
   ['logo', 'logo_bg', 'perk', 'perk_en', 'pdesc', 'pdesc_en'].forEach(function (f) { if (s[f] == null) s[f] = d[f] || ''; });
   return s;
 };
