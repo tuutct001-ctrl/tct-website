@@ -1,10 +1,10 @@
 // สเตจแข่งขัน TCT Trophy: ข้อมูลเริ่มต้น + ตัวแสดงผลบนหน้า trophy.html
 // แอดมินแก้ได้ที่หลังบ้าน แท็บ "สเตจ Trophy" (site_settings key "trophy.stages")
 window.TCT_STAGES_DEFAULT = [
-  { name: 'Roll Rider', tag: 'สเตจเปิดสนาม', tag_en: 'Opening stage',
-    desc: 'Roll Rider ร่วมเป็นพาร์ทเนอร์สเตจแรกของ TCT Trophy 2026 สเตจเปิดสนามที่นักแข่งต้องตั้งสติ คุมรถให้นิ่งและแม่นตั้งแต่ฐานแรก ขอบคุณ Roll Rider ที่อยู่เคียงข้างนักแข่งและคอมมูนิตี้แอดเวนเจอร์ไบค์ไทย',
-    desc_en: 'Roll Rider partners the first stage of TCT Trophy 2026. Riders have to settle in and ride calm and precise from the very first station. Thank you, Roll Rider, for standing with Thai adventure riders and the community.',
-    pdesc: 'ผู้สนับสนุนสเตจแข่งขัน TCT Trophy', pdesc_en: 'TCT Trophy stage sponsor' },
+  { name: 'Lone Rider', tag: 'เต็นท์ กระเป๋า และอุปกรณ์แอดเวนเจอร์ไบค์', tag_en: 'Adventure tents, luggage and bike protection',
+    desc: 'Lone Rider แบรนด์อุปกรณ์สำหรับสายแอดเวนเจอร์ไบค์ ทั้งเต็นท์ กระเป๋าติดรถ ไฟ และชุดป้องกันรถ ร่วมเป็นพาร์ทเนอร์สเตจแรกของ TCT Trophy 2026 สเตจเปิดสนามที่นักแข่งต้องตั้งสติ คุมรถให้นิ่งและแม่นตั้งแต่ฐานแรก',
+    desc_en: 'Lone Rider makes gear for adventure riders: tents, luggage, lights and bike protection. It partners the first stage of TCT Trophy 2026, where riders have to settle in and ride calm and precise from the very first station.',
+    logo: 'partners/lone-rider.png', logo_bg: '#ffffff', pdesc: 'เต็นท์ กระเป๋า และอุปกรณ์แอดเวนเจอร์ไบค์ · ผู้สนับสนุนสเตจแข่งขัน TCT Trophy', pdesc_en: 'Adventure tents, luggage and bike protection · TCT Trophy stage sponsor' },
   { name: 'Moto Sporting', tag: 'Thai Moto Jersey', tag_en: 'Thai Moto Jersey',
     desc: 'Moto Sporting (Thai Moto Jersey) แบรนด์เสื้อเจอร์ซีย์สำหรับนักบิดโดยคนไทย ออกแบบมาให้ใส่ลุยได้ทั้งวันในสนาม และบอกตัวตนของทีมผ่านลายเสื้อ สเตจนี้ทดสอบความคล่องตัวของนักแข่ง แบบเดียวกับเสื้อที่ต้องขยับตัวได้อย่างอิสระ',
     desc_en: 'Moto Sporting (Thai Moto Jersey) is a Thai jersey brand for riders, made to be worn all day on track and to show off a team’s identity. This stage tests agility, just like a jersey that lets you move freely.',
@@ -39,7 +39,14 @@ window.TCT_STAGES_DEFAULT = [
 // ข้อมูลที่แอดมินบันทึกไว้ก่อนมีช่องเหล่านี้ จะเติมค่าเริ่มต้นให้ตามชื่อแบรนด์
 window.TCT_fillPartner = function (s) {
   function key(n) { return String(n || '').toLowerCase().replace(/[^a-z0-9\u0e00-\u0e7f]/g, ''); }
-  var ALIAS = { 'ฮักสติ๊กเกอร์': 'hugsticker', 'ฮักสติกเกอร์': 'hugsticker', 'prasertgroup': 'ประเสริฐกรุ๊ป', 'alpinestar': 'alpinestars', 'bridgestonebattlax': 'bridgestone', 'โรลไรเดอร์': 'rollrider' };
+  var ALIAS = { 'ฮักสติ๊กเกอร์': 'hugsticker', 'ฮักสติกเกอร์': 'hugsticker', 'prasertgroup': 'ประเสริฐกรุ๊ป', 'alpinestar': 'alpinestars', 'bridgestonebattlax': 'bridgestone', 'โลนไรเดอร์': 'lonerider' };
+  // ชื่อเดิมที่สะกดผิด (Roll Rider) อาจค้างอยู่ในข้อมูลที่บันทึกไว้
+  if (/^(rollrider|โรลไรเดอร์)$/.test(key(s.name))) {
+    var L = window.TCT_STAGES_DEFAULT[0]; s.name = L.name;
+    ['tag', 'tag_en', 'desc', 'desc_en', 'logo', 'logo_bg', 'pdesc', 'pdesc_en'].forEach(function (f) {
+      if (!s[f] || /Roll Rider|^สเตจเปิดสนาม$|^Opening stage$|^ผู้สนับสนุนสเตจแข่งขัน TCT Trophy$|^TCT Trophy stage sponsor$/.test(s[f])) s[f] = L[f];
+    });
+  }
   var k = key(s.name), d; k = ALIAS[k] || k;
   d = window.TCT_STAGES_DEFAULT.filter(function (x) { return key(x.name) === k; })[0] || {};
   ['logo', 'logo_bg', 'perk', 'perk_en', 'pdesc', 'pdesc_en'].forEach(function (f) { if (s[f] == null) s[f] = d[f] || ''; });
@@ -73,6 +80,7 @@ window.TCT_renderStages = function (m) {
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (x) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[x]; }); }
   function ok(u) { return /^https:\/\//.test(String(u || '')); }
   box.innerHTML = list.filter(function (s) { return s && s.name && s.show !== false; }).map(function (s, i) {
+    s = window.TCT_fillPartner(s);
     var imgs = (s.imgs || []).filter(ok).slice(0, 3), n = i + 1, nn = (n < 10 ? '0' : '') + n;
     var tag = en ? (s.tag_en || s.tag) : s.tag, desc = en ? (s.desc_en || s.desc) : s.desc;
     var ph = imgs.length
