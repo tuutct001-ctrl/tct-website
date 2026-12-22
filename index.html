@@ -7,8 +7,18 @@
 <meta name="description" content="เรียนขี่บิ๊กไบค์แอดเวนเจอร์กับครูตู่ แชมป์ GS Trophy Thailand 2022 ที่สนาม TCT Adventure Park Thailand จ.ขอนแก่น">
 <link rel="icon" href="logo.png">
 <script src="config.js"></script>
-<script src="i18n.js"></script>
-<style>html{scroll-behavior:smooth}</style>
+<script src="i18n.js?v=2"></script>
+<style>html{scroll-behavior:smooth}  .pts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 24px; }
+  .pt-logo { height: 132px; border-radius: 14px; padding: 18px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .pt-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .pt-txt { background: #0E0E0C; border: 1px solid rgba(242,238,230,0.14); }
+  .pt-txt b { font-family: 'Chakra Petch', sans-serif; font-size: 24px; font-weight: 600; line-height: 1.2; text-align: center; color: #F2EEE6; }
+  .pt h3 { margin: 18px 0 0; font-size: 18px; font-weight: 600; }
+  .pt-perk { margin: 4px 0 0; font-family: 'Chakra Petch', 'IBM Plex Sans Thai', sans-serif; font-size: 26px; font-weight: 600; line-height: 1.25; color: #E3C565; }
+  .pt-d { margin: 6px 0 0; color: #A8A29A; font-size: 15px; line-height: 1.55; }
+  @media (max-width: 1000px) { .pts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .pts { gap: 28px 14px; } .pt-logo { height: 92px; padding: 12px; } .pt-txt b { font-size: 18px; } .pt h3 { font-size: 16px; margin-top: 12px; } .pt-perk { font-size: 20px; } .pt-d { font-size: 14px; } }
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&amp;family=IBM+Plex+Sans+Thai:wght@400;500;600&amp;family=Chakra+Petch:wght@500;600&amp;display=swap" rel="stylesheet">
 <style>
@@ -419,12 +429,8 @@ details[open] .faq-plus{transform:rotate(45deg)}
 <div style="background: linear-gradient(135deg, #24211A 0%, #171614 60%); border: 1px solid rgba(227,197,101,0.25); border-radius: 28px; padding: clamp(32px, 5vw, 64px)">
 <p style="margin: 0 0 16px; font-family: 'Chakra Petch', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.22em; color: #E3C565">06 — PARTNERS</p>
 <h2 style="margin: 0 0 12px; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.2; font-weight: 600">พาร์ทเนอร์ &amp; ส่วนลด</h2>
-<p style="margin: 0 0 48px; color: #A8A29A; max-width: 560px">แบรนด์ที่ร่วมดูแลนักเรียน TCT แสดงรหัสนักเรียน TCT ของคุณเพื่อรับส่วนลด</p>
-<div style="display: flex; flex-wrap: wrap; gap: 32px">
-<div style="flex: 1 1 240px; border-top: 1px solid rgba(242,238,230,0.14); padding-top: 24px"><p style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-size: 44px; font-weight: 600; line-height: 1.1; color: #E3C565">15%</p><h3 style="margin: 12px 0 6px; font-size: 20px; font-weight: 600">Alpinestars</h3><p style="margin: 0; color: #A8A29A; font-size: 16px">นักเรียน Level 1+ และ 2+ ทั้งหน้าร้านและออนไลน์</p></div>
-<div style="flex: 1 1 240px; border-top: 1px solid rgba(242,238,230,0.14); padding-top: 24px"><p style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-size: 44px; font-weight: 600; line-height: 1.1; color: #E3C565">TIRES</p><h3 style="margin: 12px 0 6px; font-size: 20px; font-weight: 600">Bridgestone Battlax</h3><p style="margin: 0; color: #A8A29A; font-size: 16px">ส่วนลดยางใหม่ที่ร้านค้าที่ร่วมรายการ</p></div>
-<div style="flex: 1 1 240px; border-top: 1px solid rgba(242,238,230,0.14); padding-top: 24px"><p style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-size: 44px; font-weight: 600; line-height: 1.1; color: #E3C565">UP TO 15%</p><h3 style="margin: 12px 0 6px; font-size: 20px; font-weight: 600">Hug Company</h3><p style="margin: 0; color: #A8A29A; font-size: 16px">ส่วนลดสำหรับสมาชิก TCT</p></div>
-</div>
+<p style="margin: 0 0 48px; color: #A8A29A; max-width: 560px">แบรนด์ที่ร่วมสนับสนุน TCT Trophy และดูแลนักเรียน TCT แสดงรหัสนักเรียนเพื่อรับสิทธิ์จากแบรนด์ที่ร่วมรายการ</p>
+<ul id="partnerGrid" class="pts"></ul>
 <p style="margin: 40px 0 0"><a href="shop.html" style="font-weight: 600">ดูสินค้า TCT และพาร์ทเนอร์ทั้งหมด →</a></p>
 </div>
 </section>
@@ -508,6 +514,7 @@ details[open] .faq-plus{transform:rotate(45deg)}
 </div>
 </section>
 </div>
+<script src="stages.js?v=2"></script>
 <script>
 window.TCT_ROUNDS = [{"start": "2027-01-23", "end": "2027-01-24", "level": "Lv.1+", "days": "23–24", "month": "ม.ค. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "รุ่นที่ 42 · TCT Adventure Training Lv.1+", "meta": "สนาม TCT ขอนแก่น", "price": "4,900 บาท", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)", "cohort": 42}, {"start": "2027-02-20", "end": "2027-02-21", "level": "", "days": "20–21", "month": "ก.พ. 2027", "type": "คลินิก", "typeColor": "#9CC3E6", "title": "TCT Clinic @Bangkok (Training on Tour)", "meta": "กรุงเทพฯ", "price": "สอบถามราคา", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)"}, {"start": "2027-03-13", "end": "2027-03-14", "level": "Lv.1+", "days": "13–14", "month": "มี.ค. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "รุ่นที่ 43 · TCT Adventure Training Lv.1+", "meta": "สนาม TCT ขอนแก่น", "price": "4,900 บาท", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)", "cohort": 43}, {"start": "2027-04-03", "end": "2027-04-04", "level": "Lv.1+", "days": "3–4", "month": "เม.ย. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "รุ่นที่ 44 · TCT Adventure Training Lv.1+", "meta": "สนาม TCT ขอนแก่น", "price": "4,900 บาท", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)", "cohort": 44}, {"start": "2027-05-01", "end": "2027-05-02", "level": "Lv.1+", "days": "1–2", "month": "พ.ค. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "รุ่นที่ 45 · TCT Adventure Training Lv.1+", "meta": "สนาม TCT ขอนแก่น", "price": "4,900 บาท", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)", "cohort": 45}, {"start": "2027-05-29", "end": "2027-05-30", "level": "Lv.2+", "days": "29–30", "month": "พ.ค. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "รุ่นที่ 46 · TCT Adventure Training Lv.2+", "meta": "สนาม TCT ขอนแก่น · ต้องผ่าน Lv.1+ ก่อน", "price": "สอบถามราคา", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)", "cohort": 46}, {"start": "2027-06-26", "end": "2027-06-27", "level": "Lv.1+", "days": "26–27", "month": "มิ.ย. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "รุ่นที่ 47 · TCT Adventure Training Lv.1+", "meta": "สนาม TCT ขอนแก่น", "price": "4,900 บาท", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)", "cohort": 47}, {"start": "2027-07-24", "end": "2027-07-31", "level": "", "days": "24–31", "month": "ก.ค. 2027", "type": "การแข่งขัน", "typeColor": "#F0A27A", "title": "Red Bull Romaniacs", "meta": "โรมาเนีย · ทีม TCT ร่วมแข่ง", "price": "", "status": "", "statusColor": "#A8A29A", "statusBg": "rgba(0,0,0,0)"}, {"start": "2027-08-14", "end": "2027-08-15", "level": "Lv.1+", "days": "14–15", "month": "ส.ค. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "รุ่นที่ 48 · TCT Adventure Training Lv.1+", "meta": "สนาม TCT ขอนแก่น", "price": "4,900 บาท", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)", "cohort": 48}, {"start": "2027-08-28", "end": "2027-08-29", "level": "", "days": "28–29", "month": "ส.ค. 2027", "type": "ทริป", "typeColor": "#9CC3E6", "title": "TCT Bangkok Night Ride", "meta": "กรุงเทพฯ", "price": "สอบถามราคา", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)"}, {"start": "2027-09-11", "end": "2027-09-12", "level": "Lv.1+", "days": "11–12", "month": "ก.ย. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "รุ่นที่ 49 · TCT Adventure Training Lv.1+", "meta": "สนาม TCT ขอนแก่น", "price": "4,900 บาท", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)", "cohort": 49}, {"start": "2027-10-02", "end": "2027-10-03", "level": "Lv.1+", "days": "2–3", "month": "ต.ค. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "รุ่นที่ 50 · TCT Adventure Training Lv.1+", "meta": "สนาม TCT ขอนแก่น", "price": "4,900 บาท", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)", "cohort": 50}, {"start": "2027-10-30", "end": "2027-10-31", "level": "Lv.2+", "days": "30–31", "month": "ต.ค. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "รุ่นที่ 51 · TCT Adventure Training Lv.2+", "meta": "สนาม TCT ขอนแก่น · ต้องผ่าน Lv.1+ ก่อน", "price": "สอบถามราคา", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)", "cohort": 51}, {"start": "2027-12-04", "end": "2027-12-05", "level": "", "days": "4–5", "month": "ธ.ค. 2027", "type": "การแข่งขัน", "typeColor": "#F0A27A", "title": "TCT Trophy Thailand 2027 #5", "meta": "สนาม TCT ขอนแก่น · การแข่งขันทักษะแอดเวนเจอร์ไบค์ประจำปี", "price": "", "status": "เร็วๆ นี้", "statusColor": "#E3C565", "statusBg": "rgba(227,197,101,0.12)"}];
 // ช่องทางติดต่อ: ตั้งจากหลังบ้าน (site_settings key "contact") ถ้ายังไม่ได้ตั้ง หน้าเว็บจะแสดงข้อมูลเดิม
@@ -710,6 +717,8 @@ window.TCT_applyContact = function (raw) {
           Array.prototype.forEach.call(document.querySelectorAll('[data-slot-bg="' + slot + '"]'), function (el) {
             el.style.backgroundImage = el.style.backgroundImage.replace(/(,\s*initial)+\s*$/, '').replace(/url\((['"]?)[^)'"]*\1\)/, 'url("' + v + '")');
           });
+        } else if (k === 'trophy.stages' && v && window.TCT_renderPartners) {
+          window.TCT_renderPartners(v);
         } else if (k === 'contact' && v && window.TCT_applyContact) {
           window.TCT_applyContact(v);
         } else if (k.indexOf('price.') === 0) {
