@@ -4,15 +4,15 @@ window.TCT_STAGES_DEFAULT = [
   { name: 'Lone Rider', tag: 'เต็นท์ กระเป๋า และอุปกรณ์แอดเวนเจอร์ไบค์', tag_en: 'Adventure tents, luggage and bike protection',
     desc: 'Lone Rider แบรนด์อุปกรณ์สำหรับสายแอดเวนเจอร์ไบค์ ทั้งเต็นท์ กระเป๋าติดรถ ไฟ และชุดป้องกันรถ ร่วมเป็นพาร์ทเนอร์สเตจแรกของ TCT Trophy 2026 สเตจเปิดสนามที่นักแข่งต้องตั้งสติ คุมรถให้นิ่งและแม่นตั้งแต่ฐานแรก',
     desc_en: 'Lone Rider makes gear for adventure riders: tents, luggage, lights and bike protection. It partners the first stage of TCT Trophy 2026, where riders have to settle in and ride calm and precise from the very first station.',
-    logo: 'partners/lone-rider.png', logo_bg: '#ffffff', pdesc: 'เต็นท์ กระเป๋า และอุปกรณ์แอดเวนเจอร์ไบค์ · ผู้สนับสนุนสเตจแข่งขัน TCT Trophy', pdesc_en: 'Adventure tents, luggage and bike protection · TCT Trophy stage sponsor' },
+    logo: 'partners/lone-rider-dark.png', logo_bg: '#000000', pdesc: 'เต็นท์ กระเป๋า และอุปกรณ์แอดเวนเจอร์ไบค์ · ผู้สนับสนุนสเตจแข่งขัน TCT Trophy', pdesc_en: 'Adventure tents, luggage and bike protection · TCT Trophy stage sponsor' },
   { name: 'Moto Sporting', tag: 'Thai Moto Jersey', tag_en: 'Thai Moto Jersey',
     desc: 'Moto Sporting (Thai Moto Jersey) แบรนด์เสื้อเจอร์ซีย์สำหรับนักบิดโดยคนไทย ออกแบบมาให้ใส่ลุยได้ทั้งวันในสนาม และบอกตัวตนของทีมผ่านลายเสื้อ สเตจนี้ทดสอบความคล่องตัวของนักแข่ง แบบเดียวกับเสื้อที่ต้องขยับตัวได้อย่างอิสระ',
     desc_en: 'Moto Sporting (Thai Moto Jersey) is a Thai jersey brand for riders, made to be worn all day on track and to show off a team’s identity. This stage tests agility, just like a jersey that lets you move freely.',
-    logo: 'partners/motosporting.svg', logo_bg: '#121212', pdesc: 'Thai Moto Jersey ผู้ออกแบบและผลิตเสื้อเจอร์ซีย์ · ผู้สนับสนุนสเตจแข่งขัน TCT Trophy', pdesc_en: 'Thai Moto Jersey, jersey design and production · TCT Trophy stage sponsor' },
+    logo: 'partners/motosporting.svg', logo_bg: '#000000', pdesc: 'Thai Moto Jersey ผู้ออกแบบและผลิตเสื้อเจอร์ซีย์ · ผู้สนับสนุนสเตจแข่งขัน TCT Trophy', pdesc_en: 'Thai Moto Jersey, jersey design and production · TCT Trophy stage sponsor' },
   { name: 'Hug Sticker', tag: 'สติ๊กเกอร์และกราฟิกแต่งรถ', tag_en: 'Custom stickers and bike graphics',
     desc: 'ฮักสติ๊กเกอร์ งานสติ๊กเกอร์และกราฟิกแต่งรถแบบสั่งทำ ให้รถทุกคันมีเอกลักษณ์ไม่ซ้ำใคร สเตจนี้วัดความแม่นในทุกรายละเอียด เหมือนงานติดสติ๊กเกอร์ที่ต้องเป๊ะทุกเส้น',
     desc_en: 'Hug Sticker makes custom stickers and graphics so every bike looks like no other. This stage rewards precision in every detail, like a decal that has to line up perfectly.',
-    logo: 'partners/hug.png', logo_bg: '#0a0a09', perk: 'สูงสุด 15%', perk_en: 'Up to 15%', pdesc: 'ส่วนลดสติกเกอร์แต่งรถและงานออกแบบลาย สำหรับสมาชิก TCT', pdesc_en: 'Off bike stickers and custom graphics for TCT members' },
+    logo: 'partners/hug.png', logo_bg: '#000000', perk: 'สูงสุด 15%', perk_en: 'Up to 15%', pdesc: 'ส่วนลดสติกเกอร์แต่งรถและงานออกแบบลาย สำหรับสมาชิก TCT', pdesc_en: 'Off bike stickers and custom graphics for TCT members' },
   { name: 'Motorex', tag: 'น้ำมันหล่อลื่นจากสวิตเซอร์แลนด์', tag_en: 'Swiss lubricants',
     desc: 'MOTOREX น้ำมันหล่อลื่นและผลิตภัณฑ์ดูแลรถจากสวิตเซอร์แลนด์ ที่ทีมแข่งออฟโรดทั่วโลกไว้วางใจ สเตจนี้ต้องการการควบคุมคันเร่งและคลัตช์ที่ลื่นไหล ไม่กระชาก ไม่สะดุด',
     desc_en: 'MOTOREX makes lubricants and bike-care products in Switzerland, trusted by off-road race teams around the world. This stage calls for smooth throttle and clutch control, with no jerks and no stalls.',
@@ -24,15 +24,15 @@ window.TCT_STAGES_DEFAULT = [
   { name: 'CSM', tag: 'พาร์ทเนอร์ TCT Trophy', tag_en: 'TCT Trophy partner',
     desc: 'CSM ร่วมเป็นพาร์ทเนอร์สเตจที่ 6 ช่วงครึ่งหลังของการแข่งขันที่ร่างกายเริ่มล้า นักแข่งต้องรักษาสมาธิและความแม่นยำไว้ให้ได้จนจบฐาน',
     desc_en: 'CSM partners stage 6, deep in the second half when riders are getting tired and must keep their focus and precision to the end of the station.',
-    logo: 'partners/csm.jpg', logo_bg: '#ffffff', perk: 'สูงสุด 30%', perk_en: 'Up to 30%', pdesc: 'ส่วนลดค่าแรงงานซ่อมและเซอร์วิสรถ ที่ TART Motorrad ขอนแก่น by CSM', pdesc_en: 'Off repair and service labour at TART Motorrad Khon Kaen by CSM' },
+    logo: 'partners/csm-dark.png', logo_bg: '#000000', perk: 'สูงสุด 30%', perk_en: 'Up to 30%', pdesc: 'ส่วนลดค่าแรงงานซ่อมและเซอร์วิสรถ ที่ TART Motorrad ขอนแก่น by CSM', pdesc_en: 'Off repair and service labour at TART Motorrad Khon Kaen by CSM' },
   { name: 'Alpinestars', tag: 'อุปกรณ์ป้องกันและชุดขับขี่', tag_en: 'Protective gear and riding apparel',
     desc: 'Alpinestars แบรนด์อุปกรณ์ป้องกันและชุดขับขี่จากอิตาลี ก่อตั้งปี 1963 อยู่คู่สนามแข่งระดับโลก ทั้งทางเรียบและออฟโรด สเตจนี้ย้ำว่าความปลอดภัยมาก่อนเสมอ ขี่ให้สุดได้เมื่ออุปกรณ์พร้อม',
     desc_en: 'Alpinestars is an Italian protective-gear and riding-apparel brand founded in 1963, a fixture of world-class racing on road and off-road. This stage is a reminder that safety comes first: you can push hard when your gear is ready.',
-    logo: 'partners/alpinestars.svg', logo_bg: '#ffffff', perk: '15%', perk_en: '15%', pdesc: 'นักเรียน TCT ทุกคนใช้ได้ตั้งแต่วันลงทะเบียน ทั้งหน้าร้านและออนไลน์', pdesc_en: 'For every TCT student from the day you enrol, in store and online' },
+    logo: 'partners/alpinestars-dark.svg', logo_bg: '#000000', perk: '15%', perk_en: '15%', pdesc: 'นักเรียน TCT ทุกคนใช้ได้ตั้งแต่วันลงทะเบียน ทั้งหน้าร้านและออนไลน์', pdesc_en: 'For every TCT student from the day you enrol, in store and online' },
   { name: 'Bridgestone', tag: 'ยางรถมอเตอร์ไซค์', tag_en: 'Motorcycle tyres',
     desc: 'Bridgestone ยางจากญี่ปุ่นที่นักบิดทั่วโลกไว้วางใจ สเตจปิดท้ายที่ต้องอ่านพื้นผิวให้ขาด และใช้การยึดเกาะของยางให้คุ้มทุกจังหวะ ทั้งการเลี้ยว การเบรก และการออกตัว',
     desc_en: 'Bridgestone is the Japanese tyre brand trusted by riders worldwide. The final stage is about reading the surface and using every bit of grip when turning, braking and pulling away.',
-    logo: 'partners/bridgestone.jpg', logo_bg: '#ffffff', perk: '15%', perk_en: '15%', pdesc: 'ส่วนลดยาง Bridgestone Battlax ที่ Bridgestone Moto Thailand', pdesc_en: 'Off Bridgestone Battlax tyres at Bridgestone Moto Thailand' }
+    logo: 'partners/bridgestone-dark.png', logo_bg: '#000000', perk: '15%', perk_en: '15%', pdesc: 'ส่วนลดยาง Bridgestone Battlax ที่ Bridgestone Moto Thailand', pdesc_en: 'Off Bridgestone Battlax tyres at Bridgestone Moto Thailand' }
 ];
 
 // ช่องพาร์ทเนอร์หน้าแรกใช้รายชื่อเดียวกับสเตจ: logo, logo_bg, perk (ส่วนลด), pdesc (รายละเอียด)
@@ -49,6 +49,8 @@ window.TCT_fillPartner = function (s) {
   }
   var k = key(s.name), d; k = ALIAS[k] || k;
   d = window.TCT_STAGES_DEFAULT.filter(function (x) { return key(x.name) === k; })[0] || {};
+  // โลโก้ชุดเดิมที่ถูกเปลี่ยนเป็นพื้นดำแล้ว แต่ชื่อไฟล์ยังค้างในข้อมูลที่บันทึกไว้
+  if (/^partners\/(lone-rider\.png|csm\.jpg|alpinestars\.svg|bridgestone\.jpg|thai-moto-jersey\.png)$/.test(s.logo || '')) { s.logo = d.logo; s.logo_bg = d.logo_bg; }
   ['logo', 'logo_bg', 'perk', 'perk_en', 'pdesc', 'pdesc_en'].forEach(function (f) { if (s[f] == null) s[f] = d[f] || ''; });
   return s;
 };
