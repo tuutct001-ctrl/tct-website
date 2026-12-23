@@ -507,41 +507,64 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
       '<label class="lbl">สถานะ<select id="st">'+STATUSES.map(function(s){return'<option'+(s===r.status?' selected':'')+'>'+s+'</option>'}).join('')+'</select></label>'+
       '<label class="lbl">โน้ตทีมงาน<textarea id="note" rows="4" placeholder="เช่น โทรแล้ว ลูกค้าขอเลื่อนเป็นรอบ มี.ค.">'+esc(r.admin_note||'')+'</textarea></label>'+
       '<button id="save" class="btn pri" style="padding:12px">บันทึก</button><p id="saveMsg" role="status" style="margin:0;font-size:14px;color:var(--mu)"></p></div>';
-    loadSlip(r);detailDirty=stuDirty=false;$('stuF').onsubmit=saveStu;$('sBike').onchange=function(){$('sModelW').style.display=this.value==='เช่ารถ TCT'?'flex':'none'};
+    loadSlip(r);detailDirty=stuDirty=false;$('stuF').onsubmit=saveStu;wireStu(r);
     $('save').onclick=save;var b=$('issue');if(b)b.onclick=issue;
     var rs=$('rd');if(rs)rs.onchange=function(){$('pdWrap').style.display=rs.value?'none':'flex'};
   }
   // แก้/เติมข้อมูลผู้เรียนเอง (ใบสมัครเดิมไม่มีข้อมูลครบ) เก็บรวมกับ details เดิม
   var detailDirty=false;$('detail').addEventListener('input',function(){detailDirty=true});
-  var SHIRTS=['XS','S','M','L','XL','2XL','3XL','4XL','5XL','6XL'],stuDirty=false;$('detail').addEventListener('input',function(e){if(e.target.closest('#stuF'))stuDirty=true});
-  function stuForm(r){var d=r.details||{},rent=r.bike_option==='เช่ารถ TCT';
-    function f(id,label,v,x){return '<label class="lbl">'+label+'<input id="'+id+'" maxlength="120" value="'+esc(v==null?'':v)+'" '+(x||'')+'></label>'}
-    function o(arr,v){if(v&&!arr.some(function(a){return a[0]===v}))arr=arr.concat([[v,v]]);return arr.map(function(a){return '<option value="'+esc(a[0])+'"'+(a[0]===(v||'')?' selected':'')+'>'+esc(a[1])+'</option>'}).join('')}
-    function same(arr){return arr.map(function(a){return[a,a]})}
-    var bikes=TCT_RENTAL.parse(site&&site.rental).bikes;
+  var stuDirty=false;$('detail').addEventListener('input',function(e){if(e.target.closest('#stuF'))stuDirty=true});
+  // ช่องข้อมูลผู้เรียน ใช้ชุดเดียวกันทั้ง "เพิ่มนักเรียน" และ "แก้ไขข้อมูลผู้เรียน" ชื่อช่องและลำดับตรงกับหน้ารับสมัคร (register.html)
+  var SHIRTS=[['XS',36],['S',38],['M',40],['L',42],['XL',44],['2XL',46],['3XL',48],['4XL',50],['5XL',52],['6XL',54]].map(function(x){return[x[0],x[0]+' (รอบอก '+x[1]+' นิ้ว)']});
+  function fIn(id,label,v,x){return '<label class="lbl">'+label+'<input id="'+id+'" maxlength="120" value="'+esc(v==null?'':v)+'" '+(x||'')+'></label>'}
+  function fOpts(arr,v){if(v&&!arr.some(function(a){return a[0]===v}))arr=arr.concat([[v,v]]);return arr.map(function(a){return '<option value="'+esc(a[0])+'"'+(a[0]===(v||'')?' selected':'')+'>'+esc(a[1])+'</option>'}).join('')}
+  function fSel(id,label,arr,v){return '<label class="lbl">'+label+'<select id="'+id+'">'+fOpts(arr,v)+'</select></label>'}
+  function same(arr){return arr.map(function(a){return[a,a]})}
+  function readSizes(t){var o=[];String(t||'').split(',').forEach(function(x){var m=x.trim().match(/^(\S+)\s*[×x]\s*(\d+)$/);if(m)for(var i=0;i<+m[2]&&o.length<9;i++)o.push(m[1])});return o}
+  function joinSizes(a){return SHIRTS.map(function(x){return[x[0],a.filter(function(s){return s===x[0]}).length]}).filter(function(x){return x[1]}).map(function(x){return x[0]+' ×'+x[1]}).join(', ')}
+  function bikeFields(r){var rent=r.bike_option==='เช่ารถ TCT';
+    return fSel('sBike','รถที่ใช้เรียน',[['','ยังไม่ระบุ']].concat(same(['ใช้รถตัวเอง','เช่ารถ TCT'])),r.bike_option)+
+      '<div id="sModelW" style="display:'+(rent?'block':'none')+'">'+fSel('sModel','รุ่นรถที่เช่า',[['','ยังไม่ระบุ']].concat(same(rentBikes().filter(function(b){return b.on||b.n===r.bike_model}).map(function(b){return b.n}))),rent?r.bike_model:'')+'</div>'}
+  function personFields(r){var d=r.details||{},rent=r.bike_option==='เช่ารถ TCT';
+    return '<div class="grid2">'+fSel('sTitle','คำนำหน้าชื่อ',[['','ยังไม่ระบุ']].concat(same(['นาย Mr.','นางสาว Ms.','นาง Mrs.'])),d.title)+fIn('sNick','ชื่อเล่น',d.nick)+'</div>'+
+      fIn('sName','ชื่อ-นามสกุล (ภาษาไทย)',r.full_name)+fIn('sEng','ชื่อ-นามสกุล ภาษาอังกฤษตัวพิมพ์ใหญ่ (ใช้พิมพ์ใบประกาศ)',d.eng,'style="text-transform:uppercase" placeholder="SOMCHAI JAIKLA"')+
+      '<div class="grid2">'+fIn('sAge','อายุ',d.age||'','inputmode="numeric" pattern="[0-9]{1,2}" title="ใส่เป็นตัวเลข"')+fIn('sPhone','เบอร์โทรศัพท์ *',r.phone,'required inputmode="tel"')+'</div>'+
+      '<div class="grid2">'+fIn('sLine','LINE ID',r.line_id)+fIn('sEmail','อีเมล',d.email,'type="email"')+'</div>'+
+      '<label class="lbl">ที่อยู่<textarea id="sAddr" rows="2" maxlength="400">'+esc(d.addr||'')+'</textarea></label>'+
+      fIn('sOwn','รถมอเตอร์ไซค์ที่ใช้อยู่ ใส่ได้มากกว่า 1 รุ่น',d.own||(rent?'':r.bike_model),'placeholder="ถ้ายังไม่มี พิมพ์ว่า ไม่มี"')+
+      '<div class="grid2">'+fSel('sShirt','ไซส์เสื้อนักเรียน แถมฟรี 1 ตัว',[['','ยังไม่ระบุ']].concat(SHIRTS),d.shirt)+
+      fSel('sExtra','ซื้อเสื้อเพิ่ม (ตัว)',[0,1,2,3,4,5,6,7,8,9].map(function(n){return[String(n),n?n+' ตัว':'ไม่ซื้อเพิ่ม']}),String(d.extra||0))+'</div><div id="sXs" class="grid2"></div>'+
+      '<label style="display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.5"><input id="sPhoto" type="checkbox" style="width:20px;height:20px;flex:0 0 auto"'+(d.photo?' checked':'')+'>ผู้เรียนยินยอมให้บันทึกภาพและวิดีโอ และให้ผู้จัดใช้เพื่อการสื่อสารและประชาสัมพันธ์</label>'}
+  function wireStu(r){
+    $('sBike').onchange=function(){$('sModelW').style.display=this.value==='เช่ารถ TCT'?'block':'none'};
+    var xs=readSizes((r.details||{}).extra_sizes);
+    function draw(){Array.prototype.forEach.call(document.querySelectorAll('[data-xs]'),function(e,i){xs[i]=e.value});var n=+$('sExtra').value,h='';
+      for(var i=0;i<n;i++)h+='<label class="lbl">ขนาดเสื้อซื้อเพิ่ม ตัวที่ '+(i+1)+'<select data-xs>'+fOpts([['','ยังไม่ระบุ']].concat(SHIRTS),xs[i])+'</select></label>';
+      $('sXs').innerHTML=h;$('sXs').style.display=n?'grid':'none'}
+    $('sExtra').onchange=draw;draw()}
+  // อ่านค่าจากฟอร์ม โครงสร้างเดียวกับที่หน้ารับสมัครส่งเข้ามา
+  function readStu(old){var v=function(k){return $(k).value.trim()},d=Object.assign({},(old&&old.details)||{}),bike=v('sBike'),own=v('sOwn'),n=+v('sExtra'),z=Array.prototype.map.call(document.querySelectorAll('[data-xs]'),function(e){return e.value}).filter(Boolean),eng=v('sEng').toUpperCase(),bad='';
+    if(!v('sName')&&!eng)bad='กรุณาใส่ชื่อ-นามสกุล ภาษาไทยหรืออังกฤษ';else if(v('sPhone').length<6)bad='กรุณาใส่เบอร์โทรให้ครบ';
+    Object.assign(d,{title:v('sTitle'),eng:eng,nick:v('sNick'),age:v('sAge')?+v('sAge'):null,email:v('sEmail'),addr:v('sAddr'),own:own,shirt:v('sShirt'),extra:n,extra_sizes:joinSizes(z)});
+    if($('sPhoto').checked)d.photo=true;else if(d.photo!==undefined)d.photo=false;
+    return{bad:bad,patch:{full_name:v('sName')||eng,phone:v('sPhone'),line_id:v('sLine')||null,bike_option:bike||null,bike_model:(bike==='เช่ารถ TCT'?v('sModel'):own)||null,details:d}}}
+  function stuForm(r){
     return '<details id="stuBox" style="border-top:1px solid var(--line)"><summary style="cursor:pointer;padding:13px 0;color:var(--ac);font-weight:600">แก้ไขข้อมูลผู้เรียน</summary><form id="stuF" style="display:flex;flex-direction:column;gap:12px;padding-bottom:18px">'+
-      '<div class="grid2"><label class="lbl">คำนำหน้า<select id="sTitle">'+o([['','ยังไม่ระบุ']].concat(same(['นาย Mr.','นางสาว Ms.','นาง Mrs.'])),d.title)+'</select></label>'+f('sNick','ชื่อเล่น',d.nick)+'</div>'+
-      f('sName','ชื่อ-นามสกุล (ไทย) *',r.full_name,'required')+f('sEng','ชื่อ-นามสกุล (อังกฤษ)',d.eng,'style="text-transform:uppercase"')+
-      '<div class="grid2">'+f('sAge','อายุ',d.age||'','inputmode="numeric" pattern="[0-9]{1,2}" title="ใส่เป็นตัวเลข"')+f('sPhone','เบอร์โทร *',r.phone,'required inputmode="tel"')+'</div>'+
-      '<div class="grid2">'+f('sLine','LINE ID',r.line_id)+'<label class="lbl">ไซส์เสื้อ<select id="sShirt">'+o([['','ยังไม่ระบุ']].concat(same(SHIRTS)),d.shirt)+'</select></label></div>'+
-      f('sOwn','รถที่ใช้อยู่',d.own||(rent?'':r.bike_model))+
-      '<label class="lbl">รถที่ใช้เรียน<select id="sBike">'+o([['','ยังไม่ระบุ']].concat(same(['ใช้รถตัวเอง','เช่ารถ TCT'])),r.bike_option)+'</select></label>'+
-      '<label class="lbl" id="sModelW" style="display:'+(rent?'flex':'none')+'">รุ่นรถที่เช่า<select id="sModel">'+o([['','ยังไม่ระบุ']].concat(bikes.map(function(b){return[b.n,b.n]})),rent?r.bike_model:'')+'</select></label>'+
+      bikeFields(r)+personFields(r)+
       '<button class="btn" style="padding:11px">บันทึกข้อมูลผู้เรียน</button><p id="stuMsg" role="status" style="margin:0;font-size:14px;color:var(--mu)">แก้ตรงนี้ไม่เปลี่ยนยอดเงินของใบสมัคร</p></form></details>'}
-  function saveStu(ev){ev.preventDefault();var id=current.id,v=function(k){return $(k).value.trim()},msg=$('stuMsg'),btn=ev.target.querySelector('button'),bike=v('sBike'),own=v('sOwn');
-    if(v('sPhone').length<6){msg.textContent='กรุณาใส่เบอร์โทรให้ครบ';return}
-    var patch={full_name:v('sName'),phone:v('sPhone'),line_id:v('sLine')||null,bike_option:bike||null,bike_model:(bike==='เช่ารถ TCT'?v('sModel'):own)||null,
-      details:Object.assign({},current.details||{},{title:v('sTitle'),eng:v('sEng').toUpperCase(),nick:v('sNick'),age:v('sAge')?+v('sAge'):null,own:own,shirt:v('sShirt')})};
+  function saveStu(ev){ev.preventDefault();var id=current.id,msg=$('stuMsg'),btn=ev.target.querySelector('button'),o=readStu(current),patch=o.patch;
+    if(o.bad){msg.textContent=o.bad;return}
     if(!bikeOk(current,patch))return;
     msg.textContent='กำลังบันทึก...';btn.disabled=true;
     (sb?sb.from('applications').update(patch).eq('id',id).select('id'):Promise.resolve({data:[1]})).then(function(res){if(res.error)throw res.error;if(!res.data||!res.data.length)throw new Error('ไม่มีสิทธิ์แก้ใบสมัครนี้');
       upd(id,patch);render();if(current&&current.id===id){var keep=['st','note','code','rd','pd'].map(function(k){return[k,$(k)&&$(k).value]});renderDetail();keep.forEach(function(k){if($(k[0])&&k[1]!=null)$(k[0]).value=k[1]});if($('rd'))$('rd').onchange();detailDirty=true}note('บันทึกข้อมูลผู้เรียนแล้ว ✓')}).catch(function(e){btn.disabled=false;msg.textContent='บันทึกไม่สำเร็จ: '+(e.message||e)})}
+  function costBox(title,L,total,ask){return '<div style="margin:14px 0;padding:14px 16px;background:var(--s1);border:1px solid var(--line);border-radius:14px"><b>'+title+'</b>'+
+    L.map(function(x){return '<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:14px"><span>'+esc(x.n)+(x.s?'<br><span style="color:var(--mu)">'+esc(x.s)+'</span>':'')+'</span><span class="mono" style="white-space:nowrap">'+esc(x.t||(x.p==null?'สอบถามราคา':x.p===0?'ฟรี':'฿'+Number(x.p).toLocaleString('en-US')))+'</span></div>'}).join('')+
+    '<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--ac);padding-top:8px;margin-top:4px"><span>'+(ask?'รวมเฉพาะรายการที่มีราคา':'ยอดรวม')+'</span><b class="mono" style="color:var(--ac);font-size:20px">฿'+Number(total||0).toLocaleString('en-US')+'</b></div></div>'}
   // ข้อมูลจากหน้ารับสมัครใหม่ (applications.details / total / slip_path)
   function appExtra(r,row){var d=r.details;if(!d)return '';var h='';
-    [['คำนำหน้า',d.title],['ชื่ออังกฤษ (ใบประกาศ)',d.eng],['ชื่อเล่น',d.nick],['อายุ',d.age],['อีเมล',d.email],['ที่อยู่',d.addr],['รถที่ใช้อยู่',d.own],['เสื้อฟรี',d.shirt],['เสื้อซื้อเพิ่ม',d.extra?d.extra+' ตัว · '+d.extra_sizes:''],['ยินยอมภาพและวิดีโอ',d.photo===undefined?'':d.photo?'ยินยอม':'ไม่ได้ติ๊ก']].forEach(function(x){if(x[1])h+=row(esc(x[0]),'<span style="overflow-wrap:anywhere">'+esc(x[1])+'</span>')});
-    if(Array.isArray(d.lines)){h+='<div style="margin:14px 0;padding:14px 16px;background:var(--s1);border:1px solid var(--line);border-radius:14px"><b>ค่าใช้จ่ายที่ผู้เรียนเห็น</b>';
-      d.lines.forEach(function(x){h+='<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:14px"><span>'+esc(x.n)+(x.s?'<br><span style="color:var(--mu)">'+esc(x.s)+'</span>':'')+'</span><span class="mono" style="white-space:nowrap">'+esc(x.t||(x.p==null?'สอบถามราคา':x.p===0?'ฟรี':'฿'+Number(x.p).toLocaleString('en-US')))+'</span></div>'});
-      h+='<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--ac);padding-top:8px;margin-top:4px"><span>'+(d.ask?'รวมเฉพาะรายการที่มีราคา':'ยอดรวม')+'</span><b class="mono" style="color:var(--ac);font-size:20px">฿'+Number(r.total||0).toLocaleString('en-US')+'</b></div></div>'}
+    [['คำนำหน้า',d.title],['ชื่ออังกฤษ (ใบประกาศ)',d.eng],['ชื่อเล่น',d.nick],['อายุ',d.age],['อีเมล',d.email],['ที่อยู่',d.addr],['รถที่ใช้อยู่',d.own],['ไซส์เสื้อนักเรียน',d.shirt],['เสื้อซื้อเพิ่ม',d.extra?d.extra+' ตัว'+(d.extra_sizes?' · '+d.extra_sizes:''):''],['ยินยอมภาพและวิดีโอ',d.photo===undefined?'':d.photo?'ยินยอม':'ไม่ได้ติ๊ก']].forEach(function(x){if(x[1])h+=row(esc(x[0]),'<span style="overflow-wrap:anywhere">'+esc(x[1])+'</span>')});
+    if(Array.isArray(d.lines))h+=costBox('ค่าใช้จ่าย',d.lines,r.total,d.ask);
     h+='<div id="slipBox" style="margin-bottom:14px;font-size:14px;color:var(--mu)">'+(r.slip_path?'กำลังโหลดสลิป…':'ยังไม่มีสลิป')+'</div>';return h}
   function loadSlip(r){var el=$('slipBox');if(!el||!r.slip_path)return;if(!sb){el.textContent='มีสลิปแนบ (โหมดตัวอย่าง)';return}
     sb.storage.from('slips').createSignedUrl(r.slip_path,3600).then(function(res){if(!current||current.id!==r.id||!$('slipBox'))return;el=$('slipBox');if(res.error){el.textContent='เปิดสลิปไม่ได้: '+res.error.message;return}
@@ -578,33 +601,68 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     (sb?sb.from('applications').update(patch).eq('id',id):Promise.resolve({})).then(function(res){if(res.error)throw res.error;upd(id,patch);render();renderDetail();$('saveMsg').textContent='บันทึกแล้ว ✓'}).catch(function(e){$('saveMsg').textContent=/student_code|duplicate/i.test(e.message||'')?'รหัสนี้มีนักเรียนคนอื่นใช้แล้ว':'บันทึกไม่สำเร็จ: '+(e.message||e)})}
   // เพิ่มนักเรียนเอง (เช่น นักเรียนชุดเก่าที่ยังไม่อยู่ในระบบ)
   var COURSE_GROUPS=[['คลาสกลุ่ม',['คลาสกลุ่ม Lv.1+','คลาสกลุ่ม Lv.2+']],['คลาสส่วนตัว',['Beginner Training','Basic Training','Adventure Training Lv.1+','Adventure Training Lv.2+','Special Technic']],['นอกสถานที่',['TCT Clinic']]];
-  var COURSE_NAMES=[].concat.apply([],COURSE_GROUPS.map(function(g){return g[1]})).concat('อื่นๆ');
-  function addForm(){current=null;render();var el=$('detail');
-    el.innerHTML='<p class="mono" style="margin:0 0 6px;font-size:12px;letter-spacing:.16em;color:var(--ac)">เพิ่มนักเรียน</p><h2 style="font-size:24px;margin-bottom:6px">ลงทะเบียนนักเรียนเอง</h2><p style="margin:0 0 16px;color:var(--mu);font-size:14px">ใช้กับนักเรียนชุดเก่าหรือลูกค้าที่สมัครทางโทรศัพท์/แชท</p>'+
+  var COURSE_NAMES=[].concat.apply([],COURSE_GROUPS.map(function(g){return g[1]})).concat('ยังไม่แน่ใจ ขอคำแนะนำ','อื่นๆ');
+  function addForm(){loadSite(drawAdd)}
+  function drawAdd(){current=null;render();var el=$('detail'),t=todayIso(),slip=null,sent='',cost=null,H=function(x){return '<h3 style="font-size:17px;margin:12px 0 0;padding-top:16px;border-top:1px solid var(--line)">'+x+'</h3>'};
+    var cfg=TCT_RENTAL.parse(site&&site.rental),gear=cfg.gear.filter(function(g){return g.on});
+    el.innerHTML='<p class="mono" style="margin:0 0 6px;font-size:12px;letter-spacing:.16em;color:var(--ac)">เพิ่มนักเรียน</p><h2 style="font-size:24px;margin-bottom:6px">ลงทะเบียนนักเรียนเอง</h2><p style="margin:0 0 16px;color:var(--mu);font-size:14px">ช่องเหมือนหน้ารับสมัคร บังคับแค่ชื่อ เบอร์โทร และรอบเรียน ช่องอื่นเว้นไว้แล้วมาเติมทีหลังได้</p>'+
     '<form id="addF" style="display:flex;flex-direction:column;gap:12px">'+
-    '<label class="lbl">ชื่อ-นามสกุล *<input id="aName" required maxlength="120"></label>'+
-    '<label class="lbl">เบอร์โทร *<input id="aPhone" required inputmode="tel" maxlength="30"></label>'+
-    '<label class="lbl">LINE ID<input id="aLine" maxlength="60"></label>'+
-    '<label class="lbl">คอร์ส<select id="aCourse">'+COURSE_NAMES.map(function(c){return'<option>'+c+'</option>'}).join('')+'</select></label>'+
-    '<label class="lbl">วันเรียน<input id="aDate" type="date"></label>'+
-    '<label class="lbl">รหัสนักเรียน<input id="aCode" class="mono" style="text-transform:uppercase" placeholder="เว้นว่างได้ แล้วค่อยออกรหัสทีหลัง"></label>'+
+    '<h3 style="font-size:17px">คอร์สและวันเรียน</h3><label class="lbl">คอร์ส<select id="aCourse">'+COURSE_NAMES.map(function(c){return'<option>'+c+'</option>'}).join('')+'</select></label>'+
+    '<label class="lbl" id="aRoundW">รอบเรียน *<select id="aRound"></select></label><label class="lbl" id="aDateW">วันที่เรียน<input id="aDate" type="date"></label>'+
+    H('รถที่ใช้เรียน')+bikeFields({})+
+    (gear.length?H('เช่าอุปกรณ์')+gear.map(function(g){var z=String(g.s||'').split(',').map(function(x){return x.trim()}).filter(Boolean);
+      return '<div style="display:flex;align-items:center;gap:12px;min-height:44px"><label style="display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0"><input type="checkbox" data-ag="'+esc(g.id)+'" style="width:20px;height:20px;flex:0 0 auto"><span>'+esc(g.n)+' <span style="color:var(--mu);font-size:14px">'+(g.p==null?'สอบถามราคา':'฿'+Number(g.p).toLocaleString('en-US'))+'</span></span></label>'+(z.length?'<select data-az="'+esc(g.id)+'" aria-label="ขนาด '+esc(g.n)+'" style="width:130px;flex:0 0 auto;visibility:hidden">'+fOpts([['','ขนาด']].concat(same(z)),'')+'</select>':'')+'</div>'}).join(''):'')+
+    H('ข้อมูลผู้เรียน')+personFields({})+
+    H('การชำระเงิน')+'<div id="aCost"></div><label class="lbl">สลิปโอนเงิน (ถ้ามี)<input id="aSlip" type="file" accept="image/*,.pdf"></label>'+
+    H('สำหรับทีมงาน')+'<label class="lbl">รหัสนักเรียน<input id="aCode" class="mono" style="text-transform:uppercase" placeholder="เว้นว่างได้ แล้วค่อยออกรหัสทีหลัง"></label>'+
     '<label class="lbl">สถานะ<select id="aSt">'+STATUSES.map(function(x){return'<option'+(x==='ชำระเงินแล้ว'?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label>'+
     '<label class="lbl">โน้ตทีมงาน<textarea id="aNote" rows="3" placeholder="เช่น นักเรียนรุ่นปี 2024"></textarea></label>'+
-    '<div style="display:flex;gap:8px"><button class="btn pri" style="flex:1;padding:12px">บันทึกนักเรียน</button><button type="button" id="aCancel" class="btn">ยกเลิก</button></div><p id="aMsg" role="status" style="margin:0;font-size:14px;color:var(--mu)"></p></form>';
+    '<div style="display:flex;gap:8px"><button class="btn pri" id="aSave" style="flex:1;padding:12px">บันทึกนักเรียน</button><button type="button" id="aCancel" class="btn">ยกเลิก</button></div><p id="aMsg" role="status" style="margin:0;font-size:14px;color:var(--mu)"></p></form>';
+    wireStu({});
+    var lv=function(){var m=$('aCourse').value.match(/^คลาสกลุ่ม (.+)$/);return m?m[1]:''},rnd=function(){return lv()?rounds.find(function(x){return x.id===+$('aRound').value}):null};
+    function drawRd(){var g=lv(),R=rounds.filter(function(x){return x.type==='คลาสเรียน'&&x.level===g}).sort(function(a,b){return a.start_date<b.start_date?-1:1}),o=function(x){return[String(x.id),cohLabel(x)+' · '+range(x.start_date,x.end_date)+(x.seats?' · ว่าง '+Math.max(0,x.seats-takenOf(x.id))+'/'+x.seats:'')]};
+      var up=R.filter(function(x){return(x.end_date||x.start_date)>=t}),past=R.filter(function(x){return(x.end_date||x.start_date)<t}).reverse(),keep=up.concat(past).some(function(x){return x.id===cohort})?String(cohort):'';
+      $('aRound').innerHTML=fOpts([['','เลือกรอบเรียน']].concat(up.map(o)),keep)+(past.length?'<optgroup label="เรียนจบแล้ว">'+fOpts(past.map(o),keep)+'</optgroup>':'')+'<option value="x">ไม่อยู่ในรอบ · กำหนดวันเอง</option>';$('aRound').value=keep;sync()}
+    function sync(){var g=lv();$('aRoundW').style.display=g?'flex':'none';$('aDateW').style.display=!g||$('aRound').value==='x'?'flex':'none';
+      gear.forEach(function(x){var z=el.querySelector('[data-az="'+x.id+'"]');if(z)z.style.visibility=el.querySelector('[data-ag="'+x.id+'"]').checked?'visible':'hidden'});
+      cost=calcAdd();$('aCost').innerHTML=cost?costBox('ยอดรวมตามราคาปัจจุบัน',cost.lines,cost.total,cost.ask):'<p style="margin:0;color:var(--mu);font-size:14px">รอบที่เรียนจบแล้ว ระบบไม่คำนวณยอดให้</p>'}
+    // คิดยอดแบบเดียวกับ calc() ใน register.js
+    function calcAdd(){var g=lv(),r=rnd(),when=r?(r.end_date||r.start_date):$('aDate').value;if(when&&when<t)return null;
+      var name=$('aCourse').value,pc=g?null:TCT_RENTAL.COURSES.find(function(c){return c[1]===name}),rent=$('sBike').value==='เช่ารถ TCT',model=$('sModel').value,b=rent?cfg.bikes.find(function(x){return x.n===model}):null,L=[];
+      function cp(i){var x=site&&site['price.'+pc[0]+'.'+['own','rent'][i]];if(x==null)return pc[2+i];var d=String(x).replace(/[^\d]/g,'');return d?+d:null}
+      L.push({n:name,s:r?(r.cohort?'รุ่นที่ '+r.cohort+' · ':'')+range(r.start_date,r.end_date):pc&&rent?'ราคารวมเช่ารถแล้ว':'',p:g?(r?r.price:null):pc?cp(rent?1:0):null});
+      if(!rent)L.push({n:$('sBike').value||'รถที่ใช้เรียน',p:0,t:$('sBike').value?'—':'ยังไม่ระบุ'});
+      else L.push({n:'เช่ารถ '+(model||'(ยังไม่ระบุรุ่น)'),s:pc?'รวมในราคาคอร์สแล้ว':g?'ราคาคลาสกลุ่ม 2 วัน':'',p:pc?0:g&&b?b.p:null,t:pc?'รวมแล้ว':''});
+      gear.forEach(function(x){if(!el.querySelector('[data-ag="'+x.id+'"]').checked)return;var z=el.querySelector('[data-az="'+x.id+'"]');L.push({n:'เช่า'+x.n,s:z&&z.value?'ขนาด '+z.value:'',p:x.p})});
+      if(g||pc)L.push({n:'เสื้อ TCT Jersey 1 ตัว',s:$('sShirt').value?'ขนาด '+$('sShirt').value:'',p:0});
+      var n=+$('sExtra').value,z=joinSizes(Array.prototype.map.call(document.querySelectorAll('[data-xs]'),function(e){return e.value}));if(n)L.push({n:'เสื้อซื้อเพิ่ม × '+n,s:z?'ขนาด '+z:'',p:cfg.jp==null?null:cfg.jp*n});
+      L.forEach(function(x){if(x.p===undefined)x.p=null;x.s=x.s||'';x.t=x.t||''});
+      return{lines:L,total:L.reduce(function(a,x){return a+(x.p||0)},0),ask:L.some(function(x){return x.p==null})}}
+    $('aCourse').onchange=drawRd;$('addF').addEventListener('change',function(e){if(e.target.id==='aSlip'){slip=e.target.files[0]||null;sent=''}else if(e.target.id!=='aCourse')sync()});drawRd();
     $('aCancel').onclick=function(){renderDetail()};
+    function upSlip(){if(!slip||sent||!sb)return Promise.resolve(slip?sent||'demo.jpg':null);
+      var pdf=slip.type==='application/pdf';if(pdf&&slip.size>5242880)return Promise.reject(new Error('ไฟล์สลิปใหญ่เกิน 5 MB'));
+      return(pdf?Promise.resolve(slip):shrink(slip,1800)).then(function(b){var h=Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(16)),function(x){return('0'+x.toString(16)).slice(-2)}).join(''),
+        path=t.replace(/-/g,'')+'-'+[h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join('-')+(pdf?'.pdf':b.type==='image/webp'?'.webp':'.jpg');
+        return sb.storage.from('slips').upload(path,b,{contentType:b.type,upsert:false}).then(function(res){if(res.error)throw new Error('อัปโหลดสลิปไม่ได้: '+res.error.message);return sent=path})})}
     $('addF').onsubmit=function(ev){ev.preventDefault();
-      var code=$('aCode').value.trim().toUpperCase()||null,msg=$('aMsg');
+      var code=$('aCode').value.trim().toUpperCase()||null,msg=$('aMsg'),btn=$('aSave'),o=readStu(null),r=rnd();
+      if(o.bad){msg.textContent=o.bad;return}
+      if(lv()&&!$('aRound').value){msg.textContent='กรุณาเลือกรอบเรียน';$('aRound').focus();return}
       if(code&&list.some(function(a){return a.student_code===code})){msg.textContent='รหัส '+code+' มีนักเรียนคนอื่นใช้แล้ว';return}
-      var base={full_name:$('aName').value.trim(),phone:$('aPhone').value.trim(),line_id:$('aLine').value.trim()||null,course:$('aCourse').value,preferred_date:$('aDate').value||null};
-      if(base.phone.length<6){msg.textContent='กรุณาใส่เบอร์โทรให้ครบ';return}
-      var extra={status:$('aSt').value,admin_note:$('aNote').value.trim()||null,student_code:code,seen:true};
-      msg.textContent='กำลังบันทึก...';
-      var ins=sb?sb.from('applications').insert(base).select().single():Promise.resolve({data:Object.assign({id:Math.max.apply(null,[0].concat(list.map(function(a){return a.id})))+1,created_at:new Date().toISOString(),round_id:null,bike_option:null,bike_model:null,status:'ใหม่',seen:false,admin_note:null,student_code:null},base)});
-      ins.then(function(res){if(res.error)throw res.error;var row=res.data;
+      var noZ=gear.find(function(x){var z=el.querySelector('[data-az="'+x.id+'"]');return z&&!z.value&&el.querySelector('[data-ag="'+x.id+'"]').checked});if(noZ){msg.textContent='เลือกขนาด '+noZ.n;return}
+      var st=$('aSt').value,base=Object.assign(o.patch,{course:$('aCourse').value,round_id:r?r.id:null,preferred_date:r?r.start_date:$('aDate').value||null});
+      if(st!=='ยกเลิก'&&r&&r.seats&&takenOf(r.id)>=r.seats&&!confirm('รอบนี้ที่นั่งเต็มแล้ว ยังต้องการเพิ่มเข้ารอบนี้ไหม?'))return;
+      if(!bikeOk({},Object.assign({},base,{status:st})))return;
+      sync();if(cost){base.total=cost.total;base.details.lines=cost.lines;base.details.ask=cost.ask}
+      var extra={status:st,admin_note:$('aNote').value.trim()||null,student_code:code,seen:true};
+      msg.textContent='กำลังบันทึก...';btn.disabled=true;
+      upSlip().then(function(p){base.slip_path=p;return sb?sb.from('applications').insert(base).select().single():{data:Object.assign({id:Math.max.apply(null,[0].concat(list.map(function(a){return a.id})))+1,created_at:new Date().toISOString(),status:'ใหม่',seen:false,admin_note:null,student_code:null},base)}})
+      .then(function(res){if(res.error)throw res.error;var row=res.data;
         return (sb?sb.from('applications').update(extra).eq('id',row.id):Promise.resolve({})).then(function(r2){
           if(r2.error){list=[row].concat(list.filter(function(a){return a.id!==row.id}));current=row;render();renderDetail();$('saveMsg').textContent=/student_code|duplicate/i.test(r2.error.message||'')?'บันทึกนักเรียนแล้ว แต่รหัสนี้มีคนใช้แล้ว ใส่รหัสใหม่แล้วกดบันทึก':'บันทึกนักเรียนแล้ว แต่ตั้งสถานะ/รหัสไม่สำเร็จ: '+r2.error.message;return}
-          row=Object.assign({},row,extra);list=[row].concat(list.filter(function(a){return a.id!==row.id}));current=row;render();renderDetail();$('saveMsg').textContent='เพิ่มนักเรียนแล้ว ✓'})
-      }).catch(function(e){msg.textContent='บันทึกไม่สำเร็จ: '+(e.message||e)})}}
+          row=Object.assign({},row,extra);list=[row].concat(list.filter(function(a){return a.id!==row.id}));current=row;render();renderRounds();renderDetail();$('saveMsg').textContent='เพิ่มนักเรียนแล้ว ✓'})
+      }).catch(function(e){btn.disabled=false;msg.textContent='บันทึกไม่สำเร็จ: '+(e.message||e)})}}
   function issue(){var id=current.id;
     (sb?sb.rpc('issue_student_code',{app_id:id}):Promise.resolve({data:'TCT-2027-'+String(id).padStart(4,'0')})).then(function(res){if(res.error)throw res.error;upd(id,{student_code:res.data});render();renderDetail()}).catch(function(e){note('ออกรหัสไม่สำเร็จ: '+(e.message||e))})}
 
@@ -657,6 +715,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
 
   // ---------- data ----------
   function load(){if(!DEMO&&canOrders())loadOrders().catch(function(){});if(isPartner())return Promise.resolve();
+    if(canApps())loadSite(function(){renderUse();if(current&&!detailDirty)renderDetail()});
     if(!DEMO&&!canApps())return Promise.all([sb.from('rounds').select('*').order('start_date'),sb.rpc('round_taken'),sb.rpc('bike_taken')]).then(function(res){if(res[0].error)throw res[0].error;rounds=res[0].data;TAKEN={};(res[1].data||[]).forEach(function(x){TAKEN[x.round_id]=x.taken});BUSED={};(res[2].data||[]).forEach(function(x){(BUSED[x.round_id]=BUSED[x.round_id]||{})[x.bike]=x.taken});renderUse();renderRounds()});
     return Promise.all([sb.from('applications').select('*').order('created_at',{ascending:false}).limit(2000),sb.from('rounds').select('*').order('start_date')]).then(function(res){if(res[0].error)throw res[0].error;list=res[0].data;rounds=res[1].error?[]:res[1].data;render();renderRounds();if(current&&!detailDirty)open(current.id)})}
   $('stats').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(b){filter=b.getAttribute('data-f');render()}});
