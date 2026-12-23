@@ -1,0 +1,155 @@
+/* หน้าสินค้า: ตะกร้า ชำระเงิน แนบสลิป
+   สินค้าอยู่ในตาราง products, ร้านอยู่ใน shops, คำสั่งซื้อส่งผ่านฟังก์ชัน place_order ซึ่งคิดราคาจากฐานข้อมูลเอง */
+(function () {
+  const C = window.TCT_CONFIG || {}, base = (C.SUPABASE_URL || '').replace(/\/$/, ''), H = { apikey: C.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + C.SUPABASE_ANON_KEY };
+  const $ = id => document.getElementById(id), KEY = 'tct-cart', FKEY = 'tct-cart-form';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const safe = u => /^(https:\/\/|tel:|mailto:)/i.test(String(u || '').trim()) ? String(u).trim() : '';
+  const B = n => '฿' + Number(n).toLocaleString('en-US'), list = s => String(s || '').split(',').map(x => x.trim()).filter(Boolean);
+  const read = (st, k, d) => { try { return JSON.parse(st.getItem(k)) || d; } catch (e) { return d; } }, write = (st, k, v) => { try { st.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  let shops = [], prods = [], cart = read(localStorage, KEY, []), form = read(sessionStorage, FKEY, {}), slips = {}, errs = {}, line = 'https://line.me/ti/p/~kn81114', busy = false, msg = '';
+  if (!Array.isArray(cart)) cart = [];
+
+  const P = id => prods.find(p => p.id === id), SH = id => shops.find(s => s.id === id);
+  const live = s => !!(s && s.open && s.bank_no);
+  const buyable = p => !!p && p.price > 0 && !p.price_note && !p.url && p.status !== 'สินค้าหมด' && live(SH(p.shop_id));
+  const okLine = i => { const p = P(i.id); return buyable(p) && (!p.sizes || list(p.sizes).includes(i.z)) && (!p.colors || list(p.colors).includes(i.c)) && i.q > 0 && i.q < 100; };
+  const count = () => cart.reduce((n, i) => n + i.q, 0), sum = L => L.reduce((n, i) => n + P(i.id).price * i.q, 0);
+  const save = () => write(localStorage, KEY, cart);
+  const variant = i => [i.c ? 'สี' + i.c : '', i.z ? 'ไซส์ ' + i.z : ''].filter(Boolean).join(' · ');
+  const groups = () => shops.map(s => { const L = cart.filter(i => P(i.id).shop_id === s.id), sub = L.length ? sum(L) : 0, ship = L.some(i => !P(i.id).ship_incl) ? s.ship : 0; return { s, L, sub, ship, total: sub + ship }; }).filter(g => g.L.length);
+
+  // ---------- หน้าร้าน ----------
+  function photo(p) {
+    const im = [p.img, p.img2].map(safe).filter(Boolean);
+    if (!im.length) return '<div class="im"><img src="logo.png" alt="" style="object-fit:contain;padding:22%;opacity:.5"></div>';
+    return `<div class="im"><div class="sl">${im.map((u, n) => `<button type="button" class="zoom" data-a="zoom" data-id="${esc(p.id)}" aria-label="ดูรูปใหญ่"><img src="${esc(u)}" alt="${esc(p.name)}${n ? ' รูปที่ 2' : ''}" loading="lazy"></button>`).join('')}</div>${im.length > 1 ? '<div class="dots"><button type="button" data-a="dot" data-n="0" aria-label="รูปที่ 1" aria-current="true"></button><button type="button" data-a="dot" data-n="1" aria-label="รูปที่ 2"></button></div>' : ''}${p.status ? `<span class="tag">${esc(p.status)}</span>` : ''}</div>`;
+  }
+  function card(p) {
+    const id = esc(p.id), can = buyable(p), out = p.status === 'สินค้าหมด', url = safe(p.url) || line, ext = !!safe(p.url), Z = list(p.sizes), Cl = list(p.colors);
+    const price = p.price > 0 ? (p.price_note ? esc(p.price_note) + ' ' : '') + B(p.price) : p.price_note ? esc(p.price_note) : 'สอบถามราคา';
+    const long = p.descr.length > 110 || p.descr.split('\n').length > 3;
+    return `<article class="prod">${photo(p)}<div class="bd">${p.brand ? `<p class="by">พาร์ทเนอร์${p.brand !== 'พาร์ทเนอร์' ? ' · ' + esc(p.brand) : ''}</p>` : ''}<h3>${esc(p.name)}</h3><p class="pr">${price}</p>` +
+      (can && p.ship_incl ? '<p class="st">ราคานี้รวมค่าส่งแล้ว</p>' : '') +
+      (p.descr ? `<p class="ds${long ? ' cut' : ''}">${esc(p.descr).replace(/\n/g, '<br>')}</p>${long ? '<button type="button" class="more" data-a="more">อ่านเพิ่ม</button>' : ''}` : '') +
+      (p.student ? `<p class="st">นักเรียน TCT: ${esc(p.student)}</p>` : '') +
+      (can ? `<div class="sel">${Cl.length ? `<select data-c aria-label="เลือกสี">${Cl.length > 1 ? '<option value="">เลือกสี</option>' : ''}${Cl.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select>` : ''}${Z.length ? `<select data-z aria-label="เลือกไซส์">${Z.length > 1 ? '<option value="">เลือกไซส์</option>' : ''}${Z.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select>` : ''}</div><p class="err" role="alert" hidden></p><button type="button" class="btn btn-gold" data-a="add" data-id="${id}">ใส่ตะกร้า</button>`
+        : out ? '<span class="btn btn-line off">สินค้าหมด</span>'
+        : `<a class="btn btn-line" href="${esc(url)}" target="_blank" rel="noopener">${ext ? 'ไปที่ร้านพาร์ทเนอร์' : /line\.me|lin\.ee/i.test(url) ? 'สั่งซื้อทาง LINE' : 'สั่งซื้อ / สอบถาม'}</a>`) + '</div></article>';
+  }
+  function drawShop() {
+    const sec = (n, sub, img, L) => L.length ? `<section class="store"><div class="hd">${img ? `<img src="${esc(img)}" alt="">` : ''}<div><h2>${esc(n)}</h2><p class="muted">${sub}</p></div></div><div class="pgrid">${L.map(card).join('')}</div></section>` : '';
+    const html = shops.map(s => sec(s.name, s.id === 'tct' ? 'ขายและส่งโดยทีม TCT' : 'ร้านพาร์ทเนอร์ ขายและส่งโดยร้านโดยตรง', safe(s.img) || (s.id === 'tct' ? 'logo.png' : ''), prods.filter(p => p.shop_id === s.id && !p.brand))).join('') +
+      sec('แบรนด์พาร์ทเนอร์', 'ซื้อหรือสอบถามกับแบรนด์โดยตรง', '', prods.filter(p => p.brand));
+    $('shop').innerHTML = html || '<p class="empty">กำลังเตรียมสินค้า ติดตามได้ที่เพจ TCT Thailand หรือทัก LINE สอบถามได้เลย</p>';
+    document.querySelectorAll('.sl').forEach(s => s.addEventListener('scroll', () => { const n = Math.round(s.scrollLeft / s.clientWidth); s.parentNode.querySelectorAll('.dots button').forEach((b, i) => b.toggleAttribute('aria-current', i === n)); }, { passive: true }));
+  }
+  function drawBar() {
+    const n = count(), on = n && !location.hash.startsWith('#cart') && !$('shopView').hidden; $('cbar').hidden = !on; document.body.classList.toggle('hasbar', !!on);
+    if (n) $('cbarT').innerHTML = `<span>ตะกร้า</span> ${n} <span>ชิ้น</span> <b>${B(sum(cart))}</b>`;
+  }
+
+  // ---------- ตะกร้า ----------
+  const fld = (k, l, x) => `<label class="f"><span>${l}</span><input id="f-${k}" data-f="${k}" value="${esc(form[k])}" ${x || ''}${errs[k] ? ' aria-invalid="true"' : ''}>${errs[k] ? `<span class="err">${errs[k]}</span>` : ''}</label>`;
+  function drawCart() {
+    const G = groups(), el = $('cart');
+    if (!G.length) { el.innerHTML = `<h1 tabindex="-1">ตะกร้าว่างอยู่</h1><p class="muted">${msg || 'เลือกสินค้าที่อยากได้ก่อน แล้วกลับมาชำระเงินตรงนี้'}</p><p><a class="btn btn-gold" href="#shop">เลือกสินค้า</a></p>`; return; }
+    el.innerHTML = `<p><a class="btn btn-line" href="#shop">← เลือกสินค้าต่อ</a></p><h1 tabindex="-1">ตะกร้าและชำระเงิน</h1>${msg ? `<p class="err" role="alert">${msg}</p>` : ''}<div class="ccols"><div>` +
+      G.map(g => `<div class="box"><h2>${esc(g.s.name)}</h2>${g.L.map(i => { const p = P(i.id), n = cart.indexOf(i); return `<div class="li"><img src="${esc(safe(p.img) || 'logo.png')}" alt=""><div><b>${esc(p.name)}</b><p class="muted">${esc(variant(i))}${variant(i) ? ' · ' : ''}${B(p.price)}</p></div><div class="qty"><button type="button" data-a="q" data-n="${n}" data-d="-1" aria-label="ลดจำนวน">−</button><b>${i.q}</b><button type="button" data-a="q" data-n="${n}" data-d="1" aria-label="เพิ่มจำนวน">+</button></div></div>`; }).join('')}</div>`).join('') +
+      `<div class="box"><h2>ส่งไปที่ไหน</h2><div class="two">${fld('name', 'ชื่อผู้รับ', 'autocomplete="name" maxlength="120"')}${fld('phone', 'เบอร์โทร', 'type="tel" autocomplete="tel" maxlength="30"')}</div><label class="f"><span>ที่อยู่</span><textarea id="f-address" data-f="address" rows="3" maxlength="400" autocomplete="street-address" placeholder="บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด"${errs.address ? ' aria-invalid="true"' : ''}>${esc(form.address)}</textarea>${errs.address ? `<span class="err">${errs.address}</span>` : ''}</label><div class="two">${fld('zip', 'รหัสไปรษณีย์', 'inputmode="numeric" maxlength="5" autocomplete="postal-code"')}${fld('line_id', 'LINE ID (ถ้ามี)', 'maxlength="60"')}</div></div></div><div>` +
+      G.map(g => { const s = slips[g.s.id], id = esc(g.s.id); return `<div class="box"><h2><span>โอนเงินให้</span> ${esc(g.s.name)}</h2><p class="kv"><span>ค่าสินค้า</span><b>${B(g.sub)}</b></p><p class="kv"><span>ค่าส่ง</span><b>${g.ship ? B(g.ship) : g.L.every(i => P(i.id).ship_incl) ? 'รวมในราคาแล้ว' : 'ฟรี'}</b></p><p class="kv tt"><span>ยอดโอน</span><b>${B(g.total)}</b></p><div class="bank"><p class="muted">${esc(g.s.bank)}</p><p class="no">${esc(g.s.bank_no)}</p><p data-no-tr>${esc(g.s.bank_owner)}</p><button type="button" class="btn btn-line sm" data-a="copy" data-id="${id}">คัดลอกเลขบัญชี</button></div><label class="drop"${errs['s_' + g.s.id] ? ' aria-invalid="true"' : ''}><input type="file" accept="image/*,application/pdf" data-slip="${id}">${s ? `${s.url ? `<img src="${s.url}" alt="">` : ''}<span><b>แนบสลิปแล้ว</b><br><span class="muted">กดเพื่อเปลี่ยน</span></span>` : '<b>แนบสลิปโอนเงิน</b>'}</label>${s && s.total !== g.total ? '<p class="err">ยอดเปลี่ยนหลังแนบสลิป ตรวจว่าโอนครบแล้ว</p>' : ''}${errs['s_' + g.s.id] ? `<p class="err">${errs['s_' + g.s.id]}</p>` : ''}</div>`; }).join('') +
+      `<button type="button" class="btn btn-gold send" data-a="send"${busy ? ' disabled' : ''}>${busy ? 'กำลังส่ง...' : 'ส่งคำสั่งซื้อ'}</button><p class="err" role="alert" id="cmsg">${Object.keys(errs).length ? '<span>ยังกรอกไม่ครบ</span>' : ''}</p><p class="muted">ชื่อ เบอร์โทร และที่อยู่ จะส่งให้ร้านที่ขายสินค้าเพื่อจัดส่งเท่านั้น</p></div></div>`;
+  }
+  function done(res) {
+    $('cart').innerHTML = `<h1 tabindex="-1">ได้รับคำสั่งซื้อแล้ว</h1><p class="muted">ร้านจะตรวจสลิปแล้วจัดส่ง จดหรือแคปหน้าจอเลขคำสั่งซื้อไว้ถามสถานะได้</p><div class="donel">${res.map(r => `<div class="box"><p class="muted">${esc((SH(r.shop) || {}).name)}</p><p class="kv tt"><b data-no-tr>${esc(r.code)}</b><b>${B(r.total)}</b></p></div>`).join('')}</div><p><a class="btn btn-gold" href="${esc(line)}" target="_blank" rel="noopener">ทัก LINE ทีมงาน</a> <a class="btn btn-line" href="#shop">เลือกสินค้าต่อ</a></p>`;
+    scrollTo(0, 0); $('cart').querySelector('h1').focus({ preventScroll: true });
+  }
+
+  // ---------- ส่งคำสั่งซื้อ ----------
+  function shrink(f) {
+    if (f.type === 'application/pdf') return f.size <= 5242880 ? Promise.resolve([f, 'pdf', 'application/pdf']) : Promise.reject(new Error('file'));
+    return new Promise((ok, bad) => {
+      const u = URL.createObjectURL(f), im = new Image();
+      im.onload = () => {
+        const k = Math.min(1, 1800 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+        c.toBlob(b => b ? ok([b, 'jpg', 'image/jpeg']) : bad(new Error('file')), 'image/jpeg', .85);
+      };
+      im.onerror = () => { URL.revokeObjectURL(u); bad(new Error('file')); }; im.src = u;
+    });
+  }
+  function upload(s) {
+    if (s.path) return Promise.resolve(s.path);
+    return shrink(s.file).then(([b, ext, type]) => {
+      const h = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join(''), d = new Date();
+      const path = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '-' + [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join('-') + '.' + ext;
+      return fetch(base + '/storage/v1/object/slips/' + path, { method: 'POST', headers: Object.assign({ 'Content-Type': type }, H), body: b }).then(r => { if (!r.ok) throw new Error('net'); return s.path = path; });
+    });
+  }
+  function send() {
+    if (busy) return; errs = {}; msg = ''; const v = k => String(form[k] || '').trim(), G = groups();
+    if (!v('name')) errs.name = 'กรอกชื่อผู้รับ';
+    if (v('phone').replace(/\D/g, '').length < 9) errs.phone = 'กรอกเบอร์โทรให้ครบ';
+    if (v('address').length < 5) errs.address = 'กรอกที่อยู่';
+    if (!/^\d{5}$/.test(v('zip'))) errs.zip = 'ใส่ตัวเลข 5 หลัก';
+    G.forEach(g => { if (!slips[g.s.id]) errs['s_' + g.s.id] = 'แนบสลิปก่อนส่งคำสั่งซื้อ'; });
+    if (Object.keys(errs).length) { drawCart(); const b = document.querySelector('#cart [aria-invalid]'); b.scrollIntoView({ block: 'center' }); (b.matches('label') ? b.querySelector('input') : b).focus({ preventScroll: true }); return; }
+    busy = true; drawCart();
+    const body = { name: v('name'), phone: v('phone'), address: v('address'), zip: v('zip'), line_id: v('line_id'), items: cart.map(i => ({ id: i.id, z: i.z, c: i.c, q: i.q })), slips: {}, expect: {} };
+    G.forEach(g => { body.expect[g.s.id] = g.total; });
+    Promise.all(G.map(g => upload(slips[g.s.id]).then(p => { body.slips[g.s.id] = p; })))
+      .then(() => fetch(base + '/rest/v1/rpc/place_order', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: JSON.stringify({ p: body }) }))
+      .then(r => r.json().then(j => { if (!r.ok) throw new Error(j.message || 'net'); return j; }))
+      .then(res => { busy = false; cart = []; save(); slips = {}; form = {}; write(sessionStorage, FKEY, form); done(res); })
+      .catch(e => {
+        busy = false; const back = ' หรือทัก LINE kn81114 / โทร 096-225-3346';
+        const T = { file: 'เปิดไฟล์สลิปไม่ได้ ใช้ไฟล์ JPG, PNG หรือ PDF ไม่เกิน 5 MB', changed: 'ราคาหรือสินค้าเพิ่งเปลี่ยน ตรวจตะกร้าอีกครั้ง ถ้าโอนเงินไปแล้วทัก LINE kn81114', closed: 'ร้านนี้ปิดรับคำสั่งซื้อชั่วคราว ถ้าโอนเงินไปแล้วทัก LINE kn81114' };
+        const t = T[e.message] || 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง' + back;
+        if (e.message === 'changed' || e.message === 'closed') return load().then(() => { msg = t; drawShop(); drawCart(); scrollTo(0, 0); }).catch(() => { drawCart(); $('cmsg').textContent = t; });
+        drawCart(); $('cmsg').textContent = t;
+      });
+  }
+
+  // ---------- โหลดและสลับหน้า ----------
+  function load() {
+    const get = q => fetch(base + '/rest/v1/' + q, { headers: H, cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('net'); return r.json(); });
+    return Promise.all([get('shops?select=id,name,img,open,sort,ship,bank,bank_no,bank_owner&order=sort,id'), get('products?select=*&show=eq.true&order=sort,id')]).then(([s, p]) => {
+      shops = s; prods = p; const n = cart.length; cart = cart.filter(okLine); if (n !== cart.length) { msg = 'สินค้าบางรายการในตะกร้าไม่มีขายแล้ว จึงเอาออกให้'; save(); }
+    });
+  }
+  function route() {
+    const c = location.hash === '#cart'; $('shopView').hidden = c; $('cart').hidden = !c;
+    if (c) { drawCart(); scrollTo(0, 0); } else { msg = ''; errs = {}; if (location.hash === '#shop') $('shop').scrollIntoView(); }
+    drawBar();
+  }
+  window.TCT_renderShop = function (m) {
+    const c = window.TCT_CONTACT || {}, f = (c.buttons || [])[0]; line = safe(m['shop.order']) || (f && safe(f.url)) || line; if (prods.length) drawShop();
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
+    if (a === 'add') {
+      const k = b.closest('.prod'), z = k.querySelector('[data-z]'), c = k.querySelector('[data-c]'), er = k.querySelector('.err'), bad = [c, z].find(x => x && !x.value);
+      if (bad) { er.textContent = bad === c ? 'เลือกสีก่อน' : 'เลือกไซส์ก่อน'; er.hidden = false; bad.focus(); return; }
+      const i = { id: b.dataset.id, z: z ? z.value : '', c: c ? c.value : '', q: 1 }, x = cart.find(y => y.id === i.id && y.z === i.z && y.c === i.c);
+      if (x) x.q = Math.min(99, x.q + 1); else cart.push(i); save(); drawBar(); b.textContent = 'ใส่ตะกร้าแล้ว'; setTimeout(() => { b.textContent = 'ใส่ตะกร้า'; }, 1500);
+    } else if (a === 'q') { const i = cart[+b.dataset.n], n = b.dataset.n, d = b.dataset.d; i.q = Math.min(99, i.q + +d); if (i.q < 1) cart.splice(+n, 1); save(); msg = ''; drawCart(); const x = document.querySelector(`[data-a=q][data-n="${n}"][data-d="${d}"]`); if (x) x.focus({ preventScroll: true }); }
+    else if (a === 'send') send();
+    else if (a === 'copy') Promise.resolve().then(() => navigator.clipboard.writeText(SH(b.dataset.id).bank_no.replace(/\D/g, ''))).then(() => { b.textContent = 'คัดลอกแล้ว'; }, () => { b.textContent = 'กดค้างที่เลขเพื่อคัดลอก'; });
+    else if (a === 'more') { const o = b.previousElementSibling.classList.toggle('cut'); b.textContent = o ? 'อ่านเพิ่ม' : 'ย่อ'; }
+    else if (a === 'dot') { const s = b.closest('.im').querySelector('.sl'); s.scrollTo({ left: s.clientWidth * +b.dataset.n, behavior: 'smooth' }); }
+    else if (a === 'zoom') { const p = P(b.dataset.id); $('zoomI').innerHTML = [p.img, p.img2].map(safe).filter(Boolean).map(u => `<img src="${esc(u)}" alt="${esc(p.name)}">`).join(''); $('zoom').showModal(); $('zoom').scrollTop = 0; }
+    else if (a === 'unzoom') $('zoom').close();
+  });
+  $('zoom').addEventListener('click', e => { if (e.target === $('zoom')) $('zoom').close(); });
+  document.addEventListener('input', e => {
+    const t = e.target, k = t.dataset.f; if (t.matches('[data-z],[data-c]')) t.closest('.prod').querySelector('.err').hidden = true;
+    if (!k) return; form[k] = t.value; write(sessionStorage, FKEY, form); if (errs[k]) { delete errs[k]; t.removeAttribute('aria-invalid'); const x = t.parentNode.querySelector('.err'); if (x) x.remove(); }
+  });
+  document.addEventListener('change', e => {
+    const k = e.target.dataset.slip, f = e.target.files && e.target.files[0]; if (!k || !f) return;
+    if (slips[k] && slips[k].url) URL.revokeObjectURL(slips[k].url);
+    slips[k] = { file: f, url: /^image\//.test(f.type) ? URL.createObjectURL(f) : '', total: groups().find(g => g.s.id === k).total }; delete errs['s_' + k]; drawCart();
+  });
+  addEventListener('hashchange', route);
+  load().then(() => { drawShop(); route(); }).catch(() => { $('shop').innerHTML = `<p class="empty">โหลดสินค้าไม่สำเร็จ ลองรีเฟรชหน้า หรือทัก LINE สอบถามได้เลย</p>`; });
+})();
