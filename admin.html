@@ -40,6 +40,28 @@ td{padding:14px 16px}
 .rrow{display:grid;gap:10px;align-items:end;padding:12px 0;border-top:1px solid var(--line);grid-template-columns:minmax(0,1.3fr) 130px minmax(0,1.2fr) auto auto auto}
 .rrow.bk{grid-template-columns:minmax(0,1fr) 130px auto auto auto}
 .rsw{display:flex;align-items:center;gap:8px;min-height:44px;white-space:nowrap}.rsw input{width:20px;height:20px;accent-color:var(--ac)}
+#cohBar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-bottom:14px;padding:14px 18px;background:rgba(227,197,101,.08);border:1px solid var(--ac);border-radius:14px}
+#cohBar .chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;cursor:pointer}#cohBar .chk input{width:20px;height:20px;accent-color:var(--ac)}
+/* ใบลงทะเบียนสำหรับพิมพ์ (A4 แนวนอน) */
+#sheet{display:none}
+@page{size:A4 landscape;margin:9mm}
+@media print{
+html,body{background:#fff!important;color:#000}
+body.printing>*{display:none!important}body.printing>#sheet{display:block!important}
+#sheet{font-size:9pt;line-height:1.35}
+#sheet .top{display:flex;align-items:center;gap:5mm;margin-bottom:4mm}
+#sheet .top img{width:18mm;height:18mm}
+#sheet h1{font-size:18pt;line-height:1.25}
+#sheet .top p{margin:0;font-size:11.5pt}
+#sheet .coh{margin-left:auto;text-align:right;white-space:nowrap}
+#sheet .coh b{display:block;font-family:'Anuphan',sans-serif;font-size:20pt;line-height:1.2}
+#sheet table{width:99.8%;border-collapse:collapse;table-layout:fixed}
+#sheet thead{display:table-header-group}
+#sheet tr{break-inside:avoid;page-break-inside:avoid}
+#sheet th,#sheet td{border:.3mm solid #444;padding:1.2mm 1.4mm;vertical-align:middle;overflow-wrap:anywhere}
+#sheet th{font-weight:600;font-size:8.5pt;line-height:1.25;text-align:center;background:#eee;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#sheet td{height:12mm}#sheet .c{text-align:center}#sheet .nw{white-space:nowrap}#sheet small{display:block;font-size:7.5pt}
+}
 @media(max-width:820px){.rrow,.rrow.bk{grid-template-columns:repeat(2,minmax(0,1fr))}.rrow .fw,.rrow .rsw{grid-column:1/-1}}
 </style>
 </head>
@@ -100,10 +122,14 @@ td{padding:14px 16px}
     <section style="flex:1 1 640px;min-width:0">
       <div id="stats" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px;margin-bottom:20px"></div>
       <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px">
-        <input id="q" type="search" placeholder="ค้นหาชื่อ เบอร์โทร LINE หรือรหัสนักเรียน" style="flex:1 1 260px">
-        <select id="fCourse" style="flex:0 1 220px"><option value="">ทุกคอร์ส</option></select>
+        <input id="q" type="search" placeholder="ค้นหาชื่อ เบอร์โทร LINE หรือรหัสนักเรียน" style="flex:1 1 180px">
+        <select id="fRound" aria-label="รุ่น" style="flex:1 1 200px"><option value="">ทุกรุ่น</option></select>
+        <select id="fCourse" style="flex:1 1 130px"><option value="">ทุกคอร์ส</option></select>
         <button id="addStu" class="btn pri" style="flex:0 0 auto">+ เพิ่มนักเรียน</button>
       </div>
+      <div id="cohBar" class="hide"><div style="flex:1 1 240px;min-width:0"><b id="cohName"></b><div id="cohInfo" style="font-size:14px;color:var(--mu)"></div></div>
+        <label class="chk"><input id="cohPaid" type="checkbox">เฉพาะที่ชำระเงินแล้ว</label>
+        <button id="cohPrint" type="button" class="btn pri">พิมพ์ใบลงทะเบียน</button></div>
       <div style="background:var(--s1);border:1px solid var(--line);border-radius:18px;overflow:hidden">
         <div style="overflow-x:auto">
           <table style="width:100%;border-collapse:collapse;min-width:640px">
@@ -379,15 +405,55 @@ td{padding:14px 16px}
   function render(){
     var unseen=list.filter(function(r){return!r.seen}).length;
     $('newCount').textContent=unseen;document.title=(unseen?'('+unseen+') ':'')+'หลังบ้าน TCT';
-    var counts={'ทั้งหมด':list.length};STATUSES.forEach(function(s){counts[s]=list.filter(function(r){return r.status===s}).length});
+    renderCohort();
+    var inR=list.filter(function(r){return !cohort||r.round_id===cohort});
+    var counts={'ทั้งหมด':inR.length};STATUSES.forEach(function(s){counts[s]=inR.filter(function(r){return r.status===s}).length});
     $('stats').innerHTML=['ทั้งหมด'].concat(STATUSES).map(function(s){var on=filter===s;return '<button class="btn" data-f="'+esc(s)+'" style="border-radius:14px;padding:14px 16px;text-align:left;background:'+(on?'rgba(227,197,101,.1)':'var(--s1)')+';border-color:'+(on?'var(--ac)':'var(--line)')+'"><span style="display:block;font-size:13px;color:var(--mu)">'+esc(s)+'</span><span class="mono" style="font-size:26px;font-weight:600;color:'+(on?'var(--ac)':'var(--tx)')+'">'+counts[s]+'</span></button>'}).join('');
     var courses=Array.from(new Set(list.map(function(r){return r.course}))).sort(),fc=$('fCourse'),cur=fc.value;
     fc.innerHTML='<option value="">ทุกคอร์ส</option>'+courses.map(function(c){return'<option'+(c===cur?' selected':'')+'>'+esc(c)+'</option>'}).join('');
     var q=$('q').value.trim().toLowerCase();
-    var rows=list.filter(function(r){return(filter==='ทั้งหมด'||r.status===filter)&&(!fc.value||r.course===fc.value)&&(!q||[r.full_name,r.phone,r.line_id,r.student_code].join(' ').toLowerCase().indexOf(q)>-1)});
+    var rows=inR.filter(function(r){return(filter==='ทั้งหมด'||r.status===filter)&&(!fc.value||r.course===fc.value)&&(!q||[r.full_name,r.phone,r.line_id,r.student_code].join(' ').toLowerCase().indexOf(q)>-1)});
     $('empty').classList.toggle('hide',rows.length>0);
-    $('rows').innerHTML=rows.map(function(r){var sel=current&&current.id===r.id,rd=rounds.find(function(x){return x.id===r.round_id});return '<tr data-id="'+r.id+'" tabindex="0" style="cursor:pointer;border-top:1px solid var(--line);background:'+(sel?'rgba(227,197,101,.07)':'transparent')+'"><td style="white-space:nowrap;color:var(--mu);font-size:14px">'+(r.seen?'':'<span aria-label="ยังไม่เปิดดู" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-right:8px"></span>')+dt(r.created_at,true)+'</td><td style="font-weight:'+(r.seen?'400':'600')+'">'+esc(r.full_name)+'<div style="font-size:13px;color:var(--mu)">'+esc(r.phone)+'</div></td><td>'+esc(r.course)+'<div style="font-size:13px;color:var(--mu)">'+esc(r.bike_option||'')+(r.total!=null?' · ฿'+Number(r.total).toLocaleString('en-US'):'')+(r.slip_path?' · มีสลิป':'')+'</div></td><td style="white-space:nowrap">'+(rd?esc(range(rd.start_date,rd.end_date))+'<div style="font-size:13px;color:var(--ac)">รอบคลาสกลุ่ม</div>':dt(r.preferred_date))+'</td><td>'+pill(r.status)+'</td></tr>'}).join('');
+    $('rows').innerHTML=rows.map(function(r){var sel=current&&current.id===r.id,rd=rounds.find(function(x){return x.id===r.round_id});return '<tr data-id="'+r.id+'" tabindex="0" style="cursor:pointer;border-top:1px solid var(--line);background:'+(sel?'rgba(227,197,101,.07)':'transparent')+'"><td style="white-space:nowrap;color:var(--mu);font-size:14px">'+(r.seen?'':'<span aria-label="ยังไม่เปิดดู" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-right:8px"></span>')+dt(r.created_at,true)+'</td><td style="font-weight:'+(r.seen?'400':'600')+'">'+esc(r.full_name)+'<div style="font-size:13px;color:var(--mu)">'+esc(r.phone)+'</div></td><td>'+esc(r.course)+'<div style="font-size:13px;color:var(--mu)">'+esc(r.bike_option||'')+(r.total!=null?' · ฿'+Number(r.total).toLocaleString('en-US'):'')+(r.slip_path?' · มีสลิป':'')+'</div></td><td style="white-space:nowrap">'+(rd?esc(range(rd.start_date,rd.end_date))+'<div style="font-size:13px;color:var(--ac)">'+(rd.cohort?'รุ่นที่ '+rd.cohort:'รอบคลาสกลุ่ม')+'</div>':dt(r.preferred_date))+'</td><td>'+pill(r.status)+'</td></tr>'}).join('');
   }
+  // ---------- เลือกรุ่น + พิมพ์ใบลงทะเบียน ----------
+  var cohort=null,TMF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  function cohLabel(x){return x.cohort?'รุ่นที่ '+x.cohort:x.title+(x.level?' '+x.level:'')}
+  function longRange(a,b){var x=pd(a),y=pd(b||a),m=function(d){return ' '+TMF[d.getMonth()]};
+    if(x.getTime()===y.getTime())return x.getDate()+m(x)+' '+x.getFullYear();
+    if(x.getFullYear()!==y.getFullYear())return x.getDate()+m(x)+' '+x.getFullYear()+' – '+y.getDate()+m(y)+' '+y.getFullYear();
+    return x.getMonth()===y.getMonth()?x.getDate()+'–'+y.getDate()+m(y)+' '+y.getFullYear():x.getDate()+m(x)+' – '+y.getDate()+m(y)+' '+y.getFullYear()}
+  function cohortPeople(){var paid=$('cohPaid').checked;return list.filter(function(r){return r.round_id===cohort&&r.status!=='ยกเลิก'&&(!paid||r.status==='ชำระเงินแล้ว')}).sort(function(a,b){return a.created_at<b.created_at?-1:a.created_at>b.created_at?1:a.id-b.id})}
+  function renderCohort(){
+    var t=todayIso(),rs=rounds.filter(function(x){return x.type==='คลาสเรียน'}).sort(function(a,b){return a.start_date<b.start_date?-1:1});
+    if(cohort&&!rs.some(function(x){return x.id===cohort}))cohort=null;
+    function o(x){return '<option value="'+x.id+'"'+(x.id===cohort?' selected':'')+'>'+esc(cohLabel(x)+' · '+(x.cohort?range(x.start_date,x.end_date).replace(/ \d{4}$/,''):range(x.start_date,x.end_date)))+' ('+takenOf(x.id)+' คน)</option>'}
+    var up=rs.filter(function(x){return(x.end_date||x.start_date)>=t}),past=rs.filter(function(x){return(x.end_date||x.start_date)<t}).reverse();
+    var h='<option value="">ทุกรุ่น</option>'+up.map(o).join('')+(past.length?'<optgroup label="เรียนจบแล้ว">'+past.map(o).join('')+'</optgroup>':''),el=$('fRound');
+    if(el._h!==h){el._h=h;el.innerHTML=h}el.value=cohort||'';
+    var x=rs.find(function(z){return z.id===cohort});$('cohBar').classList.toggle('hide',!x);if(!x)return;
+    var n=cohortPeople().length;$('cohName').textContent=cohLabel(x)+' · '+range(x.start_date,x.end_date);
+    $('cohInfo').textContent=n?'จะพิมพ์ '+n+' คน ไม่รวมที่ยกเลิก':'ยังไม่มีรายชื่อให้พิมพ์';$('cohPrint').disabled=!n;$('cohPrint').style.opacity=n?1:.45;
+  }
+  function buildSheet(x){
+    var th=/[\u0E00-\u0E7F]/;
+    var W=[['ลำดับ',4],['คำนำหน้า',6],['ชื่อ-นามสกุล (ไทย)',13],['ชื่อ-นามสกุล (อังกฤษ)',14],['ชื่อเล่น',5.5],['อายุ',3.5],['เบอร์โทร',9.5],['LINE ID',10],['รถที่ใช้อยู่',10],['รถที่เช่า',8],['ไซส์เสื้อ',5.5],['ลงชื่อ',11]];
+    var body=cohortPeople().map(function(r,i){var d=r.details||{},thai=th.test(r.full_name||''),rent=/เช่า/.test(r.bike_option||''),title=String(d.title||'').split(' ');
+      var c=[i+1,(thai?title[0]:title[1])||title[0],thai?r.full_name:'',d.eng||(thai?'':r.full_name),d.nick,d.age||'',r.phone,r.line_id,d.own||(rent?'':r.bike_model),rent?(r.bike_model||'เช่า (ยังไม่ระบุรุ่น)'):'',null,''];
+      return '<tr>'+c.map(function(v,k){if(k===10)return '<td class="c">'+esc(d.shirt)+(d.extra?'<small>ซื้อเพิ่ม '+esc(d.extra_sizes||d.extra+' ตัว')+'</small>':'')+'</td>';return '<td class="'+(k<2||k===4||k===5?'c':'')+(k===6?' nw':'')+'">'+esc(v)+'</td>'}).join('')+'</tr>'}).join('');
+    var lv=x.level?' '+String(x.level).replace(/^Lv\.?\s*(\d+)\+?$/,'Level $1'):'';
+    var s=$('sheet');if(!s){s=document.createElement('div');s.id='sheet';document.body.appendChild(s)}
+    s.innerHTML='<div class="top"><img src="logo.png" alt=""><div><h1>ใบลงทะเบียน '+esc(x.title+lv)+'</h1><p>วันที่ '+esc(longRange(x.start_date,x.end_date))+(x.location?' · '+esc(x.location):'')+'</p></div><div class="coh">'+(x.cohort?'<b>รุ่นที่ '+x.cohort+'</b>':'')+'จำนวน '+cohortPeople().length+' คน</div></div>'+
+      '<table><colgroup>'+W.map(function(w){return '<col style="width:'+w[1]+'%">'}).join('')+'</colgroup><thead><tr>'+W.map(function(w){return '<th>'+w[0]+'</th>'}).join('')+'</tr></thead><tbody>'+body+'</tbody></table>';
+    return s}
+  function printCohort(){
+    var x=rounds.find(function(z){return z.id===cohort});if(!x||!cohortPeople().length)return;
+    var img=buildSheet(x).querySelector('img'),old=document.title;
+    function go(){document.body.classList.add('printing');document.title='ใบลงทะเบียน '+cohLabel(x);window.print()}
+    window.addEventListener('afterprint',function(){document.body.classList.remove('printing');document.title=old},{once:true});
+    if(img.complete)go();else img.onload=img.onerror=go}
+  $('fRound').onchange=function(){cohort=+this.value||null;$('cohPaid').checked=false;render()};
+  $('cohPaid').onchange=renderCohort;$('cohPrint').onclick=printCohort;
   function renderDetail(){
     var r=current,el=$('detail');if(!r){el.innerHTML='<p style="margin:0;color:var(--mu)">เลือกใบสมัครทางซ้ายเพื่อดูรายละเอียด</p>';return}
     var tel=(r.phone||'').replace(/[^\d+]/g,''),rd=rounds.find(function(x){return x.id===r.round_id});
@@ -532,7 +598,7 @@ td{padding:14px 16px}
   $('rows').addEventListener('click',function(e){var tr=e.target.closest('tr[data-id]');if(tr)open(+tr.getAttribute('data-id'))});
   $('rows').addEventListener('keydown',function(e){if(e.key==='Enter'){var tr=e.target.closest('tr[data-id]');if(tr)open(+tr.getAttribute('data-id'))}});
   $('q').addEventListener('input',render);$('addStu').addEventListener('click',addForm);$('fCourse').addEventListener('change',render);
-  $('bell').onclick=function(){showTab('apps');filter='ทั้งหมด';$('q').value='';render();var r=list.find(function(x){return!x.seen});if(r)open(r.id);if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()};
+  $('bell').onclick=function(){showTab('apps');filter='ทั้งหมด';cohort=null;$('q').value='';render();var r=list.find(function(x){return!x.seen});if(r)open(r.id);if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()};
 
 
   // ---------- ค่าเช่า & หน้ารับสมัคร ----------
