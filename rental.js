@@ -1,0 +1,28 @@
+/* ค่าเช่ารถ/อุปกรณ์และบัญชีรับโอน: แก้จากหลังบ้านแท็บ "ค่าเช่า & ใบสมัคร"
+   เก็บใน site_settings key "rental" และ "pay" ค่าด้านล่างใช้เมื่อยังไม่เคยบันทึก */
+window.TCT_RENTAL = (function () {
+  var DEF = {
+    bikes: [
+      { id: 'b1', n: 'BMW R1250GS', p: 12000, on: true }, { id: 'b2', n: 'BMW R1200GS', p: 10000, on: true },
+      { id: 'b3', n: 'BMW F850GS', p: 9000, on: true }, { id: 'b4', n: 'YAMAHA T700', p: 9000, on: true }],
+    gear: [
+      { id: 'g1', n: 'หมวกกันน็อก', p: null, s: 'S, M, L, XL, 2XL', on: true }, { id: 'g2', n: 'ถุงมือ', p: null, s: 'S, M, L, XL', on: true },
+      { id: 'g3', n: 'รองเท้าขี่รถ', p: null, s: '39, 40, 41, 42, 43, 44, 45', on: true }, { id: 'g4', n: 'ชุดขับขี่', p: null, s: 'S, M, L, XL, 2XL', on: true }],
+    jp: 850, img: '',
+    note: 'ถ้ารถเสียหายระหว่างเรียนขณะทำตามคำแนะนำของครูฝึก ผู้จัดจะรับผิดชอบเองตามความเหมาะสม แต่ถ้าเกิดจากการขับขี่นอกพื้นที่ฝึก หรือไม่ทำตามคำแนะนำ ผู้เรียนต้องรับผิดชอบความเสียหายของรถเอง'
+  };
+  var PAY = { bank: 'ธนาคารกรุงเทพ', no: '631-7-16924-8', owner: 'นายเกรียงศักดิ์ แสนสำโรง' };
+  function read(raw, def) {
+    var o = null; try { o = raw ? JSON.parse(raw) : null; } catch (e) {}
+    var d = JSON.parse(JSON.stringify(def));
+    if (o && typeof o === 'object') Object.keys(d).forEach(function (k) { if (o[k] !== undefined && Array.isArray(o[k]) === Array.isArray(d[k])) d[k] = o[k]; });
+    return d;
+  }
+  return {
+    JERSEY: 'jersey.jpg',
+    parse: function (raw) { return read(raw, DEF); },
+    parsePay: function (raw) { return read(raw, PAY); },
+    // ราคาคอร์สส่วนตัวเริ่มต้น [ใช้รถตัวเอง, เช่ารถ TCT] ใช้เมื่อหลังบ้านยังไม่เคยตั้ง price.*
+    COURSES: [['beginner', 'Beginner Training', 8000, 14000], ['basic', 'Basic Training', 8000, 14000], ['adv1', 'Adventure Training Lv.1+', 12000, 21000], ['adv2', 'Adventure Training Lv.2+', 15000, 30000], ['special', 'Special Technic', 8000, 18000]]
+  };
+})();

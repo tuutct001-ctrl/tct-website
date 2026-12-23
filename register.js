@@ -1,0 +1,234 @@
+/* หน้ารับสมัคร: คำนวณยอดรวม แนบสลิป และส่งเข้า Supabase */
+(function () {
+  const $ = i => document.getElementById(i), C = window.TCT_CONFIG || {}, R = window.TCT_RENTAL;
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const base = (C.SUPABASE_URL || '').replace(/\/$/, ''), H = { apikey: C.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + C.SUPABASE_ANON_KEY };
+  const TM = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  const baht = n => '฿' + Number(n).toLocaleString('en-US');
+  const show = n => n == null ? 'สอบถามราคา' : n === 0 ? 'ฟรี' : baht(n);
+  const sp = t => '<span>' + esc(t) + '</span>';
+  const pad = n => String(n).padStart(2, '0');
+  const day = add => { const d = new Date(); d.setDate(d.getDate() + add); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  const SHIRT = [['XS', 36], ['S', 38], ['M', 40], ['L', 42], ['XL', 44], ['2XL', 46], ['3XL', 48], ['4XL', 50], ['5XL', 52], ['6XL', 54]];
+
+  const COURSES = [{ n: 'คลาสกลุ่ม Lv.1+', g: 'Lv.1+' }, { n: 'คลาสกลุ่ม Lv.2+', g: 'Lv.2+' }]
+    .concat(R.COURSES.map(c => ({ n: c[1], key: c[0], p: [c[2], c[3]] })), [{ n: 'TCT Clinic' }, { n: 'ยังไม่แน่ใจ ขอคำแนะนำ' }]);
+  let CFG = R.parse(null), PAY = R.parsePay(null), ROUNDS = null; // null = กำลังโหลด
+  let S = { bike: 'own', gear: {}, x: 0 }, slip = null, slipUrl = '', sentSlip = '', wantRound = '', busy = false;
+
+  const course = () => COURSES.find(c => c.n === $('f-course').value) || COURSES[0];
+  const roundsOf = g => (ROUNDS || []).filter(r => r.level === g);
+  const round = () => course().g ? roundsOf(course().g).find(r => String(r.id) === $('f-round').value) : null;
+  const sizes = g => String(g.s || '').split(',').map(x => x.trim()).filter(Boolean);
+  const v = i => $(i).value.trim();
+
+  function days(r) {
+    const a = r.start_date.split('-').map(Number), b = (r.end_date || r.start_date).split('-').map(Number);
+    const m = x => TM[x[1] - 1];
+    if (r.start_date === (r.end_date || r.start_date)) return a[2] + ' ' + m(a) + ' ' + a[0];
+    return a[1] === b[1] ? a[2] + '–' + b[2] + ' ' + m(b) + ' ' + b[0] : a[2] + ' ' + m(a) + ' – ' + b[2] + ' ' + m(b) + ' ' + b[0];
+  }
+  const roundText = r => (r.cohort ? 'รุ่นที่ ' + r.cohort + ' · ' : '') + days(r);
+
+  // ---------- ยอดรวม ----------
+  // แต่ละบรรทัด: a = คำนำหน้า, n = ชื่อ, s = รายละเอียด, p = ราคา (null = ยังไม่มีราคา), t = ข้อความแทนราคา
+  function calc() {
+    const c = course(), r = round(), b = CFG.bikes.find(x => x.id === S.bike && x.on), L = [];
+    L.push({ n: c.n, s: r ? roundText(r) : c.p && b ? 'ราคารวมเช่ารถแล้ว' : '', p: c.g ? (r ? r.price : null) : c.p ? c.p[b ? 1 : 0] : null });
+    if (!b) L.push({ n: 'ใช้รถตัวเอง', p: 0, t: '—' });
+    else if (c.p) L.push({ a: 'เช่ารถ', n: b.n, s: 'รวมในราคาคอร์สแล้ว', p: 0, t: 'รวมแล้ว' });
+    else L.push({ a: 'เช่ารถ', n: b.n, s: c.g ? 'ราคาคลาสกลุ่ม 2 วัน' : '', p: c.g ? b.p : null });
+    CFG.gear.filter(g => g.on && S.gear[g.id]).forEach(g => L.push({ a: 'เช่า', n: g.n, z: S.gear[g.id].s, p: g.p }));
+    if (c.g) L.push({ n: 'เสื้อ TCT Jersey 1 ตัว', z: $('f-shirt').value, p: 0 });
+    if (S.x) L.push({ a: 'เสื้อซื้อเพิ่ม ×', n: String(S.x), p: CFG.jp == null ? null : CFG.jp * S.x });
+    return { L, total: L.reduce((a, x) => a + (x.p || 0), 0), ask: L.some(x => x.p == null) };
+  }
+  function linesHtml(o) {
+    return o.L.map(x => `<div class="li"><span>${x.a ? sp(x.a) + ' ' : ''}${sp(x.n)}${x.s ? `<small>${esc(x.s)}</small>` : ''}${x.z ? `<small>${sp('ขนาด')} ${sp(x.z)}</small>` : ''}</span><span class="num">${esc(x.t || show(x.p))}</span></div>`).join('') +
+      `<div class="tot"><span>${o.ask ? 'รวมเฉพาะรายการที่มีราคา' : 'ยอดรวมทั้งหมด'}</span><b class="num">${baht(o.total)}</b>${o.ask ? '<span class="mu">ทีมงานจะแจ้งราคาส่วนที่เหลือก่อนชำระเงิน</span>' : ''}</div>`;
+  }
+
+  // ---------- วาดหน้า ----------
+  function drawRounds() {
+    const c = course(), keep = $('f-round').value || wantRound;
+    $('wRound').hidden = !c.g; $('wDate').hidden = !!c.g;
+    if (!c.g) return;
+    const l = roundsOf(c.g);
+    $('f-round').innerHTML = l.length ? l.map(r => `<option value="${esc(r.id)}">${esc(roundText(r))}${r.status === 'ใกล้เต็ม' ? ' · ใกล้เต็ม' : ''}</option>`).join('')
+      : `<option value="">${ROUNDS ? 'ยังไม่มีรอบที่เปิดรับ' : 'กำลังโหลดรอบเรียน…'}</option>`;
+    if (l.some(r => String(r.id) === String(keep))) $('f-round').value = keep;
+  }
+  function drawPicks() {
+    const c = course();
+    if (S.bike !== 'own' && !CFG.bikes.some(b => b.id === S.bike && b.on)) S.bike = 'own';
+    $('bikeHint').textContent = c.p ? 'คอร์สเรียนส่วนตัว ราคาแบบเช่ารถรวมค่ารถไว้แล้ว เลือกรุ่นที่อยากใช้ได้เลย'
+      : c.g ? 'ราคาเช่ารถด้านล่างเป็นราคาเหมา 2 วัน สำหรับคลาสเรียนกลุ่มเท่านั้น ไม่ใช่ราคาสำหรับคอร์สเรียนส่วนตัว'
+        : 'ใช้รถของคุณเอง หรือเลือกรุ่นที่อยากเช่า ทีมงานจะแจ้งค่าเช่าให้ทราบ';
+    $('bikes').innerHTML = `<label class="opt"><input type="radio" name="bike" value="own"${S.bike === 'own' ? ' checked' : ''}><b>ใช้รถตัวเอง</b></label>` +
+      CFG.bikes.filter(b => b.on).map(b => `<label class="opt"><input type="radio" name="bike" value="${esc(b.id)}"${S.bike === b.id ? ' checked' : ''}><b>${sp('เช่า')} ${sp(b.n)}</b><span class="num">${c.p ? 'รวมแล้ว' : !c.g ? 'สอบถามราคา' : esc(show(b.p)) + (b.p ? ' <small>/ 2 วัน</small>' : '')}</span></label>`).join('');
+    const G = CFG.gear.filter(g => g.on); $('gearSec').hidden = !G.length;
+    $('gear').innerHTML = G.map(g => {
+      const on = S.gear[g.id], z = sizes(g);
+      return `<div class="gear f"><label class="opt"><input type="checkbox" data-g="${esc(g.id)}"${on ? ' checked' : ''}><b>${sp('เช่า')} ${sp(g.n)}</b><span class="num">${esc(show(g.p))}</span></label>` +
+        (on && z.length ? `<div class="size"><label for="z-${esc(g.id)}">ขนาด</label><select id="z-${esc(g.id)}" data-z="${esc(g.id)}"><option value="">เลือกขนาด</option>${z.map(s => `<option value="${esc(s)}"${s === on.s ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select></div>` : '') + '</div>';
+    }).join('');
+  }
+  function payNow() { return !!round() && !calc().ask; }
+  function drawSum() {
+    const o = calc(), c = course(), r = round(), now = payNow();
+    $('lines').innerHTML = linesHtml(o); $('barT').textContent = baht(o.total) + (o.ask ? ' +' : '');
+    $('rentNote').hidden = S.bike === 'own'; $('noteTx').textContent = CFG.note;
+    $('info').innerHTML = r ? (r.start_time ? sp('วันแรกลงทะเบียน ' + String(r.start_time).slice(0, 5) + ' น.') + (r.location ? ' · ' : '') : '') + (r.location ? sp(r.location) : '') + (r.detail ? ' · ' + sp(r.detail) : '')
+      : sp(c.g ? (ROUNDS ? 'ยังไม่มีรอบคลาสกลุ่มที่เปิดรับ ทัก LINE เพื่อจองรอบถัดไปได้เลย' : '') : c.p ? 'คอร์สส่วนตัว ทีมงานจะยืนยันวันเรียนกับคุณอีกครั้ง' : 'ทีมงานจะติดต่อกลับเพื่อแจ้งรายละเอียดและราคา');
+    $('wShirt').hidden = !c.g;
+    $('jHint').innerHTML = (c.g ? sp('คลาสกลุ่มได้เสื้อฟรีคนละ 1 ตัว') + ' ' : '') + sp('ซื้อเพิ่มได้ ตัวละ') + ' ' + sp(show(CFG.jp));
+    const im = /^https:\/\//.test(CFG.img || '') ? CFG.img : R.JERSEY;
+    if ($('jImg').getAttribute('src') !== im) $('jImg').src = im;
+    $('xq').textContent = S.x; $('wXs').hidden = !S.x;
+    $('pay').hidden = !now;
+    $('payHint').innerHTML = now ? sp('โอนยอด') + ' <b class="num">' + baht(o.total) + '</b> ' + sp('แล้วแนบสลิป ที่นั่งจะยืนยันเมื่อชำระเงินแล้วเท่านั้น') : sp('ยังไม่ต้องโอนตอนนี้ ทีมงานจะยืนยันวันเรียนและยอดชำระก่อน');
+    $('bkName').textContent = PAY.bank; $('bkNo').textContent = PAY.no; $('bkOwner').textContent = PAY.owner;
+  }
+  function draw() { drawRounds(); drawPicks(); drawSum(); }
+
+  // ---------- เก็บแบบร่างไว้ในแท็บนี้ เผื่อสลับไปแอปธนาคารแล้วหน้าโหลดใหม่ ----------
+  const KEY = 'tct-register', FIELDS = () => [...document.querySelectorAll('#form [id^="f-"]')].filter(e => e.type !== 'file');
+  function keepDraft() { try { sessionStorage.setItem(KEY, JSON.stringify({ S, f: FIELDS().map(e => [e.id, e.type === 'checkbox' ? e.checked : e.value]) })); } catch (e) {} }
+  function loadDraft() {
+    try {
+      const d = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (!d) return;
+      if (d.S && d.S.gear) S = d.S;
+      d.f.forEach(([i, x]) => { const e = $(i); if (!e) return; if (i === 'f-round') wantRound = x; else if (e.type === 'checkbox') e.checked = x; else e.value = x; });
+    } catch (e) {}
+  }
+
+  // ---------- ตรวจข้อมูล ----------
+  function fail(el, t) { const f = el.closest('.f'); if (!f || f.classList.contains('bad')) return; f.classList.add('bad'); const e = document.createElement('span'); e.className = 'err'; e.textContent = t; f.append(e); }
+  function check() {
+    document.querySelectorAll('#form .f > .err').forEach(e => e.remove()); document.querySelectorAll('#form .bad').forEach(e => e.classList.remove('bad')); $('fmsg').textContent = '';
+    const c = course(), need = (i, t) => { if (!v(i)) fail($(i), t); };
+    if (c.g) { if (!round()) fail($('f-round'), 'ยังไม่มีรอบที่เปิดรับ'); }
+    else if (!v('f-date') || v('f-date') < day(1)) fail($('f-date'), 'เลือกวันเรียนตั้งแต่พรุ่งนี้เป็นต้นไป');
+    if (S.bike !== 'own' && !$('f-damage').checked) fail($('f-damage'), 'ต้องรับทราบเงื่อนไขก่อนเช่ารถ');
+    document.querySelectorAll('[data-z]').forEach(z => { if (!z.value) fail(z, 'เลือกขนาด'); });
+    need('f-nick', 'กรอกชื่อเล่น'); need('f-eng', 'กรอกชื่อภาษาอังกฤษ');
+    if (!/^[1-9]\d$/.test(v('f-age'))) fail($('f-age'), 'กรอกอายุเป็นตัวเลข');
+    if (v('f-phone').replace(/\D/g, '').length < 9) fail($('f-phone'), 'กรอกเบอร์โทรให้ครบ');
+    need('f-line', 'กรอก LINE ID');
+    if (!/^\S+@\S+\.\S+$/.test(v('f-email'))) fail($('f-email'), 'กรอกอีเมลให้ถูกต้อง');
+    need('f-addr', 'กรอกที่อยู่'); need('f-own', 'กรอกรุ่นรถที่ใช้อยู่ หรือพิมพ์ว่า ไม่มี');
+    if (c.g) need('f-shirt', 'เลือกขนาดเสื้อ'); if (S.x) need('f-xs', 'กรอกขนาดเสื้อที่ซื้อเพิ่ม');
+    if (payNow() && !slip) fail($('f-slip'), 'แนบสลิปโอนเงิน');
+    const n = document.querySelectorAll('#form .bad'); if (!n.length) return true;
+    $('fmsg').innerHTML = sp('ยังกรอกไม่ครบ') + ' ' + n.length + ' ' + sp('จุด');
+    n[0].scrollIntoView({ block: 'center' }); (n[0].querySelector('input,select,textarea') || n[0]).focus({ preventScroll: true });
+    return false;
+  }
+
+  // ---------- สลิป ----------
+  function setSlip(f) {
+    slip = f || null; sentSlip = ''; if (slipUrl) URL.revokeObjectURL(slipUrl); slipUrl = '';
+    const im = f && /^image\//.test(f.type); $('slipImg').hidden = !im; if (im) $('slipImg').src = slipUrl = URL.createObjectURL(f);
+    $('slipTx').textContent = f ? f.name : 'กดเพื่อเลือกรูปสลิป';
+  }
+  function shrink(f) {
+    if (f.type === 'application/pdf') return f.size <= 5242880 ? Promise.resolve([f, 'pdf', 'application/pdf']) : Promise.reject(new Error('slip'));
+    return new Promise((ok, bad) => {
+      const u = URL.createObjectURL(f), im = new Image();
+      im.onload = () => {
+        const k = Math.min(1, 1800 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+        c.toBlob(b => b ? ok([b, 'jpg', 'image/jpeg']) : bad(new Error('slip')), 'image/jpeg', .85);
+      };
+      im.onerror = () => { URL.revokeObjectURL(u); bad(new Error('slip')); }; im.src = u;
+    });
+  }
+  function uuid() {
+    const b = crypto.getRandomValues(new Uint8Array(16)), h = [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+    return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join('-');
+  }
+  function upload() {
+    if (!payNow() || !slip) return Promise.resolve(null);
+    if (sentSlip) return Promise.resolve(sentSlip);
+    return shrink(slip).then(([b, ext, type]) => {
+      const path = day(0).replace(/-/g, '') + '-' + uuid() + '.' + ext;
+      return fetch(base + '/storage/v1/object/slips/' + path, { method: 'POST', headers: Object.assign({ 'Content-Type': type }, H), body: b })
+        .then(r => { if (!r.ok) throw new Error('upload'); sentSlip = path; return path; });
+    });
+  }
+
+  function submit(e) {
+    e.preventDefault(); if (busy || !check()) return;
+    const c = course(), r = round(), o = calc(), b = CFG.bikes.find(x => x.id === S.bike), btn = $('send');
+    const data = {
+      full_name: v('f-name') || v('f-eng').toUpperCase(), phone: v('f-phone'), line_id: v('f-line'), course: c.n,
+      bike_option: b ? 'เช่ารถ TCT' : 'ใช้รถตัวเอง', bike_model: (b ? b.n : v('f-own')).slice(0, 120),
+      preferred_date: r ? r.start_date : v('f-date'), round_id: r ? r.id : null, total: o.total,
+      details: {
+        title: v('f-title'), eng: v('f-eng').toUpperCase(), nick: v('f-nick'), age: +v('f-age'), email: v('f-email'), addr: v('f-addr'), own: v('f-own'),
+        shirt: c.g ? v('f-shirt') : '', extra: S.x, extra_sizes: S.x ? v('f-xs') : '', photo: $('f-photo').checked, damage: !!b,
+        ask: o.ask, lines: o.L.map(x => ({ n: (x.a || '') + (x.a && x.a !== 'เช่า' ? ' ' : '') + x.n, s: [x.s, x.z ? 'ขนาด ' + x.z : ''].filter(Boolean).join(' · '), p: x.p, t: x.t || '' }))
+      }
+    };
+    busy = true; btn.disabled = true; btn.textContent = 'กำลังส่ง...';
+    upload().then(path => {
+      data.slip_path = path;
+      return fetch(base + '/rest/v1/applications', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }, H), body: JSON.stringify(data) });
+    }).then(res => { if (!res.ok) throw new Error('save'); try { sessionStorage.removeItem(KEY); } catch (x) {} done(data, o); })
+      .catch(err => { $('fmsg').textContent = err.message === 'slip' ? 'เปิดไฟล์สลิปไม่ได้ ใช้ไฟล์ JPG, PNG หรือ PDF ไม่เกิน 5 MB' : 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง หรือทัก LINE kn81114 / โทร 096-225-3346 ครับ'; })
+      .then(() => { busy = false; btn.disabled = false; btn.textContent = 'ส่งใบสมัคร'; });
+  }
+  function done(d, o) {
+    $('formWrap').hidden = true; $('bar').hidden = true; $('doneWrap').hidden = false;
+    $('doneWrap').innerHTML = `<div class="done"><h1 tabindex="-1">ได้รับใบสมัครแล้ว</h1><p class="mu">${d.slip_path ? 'ทีมงานจะตรวจสลิปและติดต่อกลับเพื่อยืนยันที่นั่ง' : 'ทีมงานจะติดต่อกลับเพื่อยืนยันวันเรียนและยอดชำระ'}</p><div class="sum"><h2 data-no-tr>${esc(d.full_name)}</h2>${linesHtml(o)}</div><a class="btn btn-gold" href="https://line.me/ti/p/~kn81114">ทัก LINE ทีมงาน</a> <a class="btn btn-line" href="./">กลับหน้าหลัก</a></div>`;
+    scrollTo(0, 0); $('doneWrap').querySelector('h1').focus({ preventScroll: true });
+  }
+
+  // ---------- เหตุการณ์ ----------
+  $('form').addEventListener('submit', submit);
+  $('form').addEventListener('input', e => {
+    const t = e.target, f = t.closest('.bad'); $('fmsg').textContent = '';
+    if (f) { f.classList.remove('bad'); const x = f.querySelector('.err'); if (x) x.remove(); }
+    if (t.name === 'bike') { S.bike = t.value; $('f-damage').checked = false; drawSum(); }
+    else if (t.dataset.g) { const id = t.dataset.g; if (t.checked) S.gear[id] = { s: '' }; else delete S.gear[id]; drawPicks(); drawSum(); document.querySelector(`[data-g="${CSS.escape(id)}"]`).focus({ preventScroll: true }); }
+    else if (t.dataset.z) { S.gear[t.dataset.z].s = t.value; drawSum(); }
+    else if (t.id === 'f-slip') { if (t.files[0]) setSlip(t.files[0]); }
+    else if (t.id === 'f-course') draw();
+    else if (t.tagName === 'SELECT') drawSum();
+    keepDraft();
+  });
+  $('xp').onclick = () => { S.x = Math.min(9, S.x + 1); drawSum(); keepDraft(); };
+  $('xm').onclick = () => { S.x = Math.max(0, S.x - 1); drawSum(); keepDraft(); };
+  $('copy').onclick = () => { const b = $('copy'); Promise.resolve().then(() => navigator.clipboard.writeText(PAY.no.replace(/\D/g, ''))).then(() => { b.textContent = 'คัดลอกแล้ว'; }, () => { b.textContent = 'กดค้างที่เลขเพื่อคัดลอก'; }); };
+  $('barB').onclick = () => $('sum').scrollIntoView({ block: 'center' });
+  if (window.IntersectionObserver) new IntersectionObserver(x => $('bar').classList.toggle('off', x[0].isIntersecting)).observe($('sum'));
+
+  // ---------- เริ่มหน้า ----------
+  const grp = [['คลาสกลุ่ม', c => c.g], ['Private Training', c => c.p], ['อื่นๆ', c => !c.g && !c.p]];
+  $('f-course').innerHTML = grp.map(([n, f]) => `<optgroup label="${n}">${COURSES.filter(f).map(c => `<option value="${esc(c.n)}">${esc(c.n)}</option>`).join('')}</optgroup>`).join('');
+  $('f-shirt').innerHTML = '<option value="">เลือกขนาด</option>' + SHIRT.map(x => `<option value="${x[0]}">${x[0]} (รอบอก ${x[1]} นิ้ว)</option>`).join('');
+  $('f-date').min = day(1);
+  loadDraft();
+  const q = new URLSearchParams(location.search), qc = q.get('course');
+  if (qc && COURSES.some(c => c.n === qc)) $('f-course').value = qc;
+  draw();
+
+  const t = day(0), get = u => fetch(base + '/rest/v1/' + u, { headers: H }).then(r => { if (!r.ok) throw 0; return r.json(); });
+  Promise.all([
+    get('rounds?select=*&visible=eq.true&type=eq.' + encodeURIComponent('คลาสเรียน') + '&start_date=gte.' + t + '&order=start_date'),
+    fetch(base + '/rest/v1/rpc/round_taken', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: '{}' }).then(r => r.ok ? r.json() : []).catch(() => [])
+  ]).then(([rows, tk]) => {
+    const n = {}; tk.forEach(x => { n[x.round_id] = x.taken; });
+    ROUNDS = rows.filter(r => ['เต็มแล้ว', 'ยกเลิก', 'ปิดรับสมัคร'].indexOf(r.status) < 0 && !(r.seats && (n[r.id] || 0) >= r.seats));
+    ROUNDS.forEach(r => { if (r.seats && r.seats - (n[r.id] || 0) <= 3) r.status = 'ใกล้เต็ม'; });
+  }).catch(() => { ROUNDS = []; $('fmsg').textContent = 'โหลดรอบเรียนไม่ได้ ลองรีเฟรชหน้านี้ หรือทัก LINE kn81114'; }).then(draw);
+  get('site_settings?select=key,value').then(rows => {
+    const m = {}; rows.forEach(x => { m[x.key] = x.value; });
+    CFG = R.parse(m.rental); PAY = R.parsePay(m.pay);
+    COURSES.forEach(c => { if (c.key) c.p = ['own', 'rent'].map((k, i) => { const x = m['price.' + c.key + '.' + k]; if (x == null) return c.p[i]; const d = String(x).replace(/[^\d]/g, ''); return d ? +d : null; }); });
+    Object.keys(S.gear).forEach(id => { if (!CFG.gear.some(g => g.id === id && g.on)) delete S.gear[id]; });
+    if (m.contact && window.TCT_applyContact) window.TCT_applyContact(m.contact);
+    draw();
+  }).catch(() => {});
+})();
