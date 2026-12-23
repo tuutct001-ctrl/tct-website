@@ -7,7 +7,7 @@
 <meta name="description" content="TCT Avengers ทีมครีเอเตอร์สายแอดเวนเจอร์ของ TCT รวมช่องและยอดผู้ติดตามของสมาชิกทุกคน">
 <link rel="icon" href="logo.png">
 <script src="config.js"></script>
-<script src="i18n.js"></script>
+<script src="i18n.js?v=4"></script>
 <script src="avengers-data.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&amp;family=IBM+Plex+Sans+Thai:wght@400;500;600&amp;family=Chakra+Petch:wght@500;600&amp;display=swap" rel="stylesheet">
@@ -82,7 +82,9 @@ footer{padding:28px 0 40px;color:#7E786F;font-size:14px;text-align:center;line-h
 @media (max-width:480px){.wrap{padding:0 18px}.brand b{font-size:13px}.brand small{font-size:10px;letter-spacing:.1em}.brand img{width:36px;height:36px}.hero p.lead{font-size:16px}.hdr-btn{padding:9px 16px!important;font-size:14px!important}}
 
 /* TCT Avengers */
-.av-top{padding:44px 0 20px}.av-top h1{font-size:clamp(32px,4.4vw,52px);line-height:1.08;color:#E3C565}.av-top .lead{margin:10px 0 0;color:#D8D3CA;font-size:17px}
+.av-cover{position:relative;overflow:hidden;background:#0a0f2e}.av-cover img{display:block;width:100%;height:auto;max-height:680px;object-fit:cover;object-position:50% 0}
+.av-cover:after{content:"";position:absolute;inset:auto 0 0;height:22%;background:linear-gradient(0deg,#0E0E0C,rgba(14,14,12,0));pointer-events:none}
+.av-top{padding:12px 0 20px}.av-top h1{font-size:clamp(32px,4.4vw,52px);line-height:1.08;color:#E3C565}.av-top .lead{margin:10px 0 0;color:#D8D3CA;font-size:17px}
 .av-stats{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 40px;align-items:center;background:#1B1A17;border:1px solid rgba(242,238,230,0.08);border-radius:18px;padding:24px 28px;margin-top:24px}
 .av-stats b{display:block;font-family:'Chakra Petch',sans-serif;font-weight:600}
 .av-sum{padding-right:40px;border-right:1px solid rgba(242,238,230,0.12);font-size:15px;line-height:1.4}.av-sum b{color:#E3C565;font-size:clamp(40px,4.6vw,56px);line-height:1.05;margin-bottom:6px}.av-sum p{margin:0;color:#A8A29A}.av-sum p+p{margin-top:2px;color:#F2EEE6}
@@ -113,6 +115,7 @@ button.av-row{cursor:pointer}button.av-row:nth-child(odd){background:#161512}but
 </div></header>
 
 <main>
+<div class="av-cover"><picture><source media="(max-width:760px)" srcset="avengers/cover-m.webp" width="1050" height="900"><img src="avengers/cover.webp" width="2400" height="1000" alt="ภาพการ์ตูนสมาชิก TCT Avengers ในชุดซูเปอร์ฮีโร่" fetchpriority="high"></picture></div>
 <section class="av-top"><div class="wrap"><p class="eyebrow">Adventure KOL &amp; Influencer Collective</p><h1>TCT AVENGERS</h1>
 <p class="lead" data-no-tr>Freedom / Adventure / Fun / Teamwork</p>
 <div class="av-stats" id="avStats"></div></div></section>
