@@ -409,8 +409,10 @@ body.printing>*{display:none!important}body.printing>#sheet{display:block!import
     var inR=list.filter(function(r){return !cohort||r.round_id===cohort});
     var counts={'ทั้งหมด':inR.length};STATUSES.forEach(function(s){counts[s]=inR.filter(function(r){return r.status===s}).length});
     $('stats').innerHTML=['ทั้งหมด'].concat(STATUSES).map(function(s){var on=filter===s;return '<button class="btn" data-f="'+esc(s)+'" style="border-radius:14px;padding:14px 16px;text-align:left;background:'+(on?'rgba(227,197,101,.1)':'var(--s1)')+';border-color:'+(on?'var(--ac)':'var(--line)')+'"><span style="display:block;font-size:13px;color:var(--mu)">'+esc(s)+'</span><span class="mono" style="font-size:26px;font-weight:600;color:'+(on?'var(--ac)':'var(--tx)')+'">'+counts[s]+'</span></button>'}).join('');
-    var courses=Array.from(new Set(list.map(function(r){return r.course}))).sort(),fc=$('fCourse'),cur=fc.value;
-    fc.innerHTML='<option value="">ทุกคอร์ส</option>'+courses.map(function(c){return'<option'+(c===cur?' selected':'')+'>'+esc(c)+'</option>'}).join('');
+    // ครบทุกหลักสูตรเสมอ แม้ยังไม่มีคนสมัคร ชื่ออื่นที่พบในใบสมัครต่อท้ายให้เอง
+    var fc=$('fCourse'),cur=fc.value,known=[].concat.apply([],COURSE_GROUPS.map(function(g){return g[1]})),more=Array.from(new Set(list.map(function(r){return r.course}))).filter(function(c){return c&&known.indexOf(c)<0}).sort();
+    var ch='<option value="">ทุกคอร์ส</option>'+COURSE_GROUPS.concat(more.length?[['อื่น ๆ',more]]:[]).map(function(g){return '<optgroup label="'+g[0]+'">'+g[1].map(function(c){return '<option>'+esc(c)+'</option>'}).join('')+'</optgroup>'}).join('');
+    if(fc._h!==ch){fc._h=ch;fc.innerHTML=ch;fc.value=cur;if(fc.selectedIndex<0)fc.value=''}
     var q=$('q').value.trim().toLowerCase();
     var rows=inR.filter(function(r){return(filter==='ทั้งหมด'||r.status===filter)&&(!fc.value||r.course===fc.value)&&(!q||[r.full_name,r.phone,r.line_id,r.student_code].join(' ').toLowerCase().indexOf(q)>-1)});
     $('empty').classList.toggle('hide',rows.length>0);
@@ -538,7 +540,8 @@ body.printing>*{display:none!important}body.printing>#sheet{display:block!import
     $('saveMsg').textContent='กำลังบันทึก...';
     (sb?sb.from('applications').update(patch).eq('id',id):Promise.resolve({})).then(function(res){if(res.error)throw res.error;upd(id,patch);render();renderDetail();$('saveMsg').textContent='บันทึกแล้ว ✓'}).catch(function(e){$('saveMsg').textContent=/student_code|duplicate/i.test(e.message||'')?'รหัสนี้มีนักเรียนคนอื่นใช้แล้ว':'บันทึกไม่สำเร็จ: '+(e.message||e)})}
   // เพิ่มนักเรียนเอง (เช่น นักเรียนชุดเก่าที่ยังไม่อยู่ในระบบ)
-  var COURSE_NAMES=['คลาสกลุ่ม Lv.1+','คลาสกลุ่ม Lv.2+','Beginner Training','Basic Training','Adventure Training Lv.1+','Adventure Training Lv.2+','Special Technic','TCT Clinic','อื่นๆ'];
+  var COURSE_GROUPS=[['คลาสกลุ่ม',['คลาสกลุ่ม Lv.1+','คลาสกลุ่ม Lv.2+']],['คลาสส่วนตัว',['Beginner Training','Basic Training','Adventure Training Lv.1+','Adventure Training Lv.2+','Special Technic']],['นอกสถานที่',['TCT Clinic']]];
+  var COURSE_NAMES=[].concat.apply([],COURSE_GROUPS.map(function(g){return g[1]})).concat('อื่นๆ');
   function addForm(){current=null;render();var el=$('detail');
     el.innerHTML='<p class="mono" style="margin:0 0 6px;font-size:12px;letter-spacing:.16em;color:var(--ac)">เพิ่มนักเรียน</p><h2 style="font-size:24px;margin-bottom:6px">ลงทะเบียนนักเรียนเอง</h2><p style="margin:0 0 16px;color:var(--mu);font-size:14px">ใช้กับนักเรียนชุดเก่าหรือลูกค้าที่สมัครทางโทรศัพท์/แชท</p>'+
     '<form id="addF" style="display:flex;flex-direction:column;gap:12px">'+
@@ -622,7 +625,7 @@ body.printing>*{display:none!important}body.printing>#sheet{display:block!import
   $('rows').addEventListener('click',function(e){var tr=e.target.closest('tr[data-id]');if(tr)open(+tr.getAttribute('data-id'))});
   $('rows').addEventListener('keydown',function(e){if(e.key==='Enter'){var tr=e.target.closest('tr[data-id]');if(tr)open(+tr.getAttribute('data-id'))}});
   $('q').addEventListener('input',render);$('addStu').addEventListener('click',addForm);$('fCourse').addEventListener('change',render);
-  $('bell').onclick=function(){showTab('apps');filter='ทั้งหมด';cohort=null;$('q').value='';render();var r=list.find(function(x){return!x.seen});if(r)open(r.id);if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()};
+  $('bell').onclick=function(){showTab('apps');filter='ทั้งหมด';cohort=null;$('q').value='';$('fCourse').value='';render();var r=list.find(function(x){return!x.seen});if(r)open(r.id);if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()};
 
 
   // ---------- ค่าเช่า & หน้ารับสมัคร ----------
