@@ -527,11 +527,14 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
   function bikeFields(r){var rent=r.bike_option==='เช่ารถ TCT';
     return fSel('sBike','รถที่ใช้เรียน',[['','ยังไม่ระบุ']].concat(same(['ใช้รถตัวเอง','เช่ารถ TCT'])),r.bike_option)+
       '<div id="sModelW" style="display:'+(rent?'block':'none')+'">'+fSel('sModel','รุ่นรถที่เช่า',[['','ยังไม่ระบุ']].concat(same(rentBikes().filter(function(b){return b.on||b.n===r.bike_model}).map(function(b){return b.n}))),rent?r.bike_model:'')+'</div>'}
+  // อีเมลบังคับใส่ ยกเว้นใบสมัครเดิมที่ยังไม่เคยมีอีเมล เพื่อให้แก้ช่องอื่นได้ก่อน
+  function needMail(r){return !r||!r.id||!!(r.details&&r.details.email)}
+  function mailOk(v){return /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(v||'')}
   function personFields(r){var d=r.details||{},rent=r.bike_option==='เช่ารถ TCT';
     return '<div class="grid2">'+fSel('sTitle','คำนำหน้าชื่อ',[['','ยังไม่ระบุ']].concat(same(['นาย Mr.','นางสาว Ms.','นาง Mrs.'])),d.title)+fIn('sNick','ชื่อเล่น',d.nick)+'</div>'+
       fIn('sName','ชื่อ-นามสกุล (ภาษาไทย)',r.full_name)+fIn('sEng','ชื่อ-นามสกุล ภาษาอังกฤษตัวพิมพ์ใหญ่ (ใช้พิมพ์ใบประกาศ)',d.eng,'style="text-transform:uppercase" placeholder="SOMCHAI JAIKLA"')+
       '<div class="grid2">'+fIn('sAge','อายุ',d.age||'','inputmode="numeric" pattern="[0-9]{1,2}" title="ใส่เป็นตัวเลข"')+fIn('sPhone','เบอร์โทรศัพท์ *',r.phone,'required inputmode="tel"')+'</div>'+
-      '<div class="grid2">'+fIn('sLine','LINE ID',r.line_id)+fIn('sEmail','อีเมล',d.email,'type="email"')+'</div>'+
+      '<div class="grid2">'+fIn('sLine','LINE ID',r.line_id)+fIn('sEmail','อีเมล'+(needMail(r)?' *':' <span style="color:#F0A27A">ยังไม่มี ขอจากนักเรียนแล้วเติม</span>'),d.email,'type="email"'+(needMail(r)?' required':''))+'</div>'+
       '<label class="lbl">ที่อยู่<textarea id="sAddr" rows="2" maxlength="400">'+esc(d.addr||'')+'</textarea></label>'+
       fIn('sOwn','รถมอเตอร์ไซค์ที่ใช้อยู่ ใส่ได้มากกว่า 1 รุ่น',d.own||(rent?'':r.bike_model),'placeholder="ถ้ายังไม่มี พิมพ์ว่า ไม่มี"')+
       '<div class="grid2">'+fSel('sShirt','ไซส์เสื้อนักเรียน แถมฟรี 1 ตัว',[['','ยังไม่ระบุ']].concat(SHIRTS),d.shirt)+
@@ -546,7 +549,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     $('sExtra').onchange=draw;draw()}
   // อ่านค่าจากฟอร์ม โครงสร้างเดียวกับที่หน้ารับสมัครส่งเข้ามา
   function readStu(old){var v=function(k){return $(k).value.trim()},d=Object.assign({},(old&&old.details)||{}),bike=v('sBike'),own=v('sOwn'),n=+v('sExtra'),z=Array.prototype.map.call(document.querySelectorAll('[data-xs]'),function(e){return e.value}).filter(Boolean),eng=v('sEng').toUpperCase(),bad='';
-    if(!v('sName')&&!eng)bad='กรุณาใส่ชื่อ-นามสกุล ภาษาไทยหรืออังกฤษ';else if(v('sPhone').length<6)bad='กรุณาใส่เบอร์โทรให้ครบ';
+    if(!v('sName')&&!eng)bad='กรุณาใส่ชื่อ-นามสกุล ภาษาไทยหรืออังกฤษ';else if(v('sPhone').length<6)bad='กรุณาใส่เบอร์โทรให้ครบ';else if(v('sEmail')?!mailOk(v('sEmail')):needMail(old))bad='กรุณาใส่อีเมลให้ถูกต้อง ใช้ส่งอีเมลยืนยันให้นักเรียน';
     Object.assign(d,{title:v('sTitle'),eng:eng,nick:v('sNick'),age:v('sAge')?+v('sAge'):null,email:v('sEmail'),addr:v('sAddr'),own:own,shirt:v('sShirt'),extra:n,extra_sizes:joinSizes(z)});
     if($('sPhoto').checked)d.photo=true;else if(d.photo!==undefined)d.photo=false;
     return{bad:bad,patch:{full_name:v('sName')||eng,phone:v('sPhone'),line_id:v('sLine')||null,bike_option:bike||null,bike_model:(bike==='เช่ารถ TCT'?v('sModel'):own)||null,details:d}}}
@@ -607,7 +610,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
   function addForm(){loadSite(drawAdd)}
   function drawAdd(){current=null;render();var el=$('detail'),t=todayIso(),slip=null,sent='',cost=null,H=function(x){return '<h3 style="font-size:17px;margin:12px 0 0;padding-top:16px;border-top:1px solid var(--line)">'+x+'</h3>'};
     var cfg=TCT_RENTAL.parse(site&&site.rental),gear=cfg.gear.filter(function(g){return g.on});
-    el.innerHTML='<p class="mono" style="margin:0 0 6px;font-size:12px;letter-spacing:.16em;color:var(--ac)">เพิ่มนักเรียน</p><h2 style="font-size:24px;margin-bottom:6px">ลงทะเบียนนักเรียนเอง</h2><p style="margin:0 0 16px;color:var(--mu);font-size:14px">ช่องเหมือนหน้ารับสมัคร บังคับแค่ชื่อ เบอร์โทร และรอบเรียน ช่องอื่นเว้นไว้แล้วมาเติมทีหลังได้</p>'+
+    el.innerHTML='<p class="mono" style="margin:0 0 6px;font-size:12px;letter-spacing:.16em;color:var(--ac)">เพิ่มนักเรียน</p><h2 style="font-size:24px;margin-bottom:6px">ลงทะเบียนนักเรียนเอง</h2><p style="margin:0 0 16px;color:var(--mu);font-size:14px">ช่องเหมือนหน้ารับสมัคร บังคับแค่ชื่อ เบอร์โทร อีเมล และรอบเรียน ช่องอื่นเว้นไว้แล้วมาเติมทีหลังได้</p>'+
     '<form id="addF" style="display:flex;flex-direction:column;gap:12px">'+
     '<h3 style="font-size:17px">คอร์สและวันเรียน</h3><label class="lbl">คอร์ส<select id="aCourse">'+COURSE_NAMES.map(function(c){return'<option>'+c+'</option>'}).join('')+'</select></label>'+
     '<label class="lbl" id="aRoundW">รอบเรียน *<select id="aRound"></select></label><label class="lbl" id="aDateW">วันที่เรียน<input id="aDate" type="date"></label>'+
