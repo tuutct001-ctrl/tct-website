@@ -47,7 +47,9 @@
     b.type = 'button'; b.className = 'tct-lang'; b.setAttribute('data-no-tr', '');
     b.textContent = lang === 'en' ? 'ไทย' : 'EN';
     b.setAttribute('aria-label', lang === 'en' ? 'เปลี่ยนเป็นภาษาไทย' : 'Switch to English');
-    b.onclick = function () { save(lang === 'en' ? 'th' : 'en'); var u = location.href.replace(/([?&])lang=(en|th)&?/, '$1').replace(/[?&]$/, ''); location.href = u; };
+    b.onclick = function () { save(lang === 'en' ? 'th' : 'en'); var u = new URL(location.href); u.searchParams.delete('lang');
+      // ที่อยู่ที่มี # (เช่น #group, #perks) เบราว์เซอร์จะไม่โหลดหน้าใหม่ให้เอง จึงต้องสั่งโหลดเอง
+      history.replaceState(null, '', u.href); location.reload(); };
     if (sig && sig.parentNode) sig.parentNode.insertBefore(b, sig); else hdr.firstElementChild.appendChild(b);
     function place() {
       b.style.position = ''; b.style.top = ''; b.style.right = '';
