@@ -14,7 +14,7 @@
   const COURSES = [{ n: 'คลาสกลุ่ม Lv.1+', g: 'Lv.1+' }, { n: 'คลาสกลุ่ม Lv.2+', g: 'Lv.2+' }]
     .concat(R.COURSES.map(c => ({ n: c[1], key: c[0], p: [c[2], c[3]] })), [{ n: 'TCT Clinic' }, { n: 'ยังไม่แน่ใจ ขอคำแนะนำ' }]);
   let CFG = R.parse(null), PAY = R.parsePay(null), ROUNDS = null, USED = {}; // null = กำลังโหลด, USED = รถที่ถูกเช่าแล้ว แยกตามรอบ
-  let S = { bike: 'own', gear: {}, x: 0, xs: [] }, slip = null, slipUrl = '', sentSlip = '', wantRound = '', busy = false;
+  let S = { bike: 'own', gear: {}, x: 0, xs: [] }, slip = null, slipUrl = '', sentSlip = '', pic = null, picUrl = '', sentPic = '', wantRound = '', busy = false;
 
   const course = () => COURSES.find(c => c.n === $('f-course').value) || COURSES[0];
   const roundsOf = g => (ROUNDS || []).filter(r => r.level === g);
@@ -24,6 +24,7 @@
   const setUsed = l => { USED = {}; l.forEach(x => { (USED[x.round_id] = USED[x.round_id] || {})[x.bike] = x.taken; }); };
   const sizes = g => String(g.s || '').split(',').map(x => x.trim()).filter(Boolean);
   const v = i => $(i).value.trim();
+  const wantPic = c => !!(c.g || c.p || c.n === 'TCT Clinic'); // ช่องรูปถ่าย (ไม่บังคับ) ไม่แสดงกับคนที่มาขอคำแนะนำ
   const free = c => !!(c.g || c.p); // คลาสกลุ่มและคอร์สส่วนตัวแถมเสื้อ 1 ตัว
   const shirtOpts = s => '<option value="">เลือกขนาด</option>' + SHIRT.map(x => `<option value="${x[0]}"${x[0] === s ? ' selected' : ''}>${x[0]} (รอบอก ${x[1]} นิ้ว)</option>`).join('');
   const extraSizes = () => SHIRT.map(x => [x[0], S.xs.slice(0, S.x).filter(s => s === x[0]).length]).filter(x => x[1]).map(x => x[0] + ' ×' + x[1]).join(', ');
@@ -95,7 +96,7 @@
     $('rentNote').hidden = !S.bike || S.bike === 'own'; $('noteTx').textContent = CFG.note;
     $('info').innerHTML = r ? (r.start_time ? sp('วันแรกลงทะเบียน ' + String(r.start_time).slice(0, 5) + ' น.') + (r.location ? ' · ' : '') : '') + (r.location ? sp(r.location) : '') + (r.detail ? ' · ' + sp(r.detail) : '')
       : sp(c.g ? (ROUNDS ? 'ยังไม่มีรอบคลาสกลุ่มที่เปิดรับ ทัก LINE เพื่อจองรอบถัดไปได้เลย' : '') : c.p ? 'คอร์สส่วนตัว ทีมงานจะยืนยันวันเรียนกับคุณอีกครั้ง' : 'ทีมงานจะติดต่อกลับเพื่อแจ้งรายละเอียดและราคา');
-    $('wShirt').hidden = !free(c);
+    $('wShirt').hidden = !free(c); $('wPic').hidden = !wantPic(c);
     $('jHint').innerHTML = sp('ซื้อเพิ่มได้ ตัวละ') + ' ' + sp(show(CFG.jp));
     const im = /^https:\/\//.test(CFG.img || '') ? CFG.img : R.JERSEY;
     if ($('jImg').getAttribute('src') !== im) $('jImg').src = im;
@@ -148,15 +149,26 @@
     const im = f && /^image\//.test(f.type); $('slipImg').hidden = !im; if (im) $('slipImg').src = slipUrl = URL.createObjectURL(f);
     $('slipTx').textContent = f ? f.name : 'กดเพื่อเลือกรูปสลิป';
   }
-  function shrink(f) {
+  // ---------- รูปถ่ายนักเรียน (รูปโปรไฟล์และบัตรนักเรียน) เก็บใน bucket ส่วนตัว "photos" ----------
+  let picSeq = 0, picWait = Promise.resolve();
+  function setPic(f) {
+    const n = ++picSeq; pic = null; sentPic = ''; if (picUrl) URL.revokeObjectURL(picUrl); picUrl = ''; $('picImg').hidden = true; $('picTx').textContent = 'กำลังเปิดรูป…';
+    const bad = t => { if (n !== picSeq) return; $('picTx').textContent = 'กดเพื่อเลือกรูปถ่าย'; $('f-pic').value = ''; fail($('f-pic'), t); };
+    if (f.type === 'application/pdf') return bad('ใช้ไฟล์รูป JPG หรือ PNG');
+    picWait = shrink(f, 1200).then(o => {
+      if (n !== picSeq) return; if (o[3] < 300) return bad('รูปเล็กเกินไป เลือกรูปที่ชัดกว่านี้');
+      pic = o; picUrl = URL.createObjectURL(o[0]); $('picImg').src = picUrl; $('picImg').hidden = false; $('picTx').textContent = 'กดเพื่อเปลี่ยนรูป';
+    }, () => bad('เปิดรูปนี้ไม่ได้ ใช้ไฟล์ JPG หรือ PNG'));
+  }
+  function shrink(f, max) {
     if (f.type === 'application/pdf') return f.size <= 5242880 ? Promise.resolve([f, 'pdf', 'application/pdf']) : Promise.reject(new Error('slip'));
     return new Promise((ok, bad) => {
       const u = URL.createObjectURL(f), im = new Image();
       im.onload = () => {
-        const k = Math.min(1, 1800 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+        const k = Math.min(1, (max || 1800) / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
         c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
         const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
-        c.toBlob(b => b ? ok([b, 'jpg', 'image/jpeg']) : bad(new Error('slip')), 'image/jpeg', .85);
+        c.toBlob(b => b ? ok([b, 'jpg', 'image/jpeg', Math.min(im.naturalWidth, im.naturalHeight)]) : bad(new Error('slip')), 'image/jpeg', .85);
       };
       im.onerror = () => { URL.revokeObjectURL(u); bad(new Error('slip')); }; im.src = u;
     });
@@ -168,11 +180,16 @@
   function upload() {
     if (!payNow() || !slip) return Promise.resolve(null);
     if (sentSlip) return Promise.resolve(sentSlip);
-    return shrink(slip).then(([b, ext, type]) => {
-      const path = day(0).replace(/-/g, '') + '-' + uuid() + '.' + ext;
-      return fetch(base + '/storage/v1/object/slips/' + path, { method: 'POST', headers: Object.assign({ 'Content-Type': type }, H), body: b })
-        .then(r => { if (!r.ok) throw new Error('upload'); sentSlip = path; return path; });
-    });
+    return shrink(slip).then(o => put('slips', o)).then(p => sentSlip = p);
+  }
+  function put(bucket, [b, ext, type]) {
+    const path = day(0).replace(/-/g, '') + '-' + uuid() + '.' + ext;
+    return fetch(base + '/storage/v1/object/' + bucket + '/' + path, { method: 'POST', headers: Object.assign({ 'Content-Type': type }, H), body: b })
+      .then(r => { if (!r.ok) throw new Error('upload'); return path; });
+  }
+  function uploadPic() {
+    // รูปถ่ายไม่บังคับ: ถ้าอัปโหลดไม่ผ่านให้ส่งใบสมัครต่อ แล้วแจ้งในหน้าสุดท้าย
+    return picWait.then(() => !pic || !wantPic(course()) ? null : sentPic || put('photos', pic).then(p => sentPic = p)).catch(() => null);
   }
 
   function submit(e) {
@@ -190,8 +207,8 @@
     };
     busy = true; btn.disabled = true; btn.textContent = 'กำลังส่ง...';
     // เช็กจำนวนรถล่าสุดก่อนส่ง ส่วนฐานข้อมูลกันซ้ำอีกชั้นถ้าส่งพร้อมกัน
-    (b && r ? loadUsed() : Promise.resolve()).then(() => { if (b && r && left(b) === 0) throw new Error('bike_full'); return upload(); }).then(path => {
-      data.slip_path = path;
+    (b && r ? loadUsed() : Promise.resolve()).then(() => { if (b && r && left(b) === 0) throw new Error('bike_full'); return Promise.all([upload(), uploadPic()]); }).then(([path, photo]) => {
+      data.slip_path = path; data.photo_path = photo;
       return fetch(base + '/rest/v1/applications', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }, H), body: JSON.stringify(data) });
     }).then(res => { if (!res.ok) return res.text().then(t => { throw new Error(/bike_full/.test(t) ? 'bike_full' : 'save'); }); try { sessionStorage.removeItem(KEY); } catch (x) {} done(data, o); })
       .catch(err => {
@@ -205,7 +222,7 @@
   }
   function done(d, o) {
     $('formWrap').hidden = true; $('bar').hidden = true; $('doneWrap').hidden = false;
-    $('doneWrap').innerHTML = `<div class="done"><h1 tabindex="-1">ได้รับใบสมัครแล้ว</h1><p class="mu">${d.slip_path ? 'ทีมงานจะตรวจสลิปและติดต่อกลับเพื่อยืนยันที่นั่ง' : 'ทีมงานจะติดต่อกลับเพื่อยืนยันวันเรียนและยอดชำระ'}</p><div class="sum"><h2 data-no-tr>${esc(d.full_name)}</h2>${linesHtml(o)}</div><a class="btn btn-gold" href="https://line.me/ti/p/~kn81114">ทัก LINE ทีมงาน</a> <a class="btn btn-line" href="./">กลับหน้าหลัก</a></div>`;
+    $('doneWrap').innerHTML = `<div class="done"><h1 tabindex="-1">ได้รับใบสมัครแล้ว</h1><p class="mu">${d.slip_path ? 'ทีมงานจะตรวจสลิปและติดต่อกลับเพื่อยืนยันที่นั่ง' : 'ทีมงานจะติดต่อกลับเพื่อยืนยันวันเรียนและยอดชำระ'}</p>${pic && wantPic(course()) && !d.photo_path ? '<p class="mu">รูปถ่ายส่งไม่สำเร็จ ส่งให้ทีมงานทาง LINE ได้เลย</p>' : ''}<div class="sum"><h2 data-no-tr>${esc(d.full_name)}</h2>${linesHtml(o)}</div><a class="btn btn-gold" href="https://line.me/ti/p/~kn81114">ทัก LINE ทีมงาน</a> <a class="btn btn-line" href="./">กลับหน้าหลัก</a></div>`;
     scrollTo(0, 0); $('doneWrap').querySelector('h1').focus({ preventScroll: true });
   }
 
@@ -218,6 +235,7 @@
     else if (t.dataset.g) { const id = t.dataset.g; if (t.checked) S.gear[id] = { s: '' }; else delete S.gear[id]; drawPicks(); drawSum(); document.querySelector(`[data-g="${CSS.escape(id)}"]`).focus({ preventScroll: true }); }
     else if (t.dataset.z) { S.gear[t.dataset.z].s = t.value; drawSum(); }
     else if (t.dataset.x) { S.xs[+t.dataset.x] = t.value; drawSum(); }
+    else if (t.id === 'f-pic') { if (t.files[0]) setPic(t.files[0]); }
     else if (t.id === 'f-slip') { if (t.files[0]) setSlip(t.files[0]); }
     else if (t.id === 'f-course' || t.id === 'f-round') draw();
     else if (t.tagName === 'SELECT') drawSum();
