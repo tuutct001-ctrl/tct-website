@@ -13,12 +13,15 @@
 
   const COURSES = [{ n: 'คลาสกลุ่ม Lv.1+', g: 'Lv.1+' }, { n: 'คลาสกลุ่ม Lv.2+', g: 'Lv.2+' }]
     .concat(R.COURSES.map(c => ({ n: c[1], key: c[0], p: [c[2], c[3]] })), [{ n: 'TCT Clinic' }, { n: 'ยังไม่แน่ใจ ขอคำแนะนำ' }]);
-  let CFG = R.parse(null), PAY = R.parsePay(null), ROUNDS = null; // null = กำลังโหลด
+  let CFG = R.parse(null), PAY = R.parsePay(null), ROUNDS = null, USED = {}; // null = กำลังโหลด, USED = รถที่ถูกเช่าแล้ว แยกตามรอบ
   let S = { bike: 'own', gear: {}, x: 0, xs: [] }, slip = null, slipUrl = '', sentSlip = '', wantRound = '', busy = false;
 
   const course = () => COURSES.find(c => c.n === $('f-course').value) || COURSES[0];
   const roundsOf = g => (ROUNDS || []).filter(r => r.level === g);
   const round = () => course().g ? roundsOf(course().g).find(r => String(r.id) === $('f-round').value) : null;
+  // จำนวนรถที่เหลือในรอบที่เลือก (null = ไม่จำกัด) นับเฉพาะคลาสกลุ่ม
+  const left = b => { const r = round(); return !r || b.q == null || b.q === '' ? null : Math.max(0, b.q - ((USED[r.id] || {})[b.id] || 0)); };
+  const setUsed = l => { USED = {}; l.forEach(x => { (USED[x.round_id] = USED[x.round_id] || {})[x.bike] = x.taken; }); };
   const sizes = g => String(g.s || '').split(',').map(x => x.trim()).filter(Boolean);
   const v = i => $(i).value.trim();
   const free = c => !!(c.g || c.p); // คลาสกลุ่มและคอร์สส่วนตัวแถมเสื้อ 1 ตัว
@@ -38,7 +41,8 @@
   function calc() {
     const c = course(), r = round(), b = CFG.bikes.find(x => x.id === S.bike && x.on), L = [];
     L.push({ n: c.n, s: r ? roundText(r) : c.p && b ? 'ราคารวมเช่ารถแล้ว' : '', p: c.g ? (r ? r.price : null) : c.p ? c.p[b ? 1 : 0] : null });
-    if (!b) L.push({ n: 'ใช้รถตัวเอง', p: 0, t: '—' });
+    if (!S.bike) L.push({ n: 'รถที่ใช้เรียน', p: 0, t: 'ยังไม่ได้เลือก' });
+    else if (!b) L.push({ n: 'ใช้รถตัวเอง', p: 0, t: '—' });
     else if (c.p) L.push({ a: 'เช่ารถ', n: b.n, s: 'รวมในราคาคอร์สแล้ว', p: 0, t: 'รวมแล้ว' });
     else L.push({ a: 'เช่ารถ', n: b.n, s: c.g ? 'ราคาคลาสกลุ่ม 2 วัน' : '', p: c.g ? b.p : null });
     CFG.gear.filter(g => g.on && S.gear[g.id]).forEach(g => L.push({ a: 'เช่า', n: g.n, z: S.gear[g.id].s, p: g.p }));
@@ -63,12 +67,15 @@
   }
   function drawPicks() {
     const c = course();
-    if (S.bike !== 'own' && !CFG.bikes.some(b => b.id === S.bike && b.on)) S.bike = 'own';
+    if (S.bike && S.bike !== 'own' && !CFG.bikes.some(b => b.id === S.bike && b.on)) S.bike = 'own';
+    const pick = CFG.bikes.find(b => b.id === S.bike);
+    if (pick && left(pick) === 0) { S.bike = ''; $('f-damage').checked = false; $('bikeMsg').innerHTML = sp(pick.n) + ' ' + sp('เต็มแล้วในรอบนี้ เลือกรถใหม่ก่อนส่งใบสมัคร'); }
+    else if (S.bike) $('bikeMsg').textContent = '';
     $('bikeHint').textContent = c.p ? 'คอร์สเรียนส่วนตัว ราคาแบบเช่ารถรวมค่ารถไว้แล้ว เลือกรุ่นที่อยากใช้ได้เลย'
       : c.g ? 'ราคาเช่ารถด้านล่างเป็นราคาเหมา 2 วัน สำหรับคลาสเรียนกลุ่มเท่านั้น ไม่ใช่ราคาสำหรับคอร์สเรียนส่วนตัว'
         : 'ใช้รถของคุณเอง หรือเลือกรุ่นที่อยากเช่า ทีมงานจะแจ้งค่าเช่าให้ทราบ';
     $('bikes').innerHTML = `<label class="opt"><input type="radio" name="bike" value="own"${S.bike === 'own' ? ' checked' : ''}><b>ใช้รถตัวเอง</b></label>` +
-      CFG.bikes.filter(b => b.on).map(b => `<label class="opt"><input type="radio" name="bike" value="${esc(b.id)}"${S.bike === b.id ? ' checked' : ''}><b>${sp('เช่า')} ${sp(b.n)}</b><span class="num">${c.p ? 'รวมแล้ว' : !c.g ? 'สอบถามราคา' : esc(show(b.p)) + (b.p ? ' <small>/ 2 วัน</small>' : '')}</span></label>`).join('');
+      CFG.bikes.filter(b => b.on).map(b => { const n = left(b); return `<label class="opt${n === 0 ? ' full' : ''}"><input type="radio" name="bike" value="${esc(b.id)}"${S.bike === b.id ? ' checked' : ''}${n === 0 ? ' disabled' : ''}><b>${sp('เช่า')} ${sp(b.n)}${n ? `<small>${sp('เหลือ ' + n + ' คัน')}</small>` : ''}</b><span class="num">${n === 0 ? 'เต็มแล้ว' : c.p ? 'รวมแล้ว' : !c.g ? 'สอบถามราคา' : esc(show(b.p)) + (b.p ? ' <small>/ 2 วัน</small>' : '')}</span></label>`; }).join('');
     const G = CFG.gear.filter(g => g.on); $('gearSec').hidden = !G.length;
     $('gear').innerHTML = G.map(g => {
       const on = S.gear[g.id], z = sizes(g);
@@ -81,11 +88,11 @@
     if ($('wXs').children.length === S.x) return;
     $('wXs').innerHTML = Array.from({ length: S.x }, (_, i) => `<div class="f"><label for="x-${i}">${sp('ตัวที่ ' + (i + 1))} <i class="req">*</i></label><select id="x-${i}" data-x="${i}">${shirtOpts(S.xs[i])}</select></div>`).join('');
   }
-  function payNow() { return !!round() && !calc().ask; }
+  function payNow() { return !!round() && !!S.bike && !calc().ask; }
   function drawSum() {
     const o = calc(), c = course(), r = round(), now = payNow();
     $('lines').innerHTML = linesHtml(o); $('barT').textContent = baht(o.total) + (o.ask ? ' +' : '');
-    $('rentNote').hidden = S.bike === 'own'; $('noteTx').textContent = CFG.note;
+    $('rentNote').hidden = !S.bike || S.bike === 'own'; $('noteTx').textContent = CFG.note;
     $('info').innerHTML = r ? (r.start_time ? sp('วันแรกลงทะเบียน ' + String(r.start_time).slice(0, 5) + ' น.') + (r.location ? ' · ' : '') : '') + (r.location ? sp(r.location) : '') + (r.detail ? ' · ' + sp(r.detail) : '')
       : sp(c.g ? (ROUNDS ? 'ยังไม่มีรอบคลาสกลุ่มที่เปิดรับ ทัก LINE เพื่อจองรอบถัดไปได้เลย' : '') : c.p ? 'คอร์สส่วนตัว ทีมงานจะยืนยันวันเรียนกับคุณอีกครั้ง' : 'ทีมงานจะติดต่อกลับเพื่อแจ้งรายละเอียดและราคา');
     $('wShirt').hidden = !free(c);
@@ -117,7 +124,8 @@
     const c = course(), need = (i, t) => { if (!v(i)) fail($(i), t); };
     if (c.g) { if (!round()) fail($('f-round'), 'ยังไม่มีรอบที่เปิดรับ'); }
     else if (!v('f-date') || v('f-date') < day(1)) fail($('f-date'), 'เลือกวันเรียนตั้งแต่พรุ่งนี้เป็นต้นไป');
-    if (S.bike !== 'own' && !$('f-damage').checked) fail($('f-damage'), 'ต้องรับทราบเงื่อนไขก่อนเช่ารถ');
+    if (!S.bike) fail($('bikes'), 'เลือกรถที่ใช้เรียน');
+    else if (S.bike !== 'own' && !$('f-damage').checked) fail($('f-damage'), 'ต้องรับทราบเงื่อนไขก่อนเช่ารถ');
     document.querySelectorAll('[data-z]').forEach(z => { if (!z.value) fail(z, 'เลือกขนาด'); });
     need('f-nick', 'กรอกชื่อเล่น'); need('f-eng', 'กรอกชื่อภาษาอังกฤษ');
     if (!/^[1-9]\d$/.test(v('f-age'))) fail($('f-age'), 'กรอกอายุเป็นตัวเลข');
@@ -181,11 +189,18 @@
       }
     };
     busy = true; btn.disabled = true; btn.textContent = 'กำลังส่ง...';
-    upload().then(path => {
+    // เช็กจำนวนรถล่าสุดก่อนส่ง ส่วนฐานข้อมูลกันซ้ำอีกชั้นถ้าส่งพร้อมกัน
+    (b && r ? loadUsed() : Promise.resolve()).then(() => { if (b && r && left(b) === 0) throw new Error('bike_full'); return upload(); }).then(path => {
       data.slip_path = path;
       return fetch(base + '/rest/v1/applications', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }, H), body: JSON.stringify(data) });
-    }).then(res => { if (!res.ok) throw new Error('save'); try { sessionStorage.removeItem(KEY); } catch (x) {} done(data, o); })
-      .catch(err => { $('fmsg').textContent = err.message === 'slip' ? 'เปิดไฟล์สลิปไม่ได้ ใช้ไฟล์ JPG, PNG หรือ PDF ไม่เกิน 5 MB' : 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง หรือทัก LINE kn81114 / โทร 096-225-3346 ครับ'; })
+    }).then(res => { if (!res.ok) return res.text().then(t => { throw new Error(/bike_full/.test(t) ? 'bike_full' : 'save'); }); try { sessionStorage.removeItem(KEY); } catch (x) {} done(data, o); })
+      .catch(err => {
+        if (err.message === 'bike_full') {
+          (USED[r.id] = USED[r.id] || {})[b.id] = Math.max(b.q || 0, (USED[r.id] || {})[b.id] || 0); if (b.q == null) b.q = USED[r.id][b.id];
+          draw(); $('bikes').scrollIntoView({ block: 'center' });
+          $('fmsg').textContent = 'รถที่เลือกเพิ่งเต็ม ยังไม่ได้ส่งใบสมัคร เลือกรถใหม่แล้วส่งอีกครั้ง ถ้าโอนเงินแล้วทัก LINE kn81114 ครับ'; $('bikeMsg').textContent = $('fmsg').textContent; return;
+        }
+        $('fmsg').textContent = err.message === 'slip' ? 'เปิดไฟล์สลิปไม่ได้ ใช้ไฟล์ JPG, PNG หรือ PDF ไม่เกิน 5 MB' : 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง หรือทัก LINE kn81114 / โทร 096-225-3346 ครับ'; })
       .then(() => { busy = false; btn.disabled = false; btn.textContent = 'ส่งใบสมัคร'; });
   }
   function done(d, o) {
@@ -199,12 +214,12 @@
   $('form').addEventListener('input', e => {
     const t = e.target, f = t.closest('.bad'); $('fmsg').textContent = '';
     if (f) { f.classList.remove('bad'); const x = f.querySelector('.err'); if (x) x.remove(); }
-    if (t.name === 'bike') { S.bike = t.value; $('f-damage').checked = false; drawSum(); }
+    if (t.name === 'bike') { S.bike = t.value; $('bikeMsg').textContent = ''; $('f-damage').checked = false; drawSum(); }
     else if (t.dataset.g) { const id = t.dataset.g; if (t.checked) S.gear[id] = { s: '' }; else delete S.gear[id]; drawPicks(); drawSum(); document.querySelector(`[data-g="${CSS.escape(id)}"]`).focus({ preventScroll: true }); }
     else if (t.dataset.z) { S.gear[t.dataset.z].s = t.value; drawSum(); }
     else if (t.dataset.x) { S.xs[+t.dataset.x] = t.value; drawSum(); }
     else if (t.id === 'f-slip') { if (t.files[0]) setSlip(t.files[0]); }
-    else if (t.id === 'f-course') draw();
+    else if (t.id === 'f-course' || t.id === 'f-round') draw();
     else if (t.tagName === 'SELECT') drawSum();
     keepDraft();
   });
@@ -225,6 +240,11 @@
   draw();
 
   const t = day(0), get = u => fetch(base + '/rest/v1/' + u, { headers: H }).then(r => { if (!r.ok) throw 0; return r.json(); });
+  const loadUsed = () => fetch(base + '/rest/v1/rpc/bike_taken', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: '{}' })
+    .then(r => { if (!r.ok) throw 0; return r.json(); }).then(setUsed).catch(() => {});
+  // กลับมาจากแอปธนาคาร: เช็กว่ารถที่เลือกยังว่างอยู่
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !busy && $('doneWrap').hidden) loadUsed().then(() => { if (!busy) { drawPicks(); drawSum(); } }); });
+  loadUsed().then(draw);
   Promise.all([
     get('rounds?select=*&visible=eq.true&type=eq.' + encodeURIComponent('คลาสเรียน') + '&start_date=gte.' + t + '&order=start_date'),
     fetch(base + '/rest/v1/rpc/round_taken', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: '{}' }).then(r => r.ok ? r.json() : []).catch(() => [])

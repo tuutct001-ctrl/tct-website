@@ -20,6 +20,11 @@ window.TCT_RENTAL = (function () {
   }
   return {
     JERSEY: 'jersey.jpg',
+    // หารถจากชื่อรุ่นในใบสมัคร (al = ชื่อเดิมก่อนถูกเปลี่ยนชื่อ) ต้องตรงกับ rental_bike_id ในฐานข้อมูล
+    bikeByName: function (bikes, name) {
+      var k = function (x) { return String(x == null ? '' : x).trim().toLowerCase(); }, n = k(name); if (!n) return null;
+      return bikes.find(function (b) { return k(b.n) === n; }) || bikes.find(function (b) { return (b.al || []).some(function (a) { return k(a) === n; }); }) || null;
+    },
     parse: function (raw) { return read(raw, DEF); },
     parsePay: function (raw) { return read(raw, PAY); },
     // ราคาคอร์สส่วนตัวเริ่มต้น [ใช้รถตัวเอง, เช่ารถ TCT] ใช้เมื่อหลังบ้านยังไม่เคยตั้ง price.*

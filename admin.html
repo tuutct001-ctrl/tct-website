@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Chakra+Petch:wght@500;600&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <script src="stages.js?v=7"></script>
-<script src="rental.js?v=1"></script>
+<script src="rental.js?v=2"></script>
 <script src="avengers-data.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -38,7 +38,7 @@ a{color:var(--ac)}
 th{padding:12px 16px;font-weight:500;text-align:left}
 td{padding:14px 16px}
 .rrow{display:grid;gap:10px;align-items:end;padding:12px 0;border-top:1px solid var(--line);grid-template-columns:minmax(0,1.3fr) 130px minmax(0,1.2fr) auto auto auto}
-.rrow.bk{grid-template-columns:minmax(0,1fr) 130px auto auto auto}
+.rrow.bk{grid-template-columns:minmax(0,1fr) 130px 110px auto auto auto}
 .rsw{display:flex;align-items:center;gap:8px;min-height:44px;white-space:nowrap}.rsw input{width:20px;height:20px;accent-color:var(--ac)}
 #cohBar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-bottom:14px;padding:14px 18px;background:rgba(227,197,101,.08);border:1px solid var(--ac);border-radius:14px}
 #cohBar .chk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;cursor:pointer}#cohBar .chk input{width:20px;height:20px;accent-color:var(--ac)}
@@ -70,7 +70,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
 #osheet h1{font-size:20pt;line-height:1.2}#osheet small{display:block;font-size:9pt}#osheet .ot{display:flex;justify-content:space-between;gap:6mm;border-bottom:.4mm solid #000;padding-bottom:2.5mm}#osheet .cd{font-family:'Chakra Petch',sans-serif;font-size:20pt;line-height:1.15;white-space:nowrap}
 #osheet .oc{display:grid;grid-template-columns:1fr 1fr;gap:6mm;margin:3mm 0}#osheet table{width:99.8%;border-collapse:collapse;line-height:1.3}#osheet th,#osheet td{border:.25mm solid #444;padding:.3em .6em;font-weight:inherit}#osheet th{font-weight:600}#osheet .r{text-align:right}
 #osheet .to{flex:1;border:.7mm solid #000;border-radius:2mm;padding:4mm 6mm;font-size:16pt;line-height:1.4;overflow:hidden}#osheet .nm{display:block;font-size:23pt;line-height:1.25}#osheet .zip{font-family:'Chakra Petch',sans-serif;font-size:27pt;font-weight:600;letter-spacing:.12em;line-height:1.3}#osheet .in{font-size:10.5pt}
-@media(max-width:820px){.rrow,.rrow.bk{grid-template-columns:repeat(2,minmax(0,1fr))}.rrow .fw,.rrow .rsw{grid-column:1/-1}}
+@media(max-width:820px){.rrow,.rrow.bk{grid-template-columns:repeat(2,minmax(0,1fr))}.rrow .fw,.rrow.bk>.lbl:first-child,.rrow .rsw{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -204,7 +204,8 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     <h2 style="font-size:22px">ค่าเช่าและหน้ารับสมัคร</h2>
     <p style="margin:4px 0 20px;color:var(--mu);font-size:14px">แก้แล้วกดบันทึก หน้ารับสมัครจะใช้ข้อมูลใหม่ทันที ช่องราคาที่เว้นว่างจะแสดงคำว่า "สอบถามราคา" · <a href="register.html" target="_blank" rel="noopener">เปิดหน้ารับสมัคร ↗</a></p>
     <form id="rentForm" style="display:flex;flex-direction:column;gap:20px">
-      <section class="tcard"><h3 style="font-size:19px">รถให้เช่า</h3><p style="margin:0;color:var(--mu);font-size:14px">ราคาเหมา 2 วัน สำหรับคลาสเรียนกลุ่มเท่านั้น คอร์สเรียนส่วนตัวใช้ราคา "เช่ารถ TCT" ในแท็บรูปและราคา</p><div id="rtB"></div><div><button type="button" class="btn" id="rtAddB">+ เพิ่มรถ</button></div></section>
+      <section class="tcard"><h3 style="font-size:19px">รถให้เช่า</h3><p style="margin:0;color:var(--mu);font-size:14px">ราคาเหมา 2 วัน สำหรับคลาสเรียนกลุ่มเท่านั้น คอร์สเรียนส่วนตัวใช้ราคา "เช่ารถ TCT" ในแท็บรูปและราคา</p><p style="margin:0;color:var(--mu);font-size:14px">จำนวน = รถรุ่นนั้นที่มีให้เช่าในแต่ละรุ่นเรียน เมื่อมีคนเช่าครบ หน้ารับสมัครจะปิดรถคันนั้นเฉพาะรุ่นเรียนนั้นให้เอง ใบสมัครที่ยกเลิกจะคืนรถให้</p><div id="rtB"></div><div><button type="button" class="btn" id="rtAddB">+ เพิ่มรถ</button></div></section>
+      <section class="tcard"><h3 style="font-size:19px">รถที่ถูกเช่าแล้วในแต่ละรุ่นเรียน</h3><div id="rtUse"></div></section>
       <section class="tcard"><h3 style="font-size:19px">อุปกรณ์ให้เช่า</h3><p style="margin:0;color:var(--mu);font-size:14px">ราคาต่อคอร์ส ช่องขนาดให้คั่นด้วยเครื่องหมาย , ถ้าไม่มีขนาดให้เว้นว่าง</p><div id="rtG"></div><div><button type="button" class="btn" id="rtAddG">+ เพิ่มอุปกรณ์</button></div></section>
       <section class="tcard"><h3 style="font-size:19px">เสื้อนักเรียน</h3><p style="margin:0;color:var(--mu);font-size:14px">รูปที่ขึ้นในหน้ารับสมัคร แนะนำรูปแนวนอน เห็นด้านหน้าและด้านหลัง ระบบย่อขนาดให้เอง</p>
         <img id="rtImg" alt="รูปเสื้อที่ใช้อยู่" style="display:block;width:100%;max-width:420px;border-radius:14px">
@@ -438,7 +439,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
   // ---------- applications ----------
   function render(){
     var unseen=list.filter(function(r){return!r.seen}).length;
-    $('newCount').textContent=unseen;document.title=(unseen?'('+unseen+') ':'')+'หลังบ้าน TCT';
+    renderUse();$('newCount').textContent=unseen;document.title=(unseen?'('+unseen+') ':'')+'หลังบ้าน TCT';
     renderCohort();
     var inR=list.filter(function(r){return !cohort||r.round_id===cohort});
     var counts={'ทั้งหมด':inR.length};STATUSES.forEach(function(s){counts[s]=inR.filter(function(r){return r.status===s}).length});
@@ -531,6 +532,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     if(v('sPhone').length<6){msg.textContent='กรุณาใส่เบอร์โทรให้ครบ';return}
     var patch={full_name:v('sName'),phone:v('sPhone'),line_id:v('sLine')||null,bike_option:bike||null,bike_model:(bike==='เช่ารถ TCT'?v('sModel'):own)||null,
       details:Object.assign({},current.details||{},{title:v('sTitle'),eng:v('sEng').toUpperCase(),nick:v('sNick'),age:v('sAge')?+v('sAge'):null,own:own,shirt:v('sShirt')})};
+    if(!bikeOk(current,patch))return;
     msg.textContent='กำลังบันทึก...';btn.disabled=true;
     (sb?sb.from('applications').update(patch).eq('id',id).select('id'):Promise.resolve({data:[1]})).then(function(res){if(res.error)throw res.error;if(!res.data||!res.data.length)throw new Error('ไม่มีสิทธิ์แก้ใบสมัครนี้');
       upd(id,patch);render();if(current&&current.id===id){var keep=['st','note','code','rd','pd'].map(function(k){return[k,$(k)&&$(k).value]});renderDetail();keep.forEach(function(k){if($(k[0])&&k[1]!=null)$(k[0]).value=k[1]});if($('rd'))$('rd').onchange();detailDirty=true}note('บันทึกข้อมูลผู้เรียนแล้ว ✓')}).catch(function(e){btn.disabled=false;msg.textContent='บันทึกไม่สำเร็จ: '+(e.message||e)})}
@@ -567,6 +569,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
       var d=new Date(),stamp=d.getDate()+' '+TM[d.getMonth()]+' '+d.getFullYear();
       patch.admin_note=((patch.admin_note?patch.admin_note+'\n':'')+'['+stamp+'] เปลี่ยนวันเรียน: '+whenText(current.round_id,current.preferred_date)+' → '+whenText(rid,nd));
     }
+    if(!bikeOk(current,patch))return;
     var cv=$('code')?$('code').value.trim().toUpperCase():'';if(cv!==(current.student_code||'')){
       if(current.student_code&&!cv&&!confirm('ลบรหัสนักเรียน '+current.student_code+' ออกจากใบสมัครนี้?'))return;
       if(cv&&list.some(function(a){return a.id!==id&&a.student_code===cv})){$('saveMsg').textContent='รหัส '+cv+' มีนักเรียนคนอื่นใช้แล้ว';return}
@@ -654,7 +657,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
 
   // ---------- data ----------
   function load(){if(!DEMO&&canOrders())loadOrders().catch(function(){});if(isPartner())return Promise.resolve();
-    if(!DEMO&&!canApps())return Promise.all([sb.from('rounds').select('*').order('start_date'),sb.rpc('round_taken')]).then(function(res){if(res[0].error)throw res[0].error;rounds=res[0].data;TAKEN={};(res[1].data||[]).forEach(function(x){TAKEN[x.round_id]=x.taken});renderRounds()});
+    if(!DEMO&&!canApps())return Promise.all([sb.from('rounds').select('*').order('start_date'),sb.rpc('round_taken'),sb.rpc('bike_taken')]).then(function(res){if(res[0].error)throw res[0].error;rounds=res[0].data;TAKEN={};(res[1].data||[]).forEach(function(x){TAKEN[x.round_id]=x.taken});BUSED={};(res[2].data||[]).forEach(function(x){(BUSED[x.round_id]=BUSED[x.round_id]||{})[x.bike]=x.taken});renderUse();renderRounds()});
     return Promise.all([sb.from('applications').select('*').order('created_at',{ascending:false}).limit(2000),sb.from('rounds').select('*').order('start_date')]).then(function(res){if(res[0].error)throw res[0].error;list=res[0].data;rounds=res[1].error?[]:res[1].data;render();renderRounds();if(current&&!detailDirty)open(current.id)})}
   $('stats').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(b){filter=b.getAttribute('data-f');render()}});
   $('rows').addEventListener('click',function(e){var tr=e.target.closest('tr[data-id]');if(tr)open(+tr.getAttribute('data-id'))});
@@ -668,14 +671,30 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
   function rentPrice(v){v=String(v==null?'':v).replace(/[,\s฿]/g,'');return v===''?null:/^\d{1,7}$/.test(v)?+v:NaN}
   function rentRow(k,o,i,n){var bk=k==='bikes';
     return '<div class="rrow'+(bk?' bk':'')+'" data-k="'+k+'" data-i="'+i+'"><label class="lbl'+(bk?'':' fw')+'">'+(bk?'รุ่นรถ':'อุปกรณ์')+'<input data-f="n" maxlength="60" value="'+esc(o.n)+'"></label><label class="lbl">ราคา (บาท)<input data-f="p" inputmode="numeric" placeholder="สอบถามราคา" value="'+(o.p==null?'':esc(o.p))+'"></label>'
-      +(bk?'':'<label class="lbl">ขนาดที่มี<input data-f="s" maxlength="120" value="'+esc(o.s)+'"></label>')
+      +(bk?'<label class="lbl">จำนวน (คัน)<input data-f="q" inputmode="numeric" placeholder="ไม่จำกัด" value="'+(o.q==null?'':esc(o.q))+'"></label>':'<label class="lbl">ขนาดที่มี<input data-f="s" maxlength="120" value="'+esc(o.s)+'"></label>')
       +'<label class="rsw"><input type="checkbox" data-f="on"'+(o.on?' checked':'')+'>เปิดให้เช่า</label><button type="button" class="btn" data-up aria-label="เลื่อนขึ้น"'+(i?'':' disabled')+'>↑</button><button type="button" class="btn danger" data-del>ลบ</button></div>'}
   function drawRent(){['bikes','gear'].forEach(function(k){$(k==='bikes'?'rtB':'rtG').innerHTML=rent[k].map(function(o,i){return rentRow(k,o,i)}).join('')});
     $('rtImg').src=rentImg?rentImg.url:(rent.img||TCT_RENTAL.JERSEY);$('rtImgReset').classList.toggle('hide',!rentImg&&!rent.img)}
   function readRent(){Array.prototype.forEach.call($('rentForm').querySelectorAll('.rrow'),function(el){var o=rent[el.getAttribute('data-k')][+el.getAttribute('data-i')];
       Array.prototype.forEach.call(el.querySelectorAll('[data-f]'),function(x){var f=x.getAttribute('data-f');o[f]=f==='on'?x.checked:x.value.trim()})})}
   function renderRent(){rent=TCT_RENTAL.parse(site.rental);rentImg=null;var p=TCT_RENTAL.parsePay(site.pay);drawRent();
-    $('rtJp').value=rent.jp==null?'':rent.jp;$('rtNote').value=rent.note||'';$('rtBank').value=p.bank;$('rtNo').value=p.no;$('rtOwner').value=p.owner;$('rtPay').classList.toggle('hide',!canApps());$('rtMsg').textContent=''}
+    $('rtJp').value=rent.jp==null?'':rent.jp;$('rtNote').value=rent.note||'';$('rtBank').value=p.bank;$('rtNo').value=p.no;$('rtOwner').value=p.owner;$('rtPay').classList.toggle('hide',!canApps());$('rtMsg').textContent='';renderUse()}
+  // ---------- จำนวนรถเช่าแยกตามรุ่นเรียน ----------
+  var BUSED=null;
+  function rentBikes(){return TCT_RENTAL.parse(site&&site.rental).bikes}
+  function bikeUse(rid,bid,except){if(BUSED)return(BUSED[rid]||{})[bid]||0;var B=rentBikes();return list.filter(function(a){if(a.round_id!==rid||a.id===except||a.status==='ยกเลิก'||a.bike_option!=='เช่ารถ TCT')return false;var b=TCT_RENTAL.bikeByName(B,a.bike_model);return !!b&&b.id===bid}).length}
+  // แอดมินใส่เกินจำนวนได้ แต่ต้องยืนยันก่อน
+  function bikeOk(r,patch){var n=Object.assign({},r,patch);if(!n.round_id||n.status==='ยกเลิก'||n.bike_option!=='เช่ารถ TCT')return true;
+    if(n.round_id===r.round_id&&n.bike_option===r.bike_option&&n.bike_model===r.bike_model&&r.status!=='ยกเลิก')return true;
+    var b=TCT_RENTAL.bikeByName(rentBikes(),n.bike_model);if(!b||b.q==null)return true;var u=bikeUse(n.round_id,b.id,r.id);
+    return u<b.q||confirm(b.n+' ในรุ่นเรียนนี้มี '+b.q+' คัน ถูกเช่าแล้ว '+u+' คัน ยังต้องการบันทึกไหม?')}
+  function renderUse(){var el=$('rtUse');if(!el||!site)return;var t=todayIso(),B=rentBikes();
+    var h=rounds.filter(function(x){return x.type==='คลาสเรียน'&&(x.end_date||x.start_date)>=t}).sort(function(a,b){return a.start_date<b.start_date?-1:1}).map(function(x){
+      var c=B.map(function(b){var u=bikeUse(x.id,b.id),full=b.q!=null&&u>=b.q;return u||full?'<span class="pill" style="border:1px solid '+(full?'var(--ac)':'var(--line)')+';color:'+(full?'var(--ac)':'var(--tx)')+'">'+esc(b.n)+' '+u+(b.q!=null?'/'+b.q:' คัน')+(full?' เต็ม':'')+'</span>':''}).filter(Boolean).join(' ');
+      var no=BUSED?0:list.filter(function(a){return a.round_id===x.id&&a.status!=='ยกเลิก'&&a.bike_option==='เช่ารถ TCT'&&!TCT_RENTAL.bikeByName(B,a.bike_model)}).length;
+      if(no)c+=' <span style="color:#F0A27A;font-size:14px">เช่ารถแต่ยังไม่ระบุรุ่นรถ '+no+' คน (ยังไม่ถูกนับ)</span>';
+      return '<div style="padding:12px 0;border-top:1px solid var(--line)"><div style="margin-bottom:6px"><b>'+esc(cohLabel(x))+'</b> <span style="color:var(--mu);font-size:14px">'+esc(range(x.start_date,x.end_date))+'</span></div><div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">'+(c||'<span style="color:var(--mu);font-size:14px">ยังไม่มีคนเช่ารถ</span>')+'</div></div>'}).join('');
+    el.innerHTML=h||'<p style="margin:0;color:var(--mu)">ยังไม่มีรุ่นเรียนที่กำลังจะมาถึง</p>'}
   function rentDirty(t){$('rtMsg').textContent=t||'มีการแก้ไขที่ยังไม่บันทึก'}
   $('rentForm').addEventListener('input',function(){rentDirty()});
   $('rentForm').addEventListener('click',function(e){var b=e.target.closest('[data-up],[data-del]');if(!b)return;readRent();var el=b.closest('.rrow'),L=rent[el.getAttribute('data-k')],i=+el.getAttribute('data-i');
@@ -686,6 +705,10 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
   $('rtImgReset').onclick=function(){readRent();rentImg=null;rent.img='';drawRent();rentDirty('กลับไปใช้รูปเดิม กดบันทึกเพื่อยืนยัน')};
   $('rentForm').onsubmit=function(e){e.preventDefault();readRent();var N=JSON.parse(JSON.stringify(rent)),bad='';
     ['bikes','gear'].forEach(function(k){N[k].forEach(function(o){if(!o.n)bad=bad||'ใส่ชื่อรถและอุปกรณ์ให้ครบทุกช่อง';o.p=rentPrice(o.p);if(o.p!==o.p)bad=bad||'ราคา "'+o.n+'" ต้องเป็นตัวเลข'})});
+    var was=TCT_RENTAL.parse(site.rental).bikes,seenN={};N.bikes.forEach(function(o){var q=rentPrice(o.q);o.q=q;if(q!==q||q>999)bad=bad||'จำนวน "'+o.n+'" ต้องเป็นตัวเลขไม่เกิน 999';
+      var k=o.n.toLowerCase();if(k&&seenN[k])bad=bad||'มีรถชื่อ "'+o.n+'" ซ้ำกัน ให้รวมเป็นรายการเดียวแล้วใส่จำนวน';seenN[k]=1;
+      // เปลี่ยนชื่อรถ: จำชื่อเดิมไว้ เพื่อให้ใบสมัครเก่ายังถูกนับ
+      var p=was.find(function(b){return b.id===o.id});if(p&&p.n!==o.n)o.al=(o.al||[]).filter(function(a){return a!==o.n}).concat(p.n)});
     N.jp=rentPrice($('rtJp').value);if(N.jp!==N.jp)bad=bad||'ราคาเสื้อต้องเป็นตัวเลข';N.note=$('rtNote').value.trim();
     var pay={bank:$('rtBank').value.trim(),no:$('rtNo').value.trim(),owner:$('rtOwner').value.trim()};
     if(canApps()&&(!pay.bank||pay.no.replace(/\D/g,'').length<8||!pay.owner))bad=bad||'กรอกบัญชีรับโอนให้ครบ';
