@@ -125,6 +125,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
       <button class="tab" role="tab" id="tabContact" aria-selected="false">ช่องทางติดต่อ</button>
       <button class="tab" role="tab" id="tabTeam" aria-selected="false">ทีมงาน</button>
     </nav>
+    <div id="actBar" class="hide" style="background:var(--ac);color:#14130F"><div style="max-width:1400px;margin:0 auto;padding:6px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px"><span>กำลังดูแลแทน <b id="actName"></b></span><button type="button" class="btn" id="actExit" style="background:#14130F;color:var(--tx);min-height:40px;white-space:nowrap">ออกจากร้านนี้</button></div></div>
   </header>
 
   <!-- APPLICATIONS VIEW -->
@@ -236,7 +237,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
   <div id="viewShop" class="hide" style="max-width:1400px;margin:0 auto;padding:24px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
     <section style="flex:1 1 640px;min-width:0">
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:16px">
-        <div><h2 style="font-size:22px">สินค้า TCT</h2><p style="margin:2px 0 0;color:var(--mu);font-size:14px">สินค้าที่ติ๊ก "แสดงบนเว็บ" จะขึ้นที่หน้า "สินค้า" ทันทีที่บันทึก</p></div>
+        <div><h2 id="pTitle" style="font-size:22px">สินค้า TCT</h2><p id="pQuota" class="hide" style="margin:2px 0 0"></p><p style="margin:2px 0 0;color:var(--mu);font-size:14px">สินค้าที่ติ๊ก "แสดงบนเว็บ" จะขึ้นที่หน้า "สินค้า" ทันทีที่บันทึก</p></div>
         <span style="flex:1"></span>
         <a href="shop.html" target="_blank" rel="noopener" class="btn" style="text-decoration:none;color:var(--tx)">ดูหน้าสินค้า ↗</a>
         <button id="addProd" class="btn pri">+ เพิ่มสินค้า</button>
@@ -763,28 +764,37 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     saveSetting(rows).then(function(){$('sPriceMsg').textContent='บันทึกแล้ว · หน้าเว็บอัปเดตเมื่อรีเฟรช';renderSite()}).catch(function(err){$('sPriceMsg').textContent='บันทึกไม่สำเร็จ: '+(err.message||err)})};
 
   // ---------- ร้านค้า: สินค้า (ตาราง products), คำสั่งซื้อ (orders), ตั้งค่าร้าน (shops) ----------
-  var shops=[],shopCfg=[],prods=null,curProd=null,prodBusy='',orders=[],oFilter='',oShop='',oPick={},curOrd=null,oDirty=false;
+  var actShop='',shops=[],shopCfg=[],prods=null,curProd=null,prodBusy='',orders=[],oFilter='',oShop='',oPick={},curOrd=null,oDirty=false;
   var OST=['รอตรวจสลิป','เตรียมส่ง','ส่งแล้ว','ยกเลิก'],OSC={'รอตรวจสลิป':['#E3C565','rgba(227,197,101,.14)'],'เตรียมส่ง':['#9CC3E6','rgba(156,195,230,.14)'],'ส่งแล้ว':['#9FD4A8','rgba(127,191,142,.14)'],'ยกเลิก':['#A8A29A','rgba(168,162,154,.14)']};
   function isPartner(){return ME.role==='partner'}
+  function limShop(){return isPartner()?ME.shop_id:actShop}
+  function quota(id){var s=shops.find(function(x){return x.id===id});return s&&s.max_products!=null?s.max_products:1}
+  // เจ้าของและแอดมินเข้าดูแลแทนร้าน: เห็นเหมือนพาร์ทเนอร์ แต่ยังใช้สิทธิ์ของตัวเอง
+  function actAs(id){actShop=oShop=id;oFilter='';oPick={};$('oq').value='';$('oWarn').textContent='';curProd=null;prods=null;openOrd(null);
+    $('pDetail').innerHTML='<p style="margin:0;color:var(--mu)">เลือกสินค้าทางซ้ายเพื่อแก้ไข หรือกด "+ เพิ่มสินค้า"</p>';
+    $('actBar').classList.toggle('hide',!id);$('actName').textContent=id?shopName(id):'';
+    ['tabApps','tabRounds','tabSite','tabRent','tabStages','tabAv','tabContact','tabTeam','pOrderForm'].forEach(function(x){$(x).classList.toggle('hide',!!id)});showTab(id?'orders':'shops');scrollTo(0,0)}
   function canOrders(){return canApps()||isPartner()}
   function safeUrl(u){u=String(u||'').trim();return /^(https:\/\/|tel:|mailto:)/i.test(u)?u:''}
   function baht(n){return '฿'+Number(n).toLocaleString('en-US')}
   function ask(p){return p.then(function(r){if(r.error)throw r.error;return r.data})}
   function shopName(id){var s=shops.find(function(x){return x.id===id});return s?s.name:id}
   function cleanList(s){return s.split(/[,\n]/).map(function(x){return x.trim()}).filter(Boolean).join(', ')}
-  function loadShops(){if(DEMO)return Promise.resolve();return ask(sb.from('shops').select('id,prefix,name,img,open,sort,ship,bank,bank_no,bank_owner').order('sort').order('id')).then(function(d){shops=d;if(isPartner())shops=d.filter(function(x){return x.id===ME.shop_id})})}
-  function loadProds(cb){Promise.all([loadShops(),DEMO?[]:ask(sb.from('products').select('*').order('sort').order('id'))]).then(function(r){prods=r[1].filter(function(p){return !isPartner()||p.shop_id===ME.shop_id});if(curProd)curProd=prods.find(function(p){return p.id===curProd.id})||null;(cb||renderShop)()}).catch(function(e){note('โหลดสินค้าไม่ได้: '+(e.message||e))})}
+  function loadShops(){if(DEMO)return Promise.resolve();return ask(sb.from('shops').select('id,prefix,name,img,open,sort,ship,bank,bank_no,bank_owner,max_products').order('sort').order('id')).then(function(d){shops=d;if(isPartner())shops=d.filter(function(x){return x.id===ME.shop_id})})}
+  function loadProds(cb){Promise.all([loadShops(),DEMO?[]:ask(sb.from('products').select('*').order('sort').order('id'))]).then(function(r){prods=r[1].filter(function(p){var l=limShop();return !l||p.shop_id===l});if(curProd)curProd=prods.find(function(p){return p.id===curProd.id})||null;(cb||renderShop)()}).catch(function(e){note('โหลดสินค้าไม่ได้: '+(e.message||e))})}
   function money(p){return p.price>0?(p.price_note?p.price_note+' ':'')+baht(p.price)+(p.ship_incl?' รวมส่ง':''):(p.price_note||'สอบถามราคา')}
   function dropImg(u){var i=String(u||'').indexOf('/storage/v1/object/public/site/');if(i>0)sb.storage.from('site').remove([decodeURIComponent(u.slice(i+31))]).catch(function(){})}
   function putImg(f,shop,name,w){return shrink(f,w).then(function(b){var path='shop/'+shop+'/'+name+'-'+Date.now()+(b.type==='image/webp'?'.webp':'.jpg');
     return ask(sb.storage.from('site').upload(path,b,{contentType:b.type,cacheControl:'31536000',upsert:false})).then(function(){return sb.storage.from('site').getPublicUrl(path).data.publicUrl})})}
-  function renderShop(){var L=prods||[];if(site)$('pOrder').value=site['shop.order']||'';
+  function renderShop(){var L=prods||[],lim=limShop();$('pTitle').textContent=lim?'สินค้าของ'+(/^ร้าน/.test(shopName(lim))?'':'ร้าน ')+shopName(lim):'สินค้าทุกร้าน';
+    $('pQuota').classList.toggle('hide',!lim||lim==='tct');$('pQuota').textContent='ร้านลงสินค้าได้ '+quota(lim)+' รายการ ตอนนี้มี '+L.length+(isPartner()?'':' (ปรับได้ที่แท็บตั้งค่าร้าน)');
+    if(site)$('pOrder').value=site['shop.order']||'';
     $('pEmpty').classList.toggle('hide',L.length>0);
     $('pRows').innerHTML=L.map(function(p,i){return '<tr data-i="'+i+'" tabindex="0" style="border-top:1px solid var(--line);cursor:pointer'+(curProd===p?';background:var(--s2)':'')+'">'
       +'<td style="width:64px"><img src="'+esc(safeUrl(p.img)||'logo.png')+'" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:8px;display:block"></td>'
       +'<td style="font-weight:500">'+esc(p.name)+(p.status?' <span class="pill" style="background:rgba(227,197,101,.14);color:var(--ac)">'+esc(p.status)+'</span>':'')+'</td>'
       +'<td style="color:var(--mu)">'+esc(p.brand?'แบรนด์ '+p.brand:shopName(p.shop_id))+'</td>'
-      +'<td class="mono">'+esc(money(p))+'</td><td>'+(p.show?'แสดง':'<span style="color:var(--mu)">ซ่อน</span>')+'</td>'
+      +'<td class="mono">'+esc(money(p))+'</td><td><label class="rsw" style="cursor:pointer"><input type="checkbox" data-tg="'+i+'"'+(p.show?' checked':'')+' aria-label="แสดง '+esc(p.name)+' บนเว็บ"><span'+(p.show?'>แสดง':' style="color:var(--mu)">ซ่อน')+'</span></label></td>'
       +'<td style="white-space:nowrap"><button class="btn" type="button" data-mv="-1" data-i="'+i+'" aria-label="เลื่อนขึ้น" style="padding:4px 10px"'+(i?'':' disabled')+'>↑</button> <button class="btn" type="button" data-mv="1" data-i="'+i+'" aria-label="เลื่อนลง" style="padding:4px 10px"'+(i<L.length-1?'':' disabled')+'>↓</button></td></tr>'}).join('')}
   function imgSlot(p,k,n){var u=safeUrl(p[k]),busy=prodBusy===k;
     return '<div style="display:flex;flex-direction:column;gap:8px"><div style="position:relative;aspect-ratio:1/1;background:#000;border-radius:14px;overflow:hidden"><img src="'+esc(u||'logo.png')+'" alt="" style="width:100%;height:100%;object-fit:'+(u?'cover':'contain')+';opacity:'+(busy?'.35':u?'1':'.35')+'">'+(busy?'<span style="position:absolute;inset:0;display:grid;place-items:center;font-weight:600">กำลังอัปโหลด…</span>':'')+'</div>'
@@ -826,8 +836,12 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
       ask(sb.from('products').delete().eq('id',t.id)).then(function(){dropImg(t.img);dropImg(t.img2);curProd=null;$('pDetail').innerHTML='<p style="margin:0;color:var(--mu)">ลบแล้ว เลือกสินค้าทางซ้ายเพื่อแก้ไข</p>';loadProds()}).catch(function(err){note('ลบไม่สำเร็จ: '+(err.message||err))})})};
     if($('pCancel'))$('pCancel').onclick=function(){curProd=null;renderShop();$('pDetail').innerHTML='<p style="margin:0;color:var(--mu)">เลือกสินค้าทางซ้ายเพื่อแก้ไข หรือกด "+ เพิ่มสินค้า"</p>'}}
   function readProd(p){var v=function(id){return $(id).value.trim()};return{name:v('pName'),shop_id:$('pShop')?v('pShop'):p.shop_id,brand:$('pBrand')?v('pBrand'):(p.brand||''),price:+v('pPrice').replace(/[^\d]/g,'')||null,price_note:v('pNote'),ship_incl:$('pShip').checked,sizes:cleanList(v('pSizes')),colors:cleanList(v('pColors')),descr:v('pDesc'),student:v('pStu'),status:v('pStatus'),show:$('pShow').value==='1',url:v('pUrl')}}
-  $('addProd').onclick=function(){loadProds(function(){prodForm({show:true,shop_id:isPartner()?ME.shop_id:'tct'})})};
-  $('pRows').addEventListener('click',function(e){var L=prods||[],mv=e.target.closest('[data-mv]');
+  $('addProd').onclick=function(){loadProds(function(){if(isPartner()&&prods.length>=quota(ME.shop_id))return quotaFull();prodForm({show:true,shop_id:limShop()||'tct'})})};
+  function quotaFull(){curProd=null;renderShop();$('pDetail').innerHTML='<h3 style="font-size:19px;margin-bottom:8px">ลงสินค้าครบจำนวนแล้ว</h3><p style="margin:0 0 16px;color:var(--mu)">ร้านนี้ลงสินค้าได้ '+quota(ME.shop_id)+' รายการ แก้ไขหรือเปลี่ยนสินค้าเดิมได้ตามปกติ ถ้าต้องการลงเพิ่ม ติดต่อผู้ดูแลระบบ</p><div style="display:flex;flex-wrap:wrap;gap:8px"><a class="btn pri" style="text-decoration:none" href="https://line.me/ti/p/~kn81114" target="_blank" rel="noopener">ทัก LINE kn81114</a><a class="btn" style="text-decoration:none;color:var(--tx)" href="tel:0962253346">โทร 096-225-3346</a></div>';if(window.innerWidth<900)$('pDetail').scrollIntoView({behavior:'smooth',block:'center'})}
+  $('pRows').addEventListener('change',function(e){var i=e.target.getAttribute('data-tg');if(i===null)return;var p=prods[+i],v=e.target.checked;e.target.disabled=true;
+    ask(sb.from('products').update({show:v}).eq('id',p.id).select()).then(function(d){if(!d.length)throw new Error('ไม่มีสิทธิ์แก้สินค้านี้');p.show=v;if(curProd===p&&$('pShow'))$('pShow').value=v?'1':'0';note((v?'แสดง "':'ซ่อน "')+p.name+(v?'" บนเว็บแล้ว':'" จากเว็บแล้ว'))})
+      .catch(function(err){note('เปลี่ยนไม่สำเร็จ: '+(err.message||err))}).then(function(){renderShop();var x=$('pRows').querySelector('[data-tg="'+i+'"]');if(x)x.focus()})});
+  $('pRows').addEventListener('click',function(e){if(e.target.closest('label'))return;var L=prods||[],mv=e.target.closest('[data-mv]');
     if(mv){var i=+mv.getAttribute('data-i'),j=i+(+mv.getAttribute('data-mv'));if(j<0||j>=L.length)return;var t=L[i];L[i]=L[j];L[j]=t;renderShop();
       Promise.all(L.map(function(p,n){var s=(n+1)*10;if(p.sort===s)return null;p.sort=s;return ask(sb.from('products').update({sort:s}).eq('id',p.id))})).catch(function(err){note('เลื่อนลำดับไม่สำเร็จ: '+(err.message||err));loadProds()});return}
     var tr=e.target.closest('tr[data-i]');if(tr&&!prodBusy){var p=L[+tr.getAttribute('data-i')];prodForm(Object.assign({_ref:p},p))}});
@@ -842,15 +856,15 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
   function oVis(){var q=$('oq').value.trim().toLowerCase();return oIn().filter(function(o){return(!oFilter||o.status===oFilter)&&(!q||[o.code,o.name,o.phone,o.line_id,o.tracking].join(' ').toLowerCase().indexOf(q)>-1)})}
   function oItems(o){return(o.items||[]).map(function(i){return i.n+(i.c?' สี'+i.c:'')+(i.z?' '+i.z:'')+' × '+i.q}).join(', ')}
   function renderOrders(){
-    var wait=orders.filter(function(o){return o.status===OST[0]}).length;$('tabOrders').textContent='คำสั่งซื้อ'+(wait?' ('+wait+')':'');
+    var wait=orders.filter(function(o){return o.status===OST[0]&&(!actShop||o.shop_id===actShop)}).length;$('tabOrders').textContent='คำสั่งซื้อ'+(wait?' ('+wait+')':'');
     var V=oVis(),ids={};V.forEach(function(o){if(oPick[o.id])ids[o.id]=1});oPick=ids;var n=Object.keys(ids).length;
-    $('oShop').classList.toggle('hide',shops.length<2);
-    var h='<option value="">ทุกร้าน</option>'+shops.map(function(s){return '<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>'}).join('');if($('oShop')._h!==h){$('oShop')._h=h;$('oShop').innerHTML=h;$('oShop').value=oShop}
+    $('oShop').classList.toggle('hide',shops.length<2||!!actShop);
+    var h='<option value="">ทุกร้าน</option>'+shops.map(function(s){return '<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>'}).join('');if($('oShop')._h!==h){$('oShop')._h=h;$('oShop').innerHTML=h}$('oShop').value=oShop;
     $('oChips').innerHTML=[''].concat(OST).map(function(s){var on=oFilter===s;return '<button class="btn" data-os="'+s+'" aria-pressed="'+on+'" style="min-height:44px;'+(on?'border-color:var(--ac);color:var(--ac)':'')+'">'+(s||'ทั้งหมด')+' <span class="mono">'+oIn().filter(function(o){return !s||o.status===s}).length+'</span></button>'}).join('');
     $('oAll').checked=!!n&&n===V.length;$('oAllT').textContent=n?'เลือกแล้ว '+n+' รายการ':'เลือกทั้งหมด';$('oPrint').disabled=!n;$('oPrint').style.opacity=n?1:.45;
     $('oEmpty').classList.toggle('hide',V.length>0);
     $('oRows').innerHTML=V.map(function(o){return '<tr data-o="'+o.id+'" tabindex="0" style="cursor:pointer;border-top:1px solid var(--line);background:'+(curOrd&&curOrd.id===o.id?'rgba(227,197,101,.07)':'transparent')+'"><td style="width:52px;padding-right:0"><label style="display:grid;place-items:center;width:36px;height:44px;cursor:pointer"><input type="checkbox" data-pick="'+o.id+'"'+(oPick[o.id]?' checked':'')+' aria-label="เลือก '+esc(o.code)+'" style="width:20px;height:20px;accent-color:var(--ac)"></label></td>'
-      +'<td style="white-space:nowrap"><b class="mono">'+esc(o.code)+'</b><div style="font-size:13px;color:var(--mu)">'+dt(o.created_at,true)+'</div></td><td style="font-weight:'+(o.seen?400:600)+'">'+esc(o.name)+'<div style="font-size:13px;font-weight:400;color:var(--mu)">'+(shops.length>1?esc(shopName(o.shop_id))+' · ':'')+esc(oItems(o))+'</div></td><td class="mono">'+baht(o.total)+'</td><td>'+pill(o.status,OSC)+'</td></tr>'}).join('')}
+      +'<td style="white-space:nowrap"><b class="mono">'+esc(o.code)+'</b><div style="font-size:13px;color:var(--mu)">'+dt(o.created_at,true)+'</div></td><td style="font-weight:'+(o.seen?400:600)+'">'+esc(o.name)+'<div style="font-size:13px;font-weight:400;color:var(--mu)">'+(shops.length>1&&!actShop?esc(shopName(o.shop_id))+' · ':'')+esc(oItems(o))+'</div></td><td class="mono">'+baht(o.total)+'</td><td>'+pill(o.status,OSC)+'</td></tr>'}).join('')}
   function openOrd(id,quiet){curOrd=orders.find(function(o){return o.id===id})||null;oDirty=false;var o=curOrd,el=$('oDetail');if(!o){el.innerHTML='<p style="margin:0;color:var(--mu)">เลือกคำสั่งซื้อทางซ้ายเพื่อดูรายละเอียด</p>';return}
     if(!o.seen){o.seen=true;sb.from('orders').update({seen:true}).eq('id',id).then(function(){})}renderOrders();
     function row(k,v){return '<div style="display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--line)"><span style="color:var(--mu);flex:0 1 auto;min-width:4em">'+k+'</span><span style="text-align:right">'+v+'</span></div>'}
@@ -899,11 +913,13 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
 
   // ---------- ตั้งค่าร้าน ----------
   function loadShopCfg(){if(DEMO)return;Promise.all([ask(sb.rpc('my_shops')),loadShops()]).then(function(r){shopCfg=r[0];renderShopCfg()}).catch(function(e){note('โหลดข้อมูลร้านไม่ได้: '+(e.message||e))})}
-  function renderShopCfg(){var boss=canApps();$('addShop').classList.toggle('hide',!boss);
-    $('shopCards').innerHTML=shopCfg.map(function(s){function I(k,l,x){return '<label class="lbl">'+l+'<input data-k="'+k+'" value="'+esc(s[k])+'" '+(x||'')+'></label>'}
+  function renderShopCfg(){var boss=canApps();$('addShop').classList.toggle('hide',!boss||!!actShop);
+    $('shopCards').innerHTML=shopCfg.filter(function(s){return !actShop||s.id===actShop}).map(function(s){function I(k,l,x){return '<label class="lbl">'+l+'<input data-k="'+k+'" value="'+esc(s[k])+'" '+(x||'')+'></label>'}
       return '<form class="tcard" data-shop="'+esc(s.id)+'" style="padding:24px;gap:14px"><div style="display:flex;align-items:center;gap:14px"><img src="'+esc(safeUrl(s.img)||'logo.png')+'" alt="" style="width:60px;height:60px;border-radius:50%;object-fit:cover"><div style="flex:1;min-width:0"><h3 style="font-size:19px">'+esc(s.name||'ร้านใหม่')+'</h3>'+(s._new?'<span style="font-size:13px;color:var(--mu)">บันทึกก่อนจึงใส่รูปได้</span>':'<label style="cursor:pointer;color:var(--ac);font-size:14px;display:inline-block;padding:6px 0">เปลี่ยนรูปร้าน<input type="file" accept="image/*" data-shopimg style="display:none"></label>')+'</div></div>'
+        +(boss&&!s._new&&!actShop&&s.id!=='tct'?'<button type="button" class="btn" data-act="'+esc(s.id)+'" style="padding:11px">เข้าดูแลแทนร้านนี้</button>':'')
         +'<label class="rsw"><input type="checkbox" data-k="open"'+(s.open?' checked':'')+'>เปิดรับคำสั่งซื้อผ่านตะกร้า</label>'
         +(boss?I('name','ชื่อร้าน','required maxlength="60"'):'')+(s._new?I('prefix','ตัวย่อเลขคำสั่งซื้อ (อังกฤษ 2-5 ตัว)','required pattern="[A-Za-z]{2,5}" maxlength="5" placeholder="เช่น BB"'):'')
+        +(boss&&s.id!=='tct'?I('max_products','จำนวนรายการสินค้าที่พาร์ทเนอร์ลงเองได้','required inputmode="numeric" pattern="[0-9]{1,2}"'):'')
         +I('ship','ค่าส่งต่อคำสั่งซื้อ (บาท) ใช้กับสินค้าที่ราคายังไม่รวมส่ง','required inputmode="numeric" pattern="[0-9]{1,4}"')
         +'<h4 style="margin:8px 0 0;font-size:16px">บัญชีรับเงินของร้าน</h4>'+I('bank','ธนาคาร','maxlength="60"')+'<div class="grid2">'+I('bank_no','เลขบัญชี','maxlength="40" inputmode="numeric"')+I('bank_owner','ชื่อบัญชี','maxlength="80"')+'</div>'
         +'<h4 style="margin:8px 0 0;font-size:16px">ผู้ส่งบนใบปะหน้า</h4><div class="grid2">'+I('sender','ชื่อผู้ส่ง','maxlength="80"')+I('phone','เบอร์โทร','maxlength="30" inputmode="tel"')+'</div><label class="lbl">ที่อยู่ผู้ส่ง<textarea data-k="address" rows="2" maxlength="400">'+esc(s.address)+'</textarea></label>'
@@ -913,7 +929,8 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     ask(sb.rpc('save_shop',{p:d})).then(function(){var s=shopCfg.find(function(x){return x.id===d.id});delete s._new;Object.assign(s,d);m.textContent='บันทึกแล้ว';loadShops();if(f.querySelector('[data-k=prefix]'))loadShopCfg()}).catch(function(err){m.textContent=/shops_prefix_key/.test(err.message)?'ตัวย่อนี้มีร้านอื่นใช้แล้ว':'บันทึกไม่สำเร็จ: '+(err.message||err)})});
   $('shopCards').addEventListener('change',function(e){if(!e.target.hasAttribute('data-shopimg')||!e.target.files[0])return;var f=e.target.closest('form'),d=readShop(f),m=f.querySelector('[data-msg]'),s=shopCfg.find(function(x){return x.id===d.id}),old=s.img;m.textContent='กำลังอัปโหลดรูป…';
     putImg(e.target.files[0],d.id,'logo',480).then(function(u){d.img=u;return ask(sb.rpc('save_shop',{p:d}))}).then(function(){dropImg(old);note('เปลี่ยนรูปร้านแล้ว');loadShopCfg()}).catch(function(err){m.textContent='ไม่สำเร็จ: '+(err.message||err)})});
-  $('addShop').onclick=function(){if(shopCfg.some(function(s){return s._new}))return;shopCfg.push({id:'s'+Date.now(),_new:1,name:'',prefix:'',open:false,ship:50,bank:'',bank_no:'',bank_owner:'',sender:'',phone:'',address:'',img:''});renderShopCfg();var l=$('shopCards').lastElementChild;l.scrollIntoView({behavior:'smooth',block:'center'});l.querySelector('[data-k=name]').focus()};
+  $('shopCards').addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(b)actAs(b.getAttribute('data-act'))});$('actExit').onclick=function(){actAs('')};
+  $('addShop').onclick=function(){if(shopCfg.some(function(s){return s._new}))return;shopCfg.push({id:'s'+Date.now(),_new:1,name:'',prefix:'',open:false,ship:50,max_products:1,bank:'',bank_no:'',bank_owner:'',sender:'',phone:'',address:'',img:''});renderShopCfg();var l=$('shopCards').lastElementChild;l.scrollIntoView({behavior:'smooth',block:'center'});l.querySelector('[data-k=name]').focus()};
 
   // ---------- TCT Avengers (site_settings key "avengers") ----------
   var avs=null,avCur=null,avCrop=null,AV=window.TCT_AV;
@@ -1091,7 +1108,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
           '<div style="margin-top:4px">'+rolePill(m.role)+(m.role==='partner'?' <span style="font-size:13px;color:var(--mu)">'+esc(shopName(m.shop_id))+'</span>':'')+(m.last_sign_in_at?'':' <span class="pill" style="color:#F0A27A;background:rgba(240,162,122,.12)">ยังไม่ได้เข้าใช้งาน</span>')+'</div></div></div>'+
         (m.position?'<p style="margin:0;font-weight:500">'+esc(m.position)+'</p>':'')+
         (m.bio?'<p style="margin:0;font-size:14px;color:#D8D3CA;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden">'+esc(m.bio)+'</p>':'')+
-        '<p style="margin:0;font-size:13px;color:var(--mu);word-break:break-all">'+esc(m.email||'')+(contact?'<br>'+contact:'')+'</p>'+ctl+'</article>'}).join('');
+        '<p style="margin:0;font-size:13px;color:var(--mu);word-break:break-all">'+esc(m.email||'')+(contact?'<br>'+contact:'')+'</p>'+(m.role==='partner'&&m.shop_id&&canApps()?'<button type="button" class="btn" data-act="'+esc(m.shop_id)+'">เข้าดูแลแทนร้านนี้</button>':'')+ctl+'</article>'}).join('');
   }
   function pfOpen(uid){
     var m=team.find(function(x){return x.user_id===uid})||{};pfTarget=uid;var me=uid===ME.id;
@@ -1137,7 +1154,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
   $('teamGrid').addEventListener('change',function(e){var s=e.target.closest('select[data-role]');if(!s)return;var uid=s.getAttribute('data-role'),m=team.find(function(x){return x.user_id===uid}),was=m.role==='partner'?'partner:'+m.shop_id:m.role,v=s.value.split(':'),r=v[0];
     confirmBox('เปลี่ยนสิทธิ์ของ '+(m.nickname||m.display_name||m.email)+' เป็น "'+ROLE[r][0]+(v[1]?' · '+shopName(v[1]):'')+'" ใช่ไหม?').then(function(yes){if(!yes){s.value=was;return}
       (DEMO?Promise.resolve({}):sb.rpc('set_admin_role',{target:uid,new_role:r,shop:v[1]||null})).then(function(res){if(res.error)throw res.error;m.role=r;m.shop_id=v[1]||null;renderTeam();note('เปลี่ยนสิทธิ์แล้ว')}).catch(function(err){s.value=was;note('เปลี่ยนสิทธิ์ไม่สำเร็จ: '+(err.message||err))})})});
-  $('teamGrid').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var uid=b.getAttribute('data-edit')||b.getAttribute('data-relink')||b.getAttribute('data-remove');if(!uid)return;
+  $('teamGrid').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-act'))return actAs(b.getAttribute('data-act'));var uid=b.getAttribute('data-edit')||b.getAttribute('data-relink')||b.getAttribute('data-remove');if(!uid)return;
     var m=team.find(function(x){return x.user_id===uid}),nm=m.nickname||m.display_name||m.email;
     if(b.hasAttribute('data-edit')){pfOpen(uid);if(window.innerWidth<900)$('pfForm').scrollIntoView({behavior:'smooth'});return}
     if(b.hasAttribute('data-relink')){b.disabled=true;invite({email:m.email,resend:true}).then(function(r){showLink(r.link,nm,false)}).catch(function(err){note('สร้างลิงก์ไม่สำเร็จ: '+(err.message||err))}).then(function(){b.disabled=false});return}
