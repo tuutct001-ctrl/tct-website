@@ -12,6 +12,7 @@
 <script src="stages.js?v=7"></script>
 <script src="rental.js?v=2"></script>
 <script src="avengers-data.js"></script>
+<script src="mail.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#0E0E0C;--s1:#151412;--s2:#1B1A17;--line:rgba(242,238,230,.09);--tx:#F2EEE6;--mu:#A8A29A;--ac:#E3C565}
@@ -34,6 +35,13 @@ a{color:var(--ac)}
 .lbl{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#D8D3CA}
 .tcard{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px}
 .av{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--s2);border:1px solid var(--line);flex:0 0 auto;display:grid;place-items:center;font-family:'Anuphan',sans-serif;font-size:24px;color:var(--ac)}
+#ml{position:fixed;inset:0;z-index:25;background:var(--bg);display:flex;flex-direction:column}
+#ml .top{display:flex;align-items:center;gap:14px;padding:12px 20px;border-bottom:1px solid var(--line)}
+#mlBody{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(340px,460px) minmax(0,1fr)}
+#mlF{overflow:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+#mlView{width:100%;height:100%;border:0;background:#EFEBE2}
+#mlF .ft{position:sticky;bottom:-20px;margin:0 -20px -20px;padding:14px 20px;background:var(--bg);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+@media(max-width:860px){#mlBody{display:block;overflow:auto}#mlF{overflow:visible}#mlView{height:75vh;display:block}#mlF .ft{position:static}}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 th{padding:12px 16px;font-weight:500;text-align:left}
 td{padding:14px 16px}
@@ -386,6 +394,10 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
 </div>
 
 <div id="toasts" aria-live="polite" style="position:fixed;right:20px;bottom:20px;display:flex;flex-direction:column;gap:10px;z-index:20"></div>
+<div id="ml" class="hide" role="dialog" aria-modal="true" aria-labelledby="mlT">
+  <div class="top"><h2 id="mlT" style="font-size:20px;flex:1 1 auto">อีเมลยืนยันนักเรียน</h2><button id="mlX" type="button" class="btn">ปิด</button></div>
+  <div id="mlBody"><form id="mlF"></form><iframe id="mlView" title="ตัวอย่างอีเมลที่นักเรียนจะได้รับ" sandbox=""></iframe></div>
+</div>
 <div id="dlg" class="hide" role="dialog" aria-modal="true" style="position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:24px">
   <div style="background:var(--s2);border:1px solid var(--line);border-radius:20px;padding:28px;max-width:420px;width:100%">
     <p id="dlgText" style="margin:0 0 20px"></p>
@@ -451,7 +463,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     var q=$('q').value.trim().toLowerCase();
     var rows=inR.filter(function(r){return(filter==='ทั้งหมด'||r.status===filter)&&(!fc.value||r.course===fc.value)&&(!q||[r.full_name,r.phone,r.line_id,r.student_code].join(' ').toLowerCase().indexOf(q)>-1)});
     $('empty').classList.toggle('hide',rows.length>0);
-    $('rows').innerHTML=rows.map(function(r){var sel=current&&current.id===r.id,rd=rounds.find(function(x){return x.id===r.round_id});return '<tr data-id="'+r.id+'" tabindex="0" style="cursor:pointer;border-top:1px solid var(--line);background:'+(sel?'rgba(227,197,101,.07)':'transparent')+'"><td style="white-space:nowrap;color:var(--mu);font-size:14px">'+(r.seen?'':'<span aria-label="ยังไม่เปิดดู" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-right:8px"></span>')+dt(r.created_at,true)+'</td><td style="font-weight:'+(r.seen?'400':'600')+'">'+esc(r.full_name)+'<div style="font-size:13px;font-weight:400;color:var(--mu)">'+esc(r.phone)+(r.details&&r.details.shirt?' <span style="white-space:nowrap">· <span style="color:var(--tx)">ไซส์ '+esc(r.details.shirt)+'</span></span>':'')+'</div></td><td>'+esc(r.course)+'<div style="font-size:13px;color:var(--mu)">'+esc(r.bike_option||'')+(r.total!=null?' · ฿'+Number(r.total).toLocaleString('en-US'):'')+(r.slip_path?' · มีสลิป':'')+'</div></td><td style="white-space:nowrap">'+(rd?esc(range(rd.start_date,rd.end_date))+'<div style="font-size:13px;color:var(--ac)">'+(rd.cohort?'รุ่นที่ '+rd.cohort:'รอบคลาสกลุ่ม')+'</div>':dt(r.preferred_date))+'</td><td>'+pill(r.status)+'</td></tr>'}).join('');
+    $('rows').innerHTML=rows.map(function(r){var sel=current&&current.id===r.id,rd=rounds.find(function(x){return x.id===r.round_id});return '<tr data-id="'+r.id+'" tabindex="0" style="cursor:pointer;border-top:1px solid var(--line);background:'+(sel?'rgba(227,197,101,.07)':'transparent')+'"><td style="white-space:nowrap;color:var(--mu);font-size:14px">'+(r.seen?'':'<span aria-label="ยังไม่เปิดดู" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-right:8px"></span>')+dt(r.created_at,true)+'</td><td style="font-weight:'+(r.seen?'400':'600')+'">'+esc(r.full_name)+'<div style="font-size:13px;font-weight:400;color:var(--mu)">'+esc(r.phone)+(r.details&&r.details.shirt?' <span style="white-space:nowrap">· <span style="color:var(--tx)">ไซส์ '+esc(r.details.shirt)+'</span></span>':'')+'</div></td><td>'+esc(r.course)+'<div style="font-size:13px;color:var(--mu)">'+esc(r.bike_option||'')+(r.total!=null?' · ฿'+Number(r.total).toLocaleString('en-US'):'')+(r.slip_path?' · มีสลิป':'')+(r.mailed?' · <span style="color:#9FD4A8;white-space:nowrap">ส่งอีเมลแล้ว</span>':'')+'</div></td><td style="white-space:nowrap">'+(rd?esc(range(rd.start_date,rd.end_date))+'<div style="font-size:13px;color:var(--ac)">'+(rd.cohort?'รุ่นที่ '+rd.cohort:'รอบคลาสกลุ่ม')+'</div>':dt(r.preferred_date))+'</td><td>'+pill(r.status)+'</td></tr>'}).join('');
   }
   // ---------- เลือกรุ่น + พิมพ์ใบลงทะเบียน ----------
   var cohort=null,TMF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
@@ -506,13 +518,52 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
       '<div class="lbl" style="margin:0">รหัสนักเรียน <span style="font-weight:400;color:var(--mu);font-size:13px">· นักเรียนเก่าใส่รหัสเดิมได้</span><div style="display:flex;gap:8px"><input id="code" class="mono" style="flex:1 1 auto;min-width:0;text-transform:uppercase" placeholder="เช่น TCT-41-001" value="'+esc(r.student_code||'')+'">'+(r.student_code?'':'<button id="issue" type="button" class="btn" style="flex:0 0 auto;padding:6px 12px">ออกรหัสอัตโนมัติ</button>')+'</div></div>'+
       '<label class="lbl">สถานะ<select id="st">'+STATUSES.map(function(s){return'<option'+(s===r.status?' selected':'')+'>'+s+'</option>'}).join('')+'</select></label>'+
       '<label class="lbl">โน้ตทีมงาน<textarea id="note" rows="4" placeholder="เช่น โทรแล้ว ลูกค้าขอเลื่อนเป็นรอบ มี.ค.">'+esc(r.admin_note||'')+'</textarea></label>'+
-      '<button id="save" class="btn pri" style="padding:12px">บันทึก</button><p id="saveMsg" role="status" style="margin:0;font-size:14px;color:var(--mu)"></p></div>'+
+      '<button id="save" class="btn pri" style="padding:12px">บันทึก</button><p id="saveMsg" role="status" style="margin:0;font-size:14px;color:var(--mu)"></p></div>'+mailBox(r)+
       (canApps()?'<div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line)"><button id="aDel" type="button" class="btn danger">ลบใบสมัคร</button><p id="aDelMsg" role="status" style="margin:8px 0 0;font-size:14px;color:var(--mu)"></p></div>':'');
-    if($('aDel'))$('aDel').onclick=delApp;
+    if($('aDel'))$('aDel').onclick=delApp;if($('mlOpen'))$('mlOpen').onclick=function(){loadSite(openMail)};
     loadSlip(r);detailDirty=stuDirty=false;$('stuF').onsubmit=saveStu;wireStu(r);
     $('save').onclick=save;var b=$('issue');if(b)b.onclick=issue;
     var rs=$('rd');if(rs)rs.onchange=function(){$('pdWrap').style.display=rs.value?'none':'flex'};
   }
+  // ---------- อีเมลยืนยันนักเรียน (mail.js สร้างเนื้อหา, function send-confirm ส่ง) ----------
+  function mailBox(r){if(!canApps()||r.status==='ยกเลิก')return '';var m=r.mailed,to=(r.details||{}).email;
+    return '<div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line)"><b>อีเมลยืนยัน</b><p style="margin:4px 0 12px;font-size:14px;color:var(--mu)">'+(m?'<span style="color:#9FD4A8">ส่งแล้ว '+dt(m.at,true)+'</span><br>ถึง '+esc(m.to)+(m.kind==='deposit'?' · แจ้งว่าชำระมัดจำแล้ว':' · แจ้งว่าชำระครบแล้ว'):to?'ส่งหลังตรวจเงินเข้าแล้ว ทั้งชำระครบและมัดจำ':'ยังไม่มีอีเมลของนักเรียน เติมใน "แก้ไขข้อมูลผู้เรียน" ก่อน')+'</p>'+
+      '<button id="mlOpen" type="button" class="btn'+(m?'':' pri')+'" style="width:100%;padding:12px"'+(to?'':' disabled')+'>'+(m?'ดูหรือส่งอีเมลอีกครั้ง':'เตรียมส่งอีเมลยืนยัน')+'</button></div>'}
+  function openMail(){
+    if(detailDirty){note('มีข้อมูลที่แก้ค้างอยู่ บันทึกก่อนแล้วค่อยส่งอีเมล');return}
+    var r=current,rd=rounds.find(function(x){return x.id===r.round_id}),d=r.details||{},T=TCT_MAIL.parse(site&&site.mail),m=r.mailed||{},c=null,busy=false;
+    try{c=site.contact?JSON.parse(site.contact):null}catch(e){}c=c||CONTACT_DEFAULT;
+    var total=m.total!=null?m.total:(r.total!=null&&!d.ask?r.total:null),kind=m.kind||(r.status==='ชำระเงินแล้ว'?'full':''),clinic=r.course==='TCT Clinic',home=rd?!rd.location||/TCT/.test(rd.location):!clinic;
+    var info={r:r,when:rd?longRange(rd.start_date,rd.end_date):r.preferred_date?longRange(r.preferred_date):'',cohort:rd&&rd.cohort?'รุ่นที่ '+rd.cohort:'',time:rd&&rd.type==='คลาสเรียน'&&rd.start_time?String(rd.start_time).slice(0,5)+' น.':'',
+      place:home?'สนาม TCT ขอนแก่น'+(c.address?' · '+c.address:''):rd?rd.location:'',map:home&&/^https:/.test(c.map||'')?c.map:'',
+      contact:(c.rows||[]).filter(function(x){return x.phone||x.line||x.whatsapp}).map(function(x){return[x.label,x.phone&&'โทร '+x.phone,x.line&&!/^https?:/.test(x.line)&&'LINE '+x.line,x.whatsapp&&'WhatsApp '+x.whatsapp].filter(Boolean).join(' · ')})};
+    var area=function(id,l,v,n){return '<label class="lbl">'+l+'<textarea id="'+id+'" rows="'+n+'" maxlength="2000">'+esc(v)+'</textarea></label>'},
+      radio=function(v,l){return '<label class="rsw"><input type="radio" name="mlK" value="'+v+'"'+(kind===v?' checked':'')+'>'+l+'</label>'};
+    $('mlF').innerHTML='<p style="margin:0">ถึง <b style="overflow-wrap:anywhere">'+esc(d.email)+'</b><br><span style="color:var(--mu);font-size:14px">'+esc(r.full_name)+' · ส่งจาก tacticalcampthailand@gmail.com</span></p>'+
+      (r.mailed?'<p style="margin:0;padding:10px 14px;border-radius:12px;background:rgba(227,197,101,.1)">เคยส่งแล้วเมื่อ '+dt(m.at,true)+'</p>':'')+
+      '<fieldset style="border:0;margin:0;padding:0"><legend class="lbl" style="padding:0">นักเรียนชำระเงินแบบไหน *</legend><div style="display:flex;flex-wrap:wrap;gap:4px 22px">'+radio('full','ชำระครบแล้ว')+radio('deposit','ชำระมัดจำแล้ว')+'</div></fieldset>'+
+      '<div class="grid2"><label class="lbl">ยอดรวม (บาท)<input id="mlTotal" inputmode="numeric" placeholder="เว้นว่างได้" value="'+(total==null?'':total)+'"></label><label class="lbl" id="mlPaidW">มัดจำที่ได้รับ (บาท) *<input id="mlPaid" inputmode="numeric" value="'+(m.kind==='deposit'&&m.paid!=null?m.paid:'')+'"></label></div>'+
+      '<label class="lbl">หัวข้ออีเมล<input id="mlS" maxlength="200" value="'+esc(T.subject)+'"></label>'+area('mlO','ข้อความเปิด',T.open,6)+area('mlP','สิ่งที่ต้องเตรียม (บรรทัดละ 1 อย่าง)',T.prep,4)+area('mlC','ข้อความปิดท้าย',T.close,6)+
+      '<p style="margin:0;font-size:13px;color:var(--mu)">{คอร์ส} และ {ชื่อ} จะเปลี่ยนเป็นข้อมูลของนักเรียนแต่ละคนให้เอง</p>'+
+      '<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" id="mlSave" class="btn">ใช้ข้อความนี้กับทุกคน</button><button type="button" id="mlDef" class="btn">คืนข้อความเดิม</button></div>'+
+      '<div class="ft"><p id="mlMsg" role="status" style="margin:0;font-size:14px"></p><div style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn pri" id="mlGo" style="flex:1 1 180px;padding:12px">'+(r.mailed?'ส่งอีกครั้งให้นักเรียน':'ส่งให้นักเรียน')+'</button><button type="button" id="mlTest" class="btn">ส่งทดสอบให้ฉัน</button></div></div>';
+    var msg=function(x,bad){$('mlMsg').textContent=x;$('mlMsg').style.color=bad?'#F0A27A':'var(--mu)'},num=function(id){var x=$(id).value.replace(/[,\s]/g,'');return x===''?null:/^\d+(\.\d{1,2})?$/.test(x)?+x:NaN},
+      K=function(){var x=document.querySelector('[name=mlK]:checked');return x?x.value:''},txt=function(){return{subject:$('mlS').value.trim(),open:$('mlO').value,prep:$('mlP').value,close:$('mlC').value}};
+    function make(){return TCT_MAIL.build(Object.assign({},info,{text:txt(),pay:{kind:K()||'full',paid:num('mlPaid')||0,total:num('mlTotal')}}))}
+    var tm;function draw(){$('mlPaidW').style.visibility=K()==='deposit'?'visible':'hidden';clearTimeout(tm);tm=setTimeout(function(){if($('ml').classList.contains('hide'))return;$('mlView').srcdoc=make().html},150)}
+    function bad(){var tt=num('mlTotal'),pp=num('mlPaid');if(!K())return 'เลือกก่อนว่านักเรียนชำระครบหรือชำระมัดจำ';if(tt!==null&&isNaN(tt))return 'ยอดรวมต้องเป็นตัวเลข';if(K()==='deposit'){if(!(pp>0))return 'ใส่ยอดมัดจำที่ได้รับ';if(tt!=null&&pp>tt)return 'ยอดมัดจำมากกว่ายอดรวม'}if(!txt().subject)return 'ใส่หัวข้ออีเมล';return ''}
+    function lock(v){busy=v;['mlGo','mlTest','mlSave'].forEach(function(k){$(k).disabled=v;$(k).style.opacity=v?.5:1})}
+    function send(test){if(busy)return;var e=bad();if(e){msg(e,true);return}var o=make(),pay={kind:K(),paid:K()==='deposit'?num('mlPaid'):num('mlTotal'),total:num('mlTotal')};lock(true);msg('กำลังส่ง…');
+      (sb?callFn('send-confirm',{id:r.id,to:d.email.trim(),test:test,subject:o.subject,html:o.html,text:o.text,pay:pay}):Promise.resolve({to:test?ME.email||'demo':d.email,mailed:Object.assign({at:new Date().toISOString(),to:d.email},pay),logged:true})).then(function(x){
+        lock(false);if(test){msg('ส่งทดสอบไปที่ '+x.to+' แล้ว');return}
+        upd(r.id,{mailed:x.mailed});render();if(current&&current.id===r.id&&!detailDirty)renderDetail();closeMail();note('ส่งอีเมลให้ '+r.full_name+' แล้ว ✓'+(x.logged===false?' แต่บันทึกประวัติการส่งไม่ได้':''))
+      }).catch(function(e){lock(false);msg('ส่งไม่สำเร็จ: '+(e.message||e),true)})}
+    function closeMail(){$('ml').classList.add('hide');document.body.style.overflow='';$('mlF').innerHTML='';$('mlView').srcdoc='';document.removeEventListener('keydown',key);if($('mlOpen'))$('mlOpen').focus()}
+    function key(e){if(e.key==='Escape'&&!busy)closeMail()}
+    $('mlF').oninput=draw;$('mlF').onsubmit=function(e){e.preventDefault();send(false)};$('mlTest').onclick=function(){send(true)};$('mlX').onclick=function(){if(!busy)closeMail()};document.addEventListener('keydown',key);
+    $('mlSave').onclick=function(){var o=txt();if(!o.subject){msg('ใส่หัวข้ออีเมล',true);return}lock(true);saveSetting([{key:'mail',value:JSON.stringify(o)}]).then(function(){lock(false);msg('บันทึกแล้ว ครั้งต่อไปจะขึ้นข้อความนี้ให้')}).catch(function(e){lock(false);msg('บันทึกไม่สำเร็จ: '+(e.message||e),true)})};
+    $('mlDef').onclick=function(){var D=TCT_MAIL.DEF;$('mlS').value=D.subject;$('mlO').value=D.open;$('mlP').value=D.prep;$('mlC').value=D.close;draw();msg('คืนข้อความเดิมแล้ว ถ้าจะใช้กับทุกคนให้กด "ใช้ข้อความนี้กับทุกคน"')};
+    $('ml').classList.remove('hide');document.body.style.overflow='hidden';$('mlBody').scrollTop=$('mlF').scrollTop=0;draw();$('mlX').focus()}
   // แก้/เติมข้อมูลผู้เรียนเอง (ใบสมัครเดิมไม่มีข้อมูลครบ) เก็บรวมกับ details เดิม
   var detailDirty=false;$('detail').addEventListener('input',function(){detailDirty=true});
   var stuDirty=false;$('detail').addEventListener('input',function(e){if(e.target.closest('#stuF'))stuDirty=true});
@@ -1254,7 +1305,8 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     (DEMO?Promise.resolve({}):sb.auth.updateUser({password:a})).then(function(res){if(res.error)throw res.error;$('cpw1').value=$('cpw2').value='';$('pwMsg').textContent='เปลี่ยนรหัสผ่านแล้ว ✓'}).catch(function(err){$('pwMsg').textContent='ไม่สำเร็จ: '+(err.message||err)})};
   function invite(body){
     if(DEMO)return Promise.resolve({link:'https://example.supabase.co/auth/v1/verify?token=demo&type=invite&redirect_to=https://tctadventure.com/admin.html'});
-    return sb.functions.invoke('invite-admin',{body:body}).then(function(res){
+    return callFn('invite-admin',body)}
+  function callFn(name,body){return sb.functions.invoke(name,{body:body}).then(function(res){
       if(res.error){var c=res.error.context;return (c&&c.json?c.json().catch(function(){return{}}):Promise.resolve({})).then(function(j){throw new Error(j.error||res.error.message)})}
       if(res.data&&res.data.error)throw new Error(res.data.error);return res.data})
   }
