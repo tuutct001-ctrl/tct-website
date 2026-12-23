@@ -7,7 +7,7 @@
 <meta name="description" content="สมัครเรียนขี่บิ๊กไบค์แอดเวนเจอร์กับ TCT เลือกคอร์ส รอบเรียน รถเช่า และอุปกรณ์ แล้วดูค่าใช้จ่ายรวมได้ทันที">
 <link rel="icon" href="logo.png">
 <script src="config.js"></script>
-<script src="i18n.js?v=6"></script>
+<script src="i18n.js?v=7"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&amp;family=IBM+Plex+Sans+Thai:wght@400;500;600&amp;family=Chakra+Petch:wght@500;600&amp;display=swap" rel="stylesheet">
 <style>
@@ -77,6 +77,7 @@ button.pri{background:var(--ac);border-color:var(--ac);color:#0E0E0C;font-weight
 .chk input{margin-top:3px}
 .jersey{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:center}
 .jersey img{width:100%;border-radius:14px;display:block}
+.xs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}.xs:empty{display:none}
 .step{display:flex;align-items:center;gap:6px}
 .step button{width:48px;padding:0;border-radius:12px;font-size:20px;min-height:48px}
 .step output{width:44px;text-align:center;font-size:18px}
@@ -145,14 +146,14 @@ button.pri{background:var(--ac);border-color:var(--ac);color:#0E0E0C;font-weight
     <div class="f"><label for="f-email">อีเมล <i class="req">*</i></label><input id="f-email" maxlength="120" type="email" autocomplete="email"></div>
     <div class="f w"><label for="f-addr">ที่อยู่ <i class="req">*</i></label><textarea id="f-addr" maxlength="400" rows="2" autocomplete="street-address"></textarea></div>
     <div class="f w"><label for="f-own">รถมอเตอร์ไซค์ที่ใช้อยู่ ตอบได้มากกว่า 1 รุ่น <i class="req">*</i></label><input id="f-own" maxlength="120" placeholder="ถ้ายังไม่มี พิมพ์ว่า ไม่มี"></div>
+    <div class="f w" id="wShirt"><label for="f-shirt">ไซส์เสื้อนักเรียน แถมฟรี 1 ตัว <i class="req">*</i></label><select id="f-shirt"></select><small>เสื้อ TCT Jersey ถ้าอยากซื้อเพิ่ม เลือกได้ที่หัวข้อถัดไป</small></div>
    </div>
   </section>
-  <section class="sec"><h2>เสื้อ TCT Jersey</h2><p class="mu" id="jHint"></p>
+  <section class="sec"><h2>ซื้อเสื้อ TCT Jersey เพิ่ม</h2><p class="mu" id="jHint"></p>
    <div class="jersey"><img id="jImg" src="jersey.jpg" alt="เสื้อ TCT Adventure Training ด้านหน้าและด้านหลัง">
     <div style="display:grid;gap:16px">
-     <div class="f" id="wShirt"><label for="f-shirt">ขนาดเสื้อฟรี 1 ตัว <i class="req">*</i></label><select id="f-shirt"></select></div>
      <div class="f"><span>ซื้อเสื้อเพิ่ม (ตัว)</span><div class="step"><button type="button" class="btn" id="xm" aria-label="ลดจำนวนเสื้อ">−</button><output id="xq" class="num">0</output><button type="button" class="btn" id="xp" aria-label="เพิ่มจำนวนเสื้อ">+</button></div></div>
-     <div class="f" id="wXs"><label for="f-xs">ขนาดเสื้อที่ซื้อเพิ่ม <i class="req">*</i></label><input id="f-xs" maxlength="120" placeholder="เช่น M 1 ตัว, XL 1 ตัว"></div>
+     <div class="xs" id="wXs"></div>
     </div></div>
   </section>
   <section class="sec"><h2>การชำระเงิน</h2><p class="mu" id="payHint"></p>
@@ -223,6 +224,6 @@ window.TCT_applyContact = function (raw) {
 };
 </script>
 <script src="rental.js?v=1"></script>
-<script src="register.js?v=1"></script>
+<script src="register.js?v=2"></script>
 </body>
 </html>

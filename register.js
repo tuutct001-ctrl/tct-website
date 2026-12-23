@@ -14,13 +14,16 @@
   const COURSES = [{ n: 'คลาสกลุ่ม Lv.1+', g: 'Lv.1+' }, { n: 'คลาสกลุ่ม Lv.2+', g: 'Lv.2+' }]
     .concat(R.COURSES.map(c => ({ n: c[1], key: c[0], p: [c[2], c[3]] })), [{ n: 'TCT Clinic' }, { n: 'ยังไม่แน่ใจ ขอคำแนะนำ' }]);
   let CFG = R.parse(null), PAY = R.parsePay(null), ROUNDS = null; // null = กำลังโหลด
-  let S = { bike: 'own', gear: {}, x: 0 }, slip = null, slipUrl = '', sentSlip = '', wantRound = '', busy = false;
+  let S = { bike: 'own', gear: {}, x: 0, xs: [] }, slip = null, slipUrl = '', sentSlip = '', wantRound = '', busy = false;
 
   const course = () => COURSES.find(c => c.n === $('f-course').value) || COURSES[0];
   const roundsOf = g => (ROUNDS || []).filter(r => r.level === g);
   const round = () => course().g ? roundsOf(course().g).find(r => String(r.id) === $('f-round').value) : null;
   const sizes = g => String(g.s || '').split(',').map(x => x.trim()).filter(Boolean);
   const v = i => $(i).value.trim();
+  const free = c => !!(c.g || c.p); // คลาสกลุ่มและคอร์สส่วนตัวแถมเสื้อ 1 ตัว
+  const shirtOpts = s => '<option value="">เลือกขนาด</option>' + SHIRT.map(x => `<option value="${x[0]}"${x[0] === s ? ' selected' : ''}>${x[0]} (รอบอก ${x[1]} นิ้ว)</option>`).join('');
+  const extraSizes = () => SHIRT.map(x => [x[0], S.xs.slice(0, S.x).filter(s => s === x[0]).length]).filter(x => x[1]).map(x => x[0] + ' ×' + x[1]).join(', ');
 
   function days(r) {
     const a = r.start_date.split('-').map(Number), b = (r.end_date || r.start_date).split('-').map(Number);
@@ -39,8 +42,8 @@
     else if (c.p) L.push({ a: 'เช่ารถ', n: b.n, s: 'รวมในราคาคอร์สแล้ว', p: 0, t: 'รวมแล้ว' });
     else L.push({ a: 'เช่ารถ', n: b.n, s: c.g ? 'ราคาคลาสกลุ่ม 2 วัน' : '', p: c.g ? b.p : null });
     CFG.gear.filter(g => g.on && S.gear[g.id]).forEach(g => L.push({ a: 'เช่า', n: g.n, z: S.gear[g.id].s, p: g.p }));
-    if (c.g) L.push({ n: 'เสื้อ TCT Jersey 1 ตัว', z: $('f-shirt').value, p: 0 });
-    if (S.x) L.push({ a: 'เสื้อซื้อเพิ่ม ×', n: String(S.x), p: CFG.jp == null ? null : CFG.jp * S.x });
+    if (free(c)) L.push({ n: 'เสื้อ TCT Jersey 1 ตัว', z: $('f-shirt').value, p: 0 });
+    if (S.x) L.push({ a: 'เสื้อซื้อเพิ่ม ×', n: String(S.x), z: extraSizes(), p: CFG.jp == null ? null : CFG.jp * S.x });
     return { L, total: L.reduce((a, x) => a + (x.p || 0), 0), ask: L.some(x => x.p == null) };
   }
   function linesHtml(o) {
@@ -73,6 +76,11 @@
         (on && z.length ? `<div class="size"><label for="z-${esc(g.id)}">ขนาด</label><select id="z-${esc(g.id)}" data-z="${esc(g.id)}"><option value="">เลือกขนาด</option>${z.map(s => `<option value="${esc(s)}"${s === on.s ? ' selected' : ''}>${esc(s)}</option>`).join('')}</select></div>` : '') + '</div>';
     }).join('');
   }
+  // เสื้อที่ซื้อเพิ่ม: เลือกขนาดแยกทีละตัว
+  function drawExtra() {
+    if ($('wXs').children.length === S.x) return;
+    $('wXs').innerHTML = Array.from({ length: S.x }, (_, i) => `<div class="f"><label for="x-${i}">${sp('ตัวที่ ' + (i + 1))} <i class="req">*</i></label><select id="x-${i}" data-x="${i}">${shirtOpts(S.xs[i])}</select></div>`).join('');
+  }
   function payNow() { return !!round() && !calc().ask; }
   function drawSum() {
     const o = calc(), c = course(), r = round(), now = payNow();
@@ -80,11 +88,11 @@
     $('rentNote').hidden = S.bike === 'own'; $('noteTx').textContent = CFG.note;
     $('info').innerHTML = r ? (r.start_time ? sp('วันแรกลงทะเบียน ' + String(r.start_time).slice(0, 5) + ' น.') + (r.location ? ' · ' : '') : '') + (r.location ? sp(r.location) : '') + (r.detail ? ' · ' + sp(r.detail) : '')
       : sp(c.g ? (ROUNDS ? 'ยังไม่มีรอบคลาสกลุ่มที่เปิดรับ ทัก LINE เพื่อจองรอบถัดไปได้เลย' : '') : c.p ? 'คอร์สส่วนตัว ทีมงานจะยืนยันวันเรียนกับคุณอีกครั้ง' : 'ทีมงานจะติดต่อกลับเพื่อแจ้งรายละเอียดและราคา');
-    $('wShirt').hidden = !c.g;
-    $('jHint').innerHTML = (c.g ? sp('คลาสกลุ่มได้เสื้อฟรีคนละ 1 ตัว') + ' ' : '') + sp('ซื้อเพิ่มได้ ตัวละ') + ' ' + sp(show(CFG.jp));
+    $('wShirt').hidden = !free(c);
+    $('jHint').innerHTML = sp('ซื้อเพิ่มได้ ตัวละ') + ' ' + sp(show(CFG.jp));
     const im = /^https:\/\//.test(CFG.img || '') ? CFG.img : R.JERSEY;
     if ($('jImg').getAttribute('src') !== im) $('jImg').src = im;
-    $('xq').textContent = S.x; $('wXs').hidden = !S.x;
+    $('xq').textContent = S.x; drawExtra();
     $('pay').hidden = !now;
     $('payHint').innerHTML = now ? sp('โอนยอด') + ' <b class="num">' + baht(o.total) + '</b> ' + sp('แล้วแนบสลิป ที่นั่งจะยืนยันเมื่อชำระเงินแล้วเท่านั้น') : sp('ยังไม่ต้องโอนตอนนี้ ทีมงานจะยืนยันวันเรียนและยอดชำระก่อน');
     $('bkName').textContent = PAY.bank; $('bkNo').textContent = PAY.no; $('bkOwner').textContent = PAY.owner;
@@ -97,7 +105,7 @@
   function loadDraft() {
     try {
       const d = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (!d) return;
-      if (d.S && d.S.gear) S = d.S;
+      if (d.S && d.S.gear) S = Object.assign({}, d.S, { xs: d.S.xs || [] });
       d.f.forEach(([i, x]) => { const e = $(i); if (!e) return; if (i === 'f-round') wantRound = x; else if (e.type === 'checkbox') e.checked = x; else e.value = x; });
     } catch (e) {}
   }
@@ -117,7 +125,8 @@
     need('f-line', 'กรอก LINE ID');
     if (!/^\S+@\S+\.\S+$/.test(v('f-email'))) fail($('f-email'), 'กรอกอีเมลให้ถูกต้อง');
     need('f-addr', 'กรอกที่อยู่'); need('f-own', 'กรอกรุ่นรถที่ใช้อยู่ หรือพิมพ์ว่า ไม่มี');
-    if (c.g) need('f-shirt', 'เลือกขนาดเสื้อ'); if (S.x) need('f-xs', 'กรอกขนาดเสื้อที่ซื้อเพิ่ม');
+    if (free(c)) need('f-shirt', 'เลือกขนาดเสื้อ');
+    document.querySelectorAll('[data-x]').forEach(z => { if (!z.value) fail(z, 'เลือกขนาดเสื้อ'); });
     if (payNow() && !slip) fail($('f-slip'), 'แนบสลิปโอนเงิน');
     const n = document.querySelectorAll('#form .bad'); if (!n.length) return true;
     $('fmsg').innerHTML = sp('ยังกรอกไม่ครบ') + ' ' + n.length + ' ' + sp('จุด');
@@ -167,7 +176,7 @@
       preferred_date: r ? r.start_date : v('f-date'), round_id: r ? r.id : null, total: o.total,
       details: {
         title: v('f-title'), eng: v('f-eng').toUpperCase(), nick: v('f-nick'), age: +v('f-age'), email: v('f-email'), addr: v('f-addr'), own: v('f-own'),
-        shirt: c.g ? v('f-shirt') : '', extra: S.x, extra_sizes: S.x ? v('f-xs') : '', photo: $('f-photo').checked, damage: !!b,
+        shirt: free(c) ? v('f-shirt') : '', extra: S.x, extra_sizes: extraSizes(), photo: $('f-photo').checked, damage: !!b,
         ask: o.ask, lines: o.L.map(x => ({ n: (x.a || '') + (x.a && x.a !== 'เช่า' ? ' ' : '') + x.n, s: [x.s, x.z ? 'ขนาด ' + x.z : ''].filter(Boolean).join(' · '), p: x.p, t: x.t || '' }))
       }
     };
@@ -193,13 +202,14 @@
     if (t.name === 'bike') { S.bike = t.value; $('f-damage').checked = false; drawSum(); }
     else if (t.dataset.g) { const id = t.dataset.g; if (t.checked) S.gear[id] = { s: '' }; else delete S.gear[id]; drawPicks(); drawSum(); document.querySelector(`[data-g="${CSS.escape(id)}"]`).focus({ preventScroll: true }); }
     else if (t.dataset.z) { S.gear[t.dataset.z].s = t.value; drawSum(); }
+    else if (t.dataset.x) { S.xs[+t.dataset.x] = t.value; drawSum(); }
     else if (t.id === 'f-slip') { if (t.files[0]) setSlip(t.files[0]); }
     else if (t.id === 'f-course') draw();
     else if (t.tagName === 'SELECT') drawSum();
     keepDraft();
   });
   $('xp').onclick = () => { S.x = Math.min(9, S.x + 1); drawSum(); keepDraft(); };
-  $('xm').onclick = () => { S.x = Math.max(0, S.x - 1); drawSum(); keepDraft(); };
+  $('xm').onclick = () => { S.x = Math.max(0, S.x - 1); S.xs.length = Math.min(S.xs.length, S.x); drawSum(); keepDraft(); };
   $('copy').onclick = () => { const b = $('copy'); Promise.resolve().then(() => navigator.clipboard.writeText(PAY.no.replace(/\D/g, ''))).then(() => { b.textContent = 'คัดลอกแล้ว'; }, () => { b.textContent = 'กดค้างที่เลขเพื่อคัดลอก'; }); };
   $('barB').onclick = () => $('sum').scrollIntoView({ block: 'center' });
   if (window.IntersectionObserver) new IntersectionObserver(x => $('bar').classList.toggle('off', x[0].isIntersecting)).observe($('sum'));
@@ -207,7 +217,7 @@
   // ---------- เริ่มหน้า ----------
   const grp = [['คลาสกลุ่ม', c => c.g], ['Private Training', c => c.p], ['อื่นๆ', c => !c.g && !c.p]];
   $('f-course').innerHTML = grp.map(([n, f]) => `<optgroup label="${n}">${COURSES.filter(f).map(c => `<option value="${esc(c.n)}">${esc(c.n)}</option>`).join('')}</optgroup>`).join('');
-  $('f-shirt').innerHTML = '<option value="">เลือกขนาด</option>' + SHIRT.map(x => `<option value="${x[0]}">${x[0]} (รอบอก ${x[1]} นิ้ว)</option>`).join('');
+  $('f-shirt').innerHTML = shirtOpts();
   $('f-date').min = day(1);
   loadDraft();
   const q = new URLSearchParams(location.search), qc = q.get('course');
