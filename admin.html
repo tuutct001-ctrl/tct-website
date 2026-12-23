@@ -506,7 +506,9 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
       '<div class="lbl" style="margin:0">รหัสนักเรียน <span style="font-weight:400;color:var(--mu);font-size:13px">· นักเรียนเก่าใส่รหัสเดิมได้</span><div style="display:flex;gap:8px"><input id="code" class="mono" style="flex:1 1 auto;min-width:0;text-transform:uppercase" placeholder="เช่น TCT-41-001" value="'+esc(r.student_code||'')+'">'+(r.student_code?'':'<button id="issue" type="button" class="btn" style="flex:0 0 auto;padding:6px 12px">ออกรหัสอัตโนมัติ</button>')+'</div></div>'+
       '<label class="lbl">สถานะ<select id="st">'+STATUSES.map(function(s){return'<option'+(s===r.status?' selected':'')+'>'+s+'</option>'}).join('')+'</select></label>'+
       '<label class="lbl">โน้ตทีมงาน<textarea id="note" rows="4" placeholder="เช่น โทรแล้ว ลูกค้าขอเลื่อนเป็นรอบ มี.ค.">'+esc(r.admin_note||'')+'</textarea></label>'+
-      '<button id="save" class="btn pri" style="padding:12px">บันทึก</button><p id="saveMsg" role="status" style="margin:0;font-size:14px;color:var(--mu)"></p></div>';
+      '<button id="save" class="btn pri" style="padding:12px">บันทึก</button><p id="saveMsg" role="status" style="margin:0;font-size:14px;color:var(--mu)"></p></div>'+
+      (canApps()?'<div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--line)"><button id="aDel" type="button" class="btn danger">ลบใบสมัคร</button><p id="aDelMsg" role="status" style="margin:8px 0 0;font-size:14px;color:var(--mu)"></p></div>':'');
+    if($('aDel'))$('aDel').onclick=delApp;
     loadSlip(r);detailDirty=stuDirty=false;$('stuF').onsubmit=saveStu;wireStu(r);
     $('save').onclick=save;var b=$('issue');if(b)b.onclick=issue;
     var rs=$('rd');if(rs)rs.onchange=function(){$('pdWrap').style.display=rs.value?'none':'flex'};
@@ -663,6 +665,15 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
           if(r2.error){list=[row].concat(list.filter(function(a){return a.id!==row.id}));current=row;render();renderDetail();$('saveMsg').textContent=/student_code|duplicate/i.test(r2.error.message||'')?'บันทึกนักเรียนแล้ว แต่รหัสนี้มีคนใช้แล้ว ใส่รหัสใหม่แล้วกดบันทึก':'บันทึกนักเรียนแล้ว แต่ตั้งสถานะ/รหัสไม่สำเร็จ: '+r2.error.message;return}
           row=Object.assign({},row,extra);list=[row].concat(list.filter(function(a){return a.id!==row.id}));current=row;render();renderRounds();renderDetail();$('saveMsg').textContent='เพิ่มนักเรียนแล้ว ✓'})
       }).catch(function(e){btn.disabled=false;msg.textContent='บันทึกไม่สำเร็จ: '+(e.message||e)})}}
+  // ลบใบสมัครถาวร (เจ้าของและแอดมิน) ต้องพิมพ์เลขยืนยัน 4 ตัว ลบใบสมัครก่อนแล้วค่อยลบไฟล์สลิป
+  function delApp(){var r=current,x=rounds.find(function(z){return z.id===r.round_id});
+    confirmBox('ลบใบสมัคร #'+r.id+' ของ '+r.full_name+(x?' '+cohLabel(x):'')+' ถาวร?'+(r.status==='ชำระเงินแล้ว'?' คนนี้ชำระเงินแล้ว':'')+(r.student_code?' รหัสนักเรียน '+r.student_code+' จะหายไปด้วย':'')+(r.slip_path?' สลิปจะถูกลบด้วย':'')+' กู้คืนไม่ได้ ถ้าลูกค้าแค่ยกเลิก ให้เปลี่ยนสถานะเป็น "ยกเลิก" แทน',true).then(function(yes){if(!yes)return;
+      var m=$('aDelMsg'),b=$('aDel');if(b){b.disabled=true;m.textContent='กำลังลบ…'}
+      (sb?sb.from('applications').delete().eq('id',r.id).select('id'):Promise.resolve({data:[1]})).then(function(res){if(res.error)throw res.error;if(!res.data||!res.data.length)throw new Error('ไม่มีสิทธิ์ลบ หรือใบสมัครนี้ถูกลบไปแล้ว');
+        list=list.filter(function(a){return a.id!==r.id});if(current&&current.id===r.id)current=null;render();renderRounds();if(!current&&!$('addF'))renderDetail();
+        if(!sb||!r.slip_path){note('ลบใบสมัครแล้ว');return}
+        return sb.storage.from('slips').remove([r.slip_path]).then(function(q){return !q.error&&q.data&&q.data.length},function(){return false}).then(function(ok){note(ok?'ลบใบสมัครและสลิปแล้ว':'ลบใบสมัครแล้ว แต่ลบไฟล์สลิปไม่สำเร็จ')})
+      }).catch(function(e){note('ลบไม่สำเร็จ: '+(e.message||e));if($('aDelMsg')&&current&&current.id===r.id){$('aDelMsg').textContent='ลบไม่สำเร็จ: '+(e.message||e);$('aDel').disabled=false}})})}
   function issue(){var id=current.id;
     (sb?sb.rpc('issue_student_code',{app_id:id}):Promise.resolve({data:'TCT-2027-'+String(id).padStart(4,'0')})).then(function(res){if(res.error)throw res.error;upd(id,{student_code:res.data});render();renderDetail()}).catch(function(e){note('ออกรหัสไม่สำเร็จ: '+(e.message||e))})}
 
