@@ -923,13 +923,24 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
         +I('ship','ค่าส่งต่อคำสั่งซื้อ (บาท) ใช้กับสินค้าที่ราคายังไม่รวมส่ง','required inputmode="numeric" pattern="[0-9]{1,4}"')
         +'<h4 style="margin:8px 0 0;font-size:16px">บัญชีรับเงินของร้าน</h4>'+I('bank','ธนาคาร','maxlength="60"')+'<div class="grid2">'+I('bank_no','เลขบัญชี','maxlength="40" inputmode="numeric"')+I('bank_owner','ชื่อบัญชี','maxlength="80"')+'</div>'
         +'<h4 style="margin:8px 0 0;font-size:16px">ผู้ส่งบนใบปะหน้า</h4><div class="grid2">'+I('sender','ชื่อผู้ส่ง','maxlength="80"')+I('phone','เบอร์โทร','maxlength="30" inputmode="tel"')+'</div><label class="lbl">ที่อยู่ผู้ส่ง<textarea data-k="address" rows="2" maxlength="400">'+esc(s.address)+'</textarea></label>'
-        +'<div><button class="btn pri" type="submit" style="padding:11px 22px">บันทึกร้านนี้</button> <span data-msg role="status" style="font-size:14px;color:var(--mu);margin-left:8px"></span></div></form>'}).join('')}
+        +'<div><button class="btn pri" type="submit" style="padding:11px 22px">บันทึกร้านนี้</button> '+(boss&&s._new?'<button class="btn" type="button" data-delshop style="padding:11px 18px">ยกเลิก</button>':boss&&s.id!=='tct'?'<button class="btn danger" type="button" data-delshop style="padding:11px 18px">ลบร้าน</button>':'')+' <span data-msg role="status" style="font-size:14px;color:var(--mu);margin-left:8px"></span></div></form>'}).join('')}
   function readShop(f){var d={id:f.getAttribute('data-shop')};Array.prototype.forEach.call(f.querySelectorAll('[data-k]'),function(i){d[i.getAttribute('data-k')]=i.type==='checkbox'?i.checked:i.value.trim()});return d}
   $('shopCards').addEventListener('submit',function(e){e.preventDefault();var f=e.target,d=readShop(f),m=f.querySelector('[data-msg]');m.textContent='กำลังบันทึก…';
     ask(sb.rpc('save_shop',{p:d})).then(function(){var s=shopCfg.find(function(x){return x.id===d.id});delete s._new;Object.assign(s,d);m.textContent='บันทึกแล้ว';loadShops();if(f.querySelector('[data-k=prefix]'))loadShopCfg()}).catch(function(err){m.textContent=/shops_prefix_key/.test(err.message)?'ตัวย่อนี้มีร้านอื่นใช้แล้ว':'บันทึกไม่สำเร็จ: '+(err.message||err)})});
   $('shopCards').addEventListener('change',function(e){if(!e.target.hasAttribute('data-shopimg')||!e.target.files[0])return;var f=e.target.closest('form'),d=readShop(f),m=f.querySelector('[data-msg]'),s=shopCfg.find(function(x){return x.id===d.id}),old=s.img;m.textContent='กำลังอัปโหลดรูป…';
     putImg(e.target.files[0],d.id,'logo',480).then(function(u){d.img=u;return ask(sb.rpc('save_shop',{p:d}))}).then(function(){dropImg(old);note('เปลี่ยนรูปร้านแล้ว');loadShopCfg()}).catch(function(err){m.textContent='ไม่สำเร็จ: '+(err.message||err)})});
-  $('shopCards').addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(b)actAs(b.getAttribute('data-act'))});$('actExit').onclick=function(){actAs('')};
+  $('shopCards').addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(b)actAs(b.getAttribute('data-act'))});
+  // ลบร้าน: ร้านที่มีคำสั่งซื้อลบไม่ได้ (ฐานข้อมูลกันไว้อีกชั้น)
+  $('shopCards').addEventListener('click',function(e){var b=e.target.closest('[data-delshop]');if(!b)return;var f=b.closest('form'),id=f.getAttribute('data-shop'),s=shopCfg.find(function(x){return x.id===id}),m=f.querySelector('[data-msg]');
+    if(s._new){shopCfg=shopCfg.filter(function(x){return x!==s});renderShopCfg();return}
+    b.disabled=true;m.textContent='กำลังตรวจข้อมูลร้าน…';
+    Promise.all([ask(sb.from('orders').select('id').eq('shop_id',id)),ask(sb.from('products').select('*').eq('shop_id',id)),ask(sb.rpc('list_team'))]).then(function(r){m.textContent='';
+      if(r[0].length){m.textContent='ลบไม่ได้ เพราะมีคำสั่งซื้อ '+r[0].length+' รายการที่ต้องเก็บประวัติไว้ ถ้าเลิกขายแล้ว ให้เอาติ๊ก "เปิดรับคำสั่งซื้อ" ออก และซ่อนสินค้าของร้านแทน';return}
+      var T=r[2].filter(function(x){return x.role==='partner'&&x.shop_id===id}).map(function(x){return x.nickname||x.display_name||x.email});
+      return confirmBox('ลบ "'+s.name+'" ถาวร?'+(r[1].length?' สินค้า '+r[1].length+' รายการจะถูกลบด้วย':'')+(T.length?' และ '+T.join(', ')+' จะเข้าหลังบ้านไม่ได้อีก':'')+' กู้คืนไม่ได้').then(function(yes){if(!yes)return;m.textContent='กำลังลบ…';
+        return ask(sb.rpc('delete_shop',{sid:id})).then(function(){r[1].forEach(function(p){dropImg(p.img);dropImg(p.img2)});dropImg(s.img);note('ลบ "'+s.name+'" แล้ว');shopCfg=shopCfg.filter(function(x){return x!==s});if(actShop===id)actAs('');else{renderShopCfg();loadShops()}})})
+    }).catch(function(err){m.textContent='ลบไม่สำเร็จ: '+(err.message||err)}).then(function(){b.disabled=false})});
+  $('actExit').onclick=function(){actAs('')};
   $('addShop').onclick=function(){if(shopCfg.some(function(s){return s._new}))return;shopCfg.push({id:'s'+Date.now(),_new:1,name:'',prefix:'',open:false,ship:50,max_products:1,bank:'',bank_no:'',bank_owner:'',sender:'',phone:'',address:'',img:''});renderShopCfg();var l=$('shopCards').lastElementChild;l.scrollIntoView({behavior:'smooth',block:'center'});l.querySelector('[data-k=name]').focus()};
 
   // ---------- TCT Avengers (site_settings key "avengers") ----------
