@@ -10,7 +10,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Chakra+Petch:wght@500;600&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <script src="stages.js?v=7"></script>
-<script src="rental.js?v=2"></script>
+<script src="rental.js?v=3"></script>
+<script src="courses.js?v=1"></script>
 <script src="avengers-data.js"></script>
 <script src="mail.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -207,6 +208,16 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
         <div id="sPriceRows"></div>
         <div style="display:flex;align-items:center;gap:14px;margin-top:18px"><button class="btn pri" type="submit">บันทึกราคา</button><span id="sPriceMsg" style="font-size:14px;color:var(--mu)"></span></div>
       </form>
+      <h2 style="font-size:22px;margin-top:36px">เนื้อหาคอร์สเรียนส่วนตัว</h2>
+      <p style="margin:4px 0 16px;color:var(--mu);font-size:14px">คำโปรยบนการ์ดหน้าแรก และรายละเอียดในหน้าของแต่ละคอร์ส ช่องที่ลบจนว่างจะกลับไปใช้ข้อความเดิมของเว็บ</p>
+      <form id="ccForm" style="background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:14px">
+        <label class="lbl">คอร์ส<select id="ccKey"></select></label>
+        <label class="lbl">คำโปรยบนการ์ด<textarea id="ccT" rows="4" maxlength="400"></textarea></label>
+        <label class="lbl">ป้ายเงื่อนไขบนการ์ด<input id="ccRule" maxlength="60"></label>
+        <label class="lbl">เหมาะกับใคร<textarea id="ccWho" rows="2" maxlength="400"></textarea></label>
+        <label class="lbl">สิ่งที่จะได้ฝึก (บรรทัดละ 1 ข้อ เพิ่มหรือลดได้)<textarea id="ccL" rows="7" maxlength="1500"></textarea></label>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px"><button class="btn pri" type="submit">บันทึกเนื้อหา</button><a id="ccView" class="btn" target="_blank" rel="noopener" style="text-decoration:none;color:var(--tx)">ดูหน้าคอร์ส ↗</a><span id="ccMsg" role="status" style="font-size:14px;color:var(--mu)"></span></div>
+      </form>
     </div>
   </div>
   <!-- RENTAL VIEW: site_settings keys "rental" และ "pay" -->
@@ -214,7 +225,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     <h2 style="font-size:22px">ค่าเช่าและหน้ารับสมัคร</h2>
     <p style="margin:4px 0 20px;color:var(--mu);font-size:14px">แก้แล้วกดบันทึก หน้ารับสมัครจะใช้ข้อมูลใหม่ทันที ช่องราคาที่เว้นว่างจะแสดงคำว่า "สอบถามราคา" · <a href="register.html" target="_blank" rel="noopener">เปิดหน้ารับสมัคร ↗</a></p>
     <form id="rentForm" style="display:flex;flex-direction:column;gap:20px">
-      <section class="tcard"><h3 style="font-size:19px">รถให้เช่า</h3><p style="margin:0;color:var(--mu);font-size:14px">ราคาเหมา 2 วัน สำหรับคลาสเรียนกลุ่มเท่านั้น คอร์สเรียนส่วนตัวใช้ราคา "เช่ารถ TCT" ในแท็บรูปและราคา</p><p style="margin:0;color:var(--mu);font-size:14px">จำนวน = รถรุ่นนั้นที่มีให้เช่าในแต่ละรุ่นเรียน เมื่อมีคนเช่าครบ หน้ารับสมัครจะปิดรถคันนั้นเฉพาะรุ่นเรียนนั้นให้เอง ใบสมัครที่ยกเลิกจะคืนรถให้</p><div id="rtB"></div><div><button type="button" class="btn" id="rtAddB">+ เพิ่มรถ</button></div></section>
+      <section class="tcard"><h3 style="font-size:19px">รถให้เช่า</h3><p style="margin:0;color:var(--mu);font-size:14px">ราคาเหมา 2 วัน สำหรับคลาสเรียนกลุ่มเท่านั้น คอร์สเรียนส่วนตัวใช้ "ราคารวมเช่ารถ TCT" ในแท็บรูปและราคา</p><p style="margin:0;color:var(--mu);font-size:14px">จำนวน = รถรุ่นนั้นที่มีให้เช่าในแต่ละรุ่นเรียน เมื่อมีคนเช่าครบ หน้ารับสมัครจะปิดรถคันนั้นเฉพาะรุ่นเรียนนั้นให้เอง ใบสมัครที่ยกเลิกจะคืนรถให้</p><div id="rtB"></div><div><button type="button" class="btn" id="rtAddB">+ เพิ่มรถ</button></div></section>
       <section class="tcard"><h3 style="font-size:19px">รถที่ถูกเช่าแล้วในแต่ละรุ่นเรียน</h3><div id="rtUse"></div></section>
       <section class="tcard"><h3 style="font-size:19px">อุปกรณ์ให้เช่า</h3><p style="margin:0;color:var(--mu);font-size:14px">ราคาต่อคอร์ส ช่องขนาดให้คั่นด้วยเครื่องหมาย , ถ้าไม่มีขนาดให้เว้นว่าง</p><div id="rtG"></div><div><button type="button" class="btn" id="rtAddG">+ เพิ่มอุปกรณ์</button></div></section>
       <section class="tcard"><h3 style="font-size:19px">เสื้อนักเรียน</h3><p style="margin:0;color:var(--mu);font-size:14px">รูปที่ขึ้นในหน้ารับสมัคร แนะนำรูปแนวนอน เห็นด้านหน้าและด้านหลัง ระบบย่อขนาดให้เอง</p>
@@ -644,7 +655,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     '<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--ac);padding-top:8px;margin-top:4px"><span>'+(ask?'รวมเฉพาะรายการที่มีราคา':'ยอดรวม')+'</span><b class="mono" style="color:var(--ac);font-size:20px">฿'+Number(total||0).toLocaleString('en-US')+'</b></div></div>'}
   // ข้อมูลจากหน้ารับสมัครใหม่ (applications.details / total / slip_path)
   function appExtra(r,row){var d=r.details;if(!d)return '';var h='';
-    [['คำนำหน้า',d.title],['ชื่ออังกฤษ (ใบประกาศ)',d.eng],['ชื่อเล่น',d.nick],['อายุ',d.age],['อีเมล',d.email],['ที่อยู่',d.addr],['รถที่ใช้อยู่',d.own],['ไซส์เสื้อนักเรียน',d.shirt],['เสื้อซื้อเพิ่ม',d.extra?d.extra+' ตัว'+(d.extra_sizes?' · '+d.extra_sizes:''):''],['ยินยอมภาพและวิดีโอ',d.photo===undefined?'':d.photo?'ยินยอม':'ไม่ได้ติ๊ก']].forEach(function(x){if(x[1])h+=row(esc(x[0]),'<span style="overflow-wrap:anywhere">'+esc(x[1])+'</span>')});
+    [['คำนำหน้า',d.title],['ชื่ออังกฤษ (ใบประกาศ)',d.eng],['ชื่อเล่น',d.nick],['อายุ',d.age],['อีเมล',d.email],['ที่อยู่',d.addr],['รถที่ใช้อยู่',d.own],['ไซส์เสื้อนักเรียน',d.shirt],['เสื้อซื้อเพิ่ม',d.extra?d.extra+' ตัว'+(d.extra_sizes?' · '+d.extra_sizes:''):''],['ผู้สมัครยืนยันว่าผ่านแล้ว',d.passed],['ยินยอมภาพและวิดีโอ',d.photo===undefined?'':d.photo?'ยินยอม':'ไม่ได้ติ๊ก']].forEach(function(x){if(x[1])h+=row(esc(x[0]),'<span style="overflow-wrap:anywhere">'+esc(x[1])+'</span>')});
     if(Array.isArray(d.lines))h+=costBox('ค่าใช้จ่าย',d.lines,r.total,d.ask);
     h+='<div id="slipBox" style="margin-bottom:14px;font-size:14px;color:var(--mu)">'+(r.slip_path?'กำลังโหลดสลิป…':'ยังไม่มีสลิป')+'</div>';return h}
   function loadSlip(r){var el=$('slipBox');if(!el||!r.slip_path)return;if(!sb){el.textContent='มีสลิปแนบ (โหมดตัวอย่าง)';return}
@@ -681,7 +692,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     $('saveMsg').textContent='กำลังบันทึก...';
     (sb?sb.from('applications').update(patch).eq('id',id):Promise.resolve({})).then(function(res){if(res.error)throw res.error;upd(id,patch);render();renderDetail();$('saveMsg').textContent='บันทึกแล้ว ✓'}).catch(function(e){$('saveMsg').textContent=/student_code|duplicate/i.test(e.message||'')?'รหัสนี้มีนักเรียนคนอื่นใช้แล้ว':'บันทึกไม่สำเร็จ: '+(e.message||e)})}
   // เพิ่มนักเรียนเอง (เช่น นักเรียนชุดเก่าที่ยังไม่อยู่ในระบบ)
-  var COURSE_GROUPS=[['คลาสกลุ่ม',['คลาสกลุ่ม Lv.1+','คลาสกลุ่ม Lv.2+']],['คลาสส่วนตัว',['Beginner Training','Basic Training','Adventure Training Lv.1+','Adventure Training Lv.2+','Special Technic']],['นอกสถานที่',['TCT Clinic']]];
+  var COURSE_GROUPS=[['คลาสกลุ่ม',['คลาสกลุ่ม Lv.1+','คลาสกลุ่ม Lv.2+']],['คลาสส่วนตัว',TCT_RENTAL.COURSES.map(function(c){return c[1]})],['นอกสถานที่',['TCT Clinic']]];
   var COURSE_NAMES=[].concat.apply([],COURSE_GROUPS.map(function(g){return g[1]})).concat('ยังไม่แน่ใจ ขอคำแนะนำ','อื่นๆ');
   function addForm(){loadSite(drawAdd)}
   function drawAdd(){current=null;render();var el=$('detail'),t=todayIso(),slip=null,sent='',pic=null,sentPic='',cost=null,H=function(x){return '<h3 style="font-size:17px;margin:12px 0 0;padding-top:16px;border-top:1px solid var(--line)">'+x+'</h3>'};
@@ -711,7 +722,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     function calcAdd(){var g=lv(),r=rnd(),when=r?(r.end_date||r.start_date):$('aDate').value;if(when&&when<t)return null;
       var name=$('aCourse').value,pc=g?null:TCT_RENTAL.COURSES.find(function(c){return c[1]===name}),rent=$('sBike').value==='เช่ารถ TCT',model=$('sModel').value,b=rent?cfg.bikes.find(function(x){return x.n===model}):null,L=[];
       function cp(i){var x=site&&site['price.'+pc[0]+'.'+['own','rent'][i]];if(x==null)return pc[2+i];var d=String(x).replace(/[^\d]/g,'');return d?+d:null}
-      L.push({n:name,s:r?(r.cohort?'รุ่นที่ '+r.cohort+' · ':'')+range(r.start_date,r.end_date):pc&&rent?'ราคารวมเช่ารถแล้ว':'',p:g?(r?r.price:null):pc?cp(rent?1:0):null});
+      L.push({n:name,s:r?(r.cohort?'รุ่นที่ '+r.cohort+' · ':'')+range(r.start_date,r.end_date):pc&&rent?'ราคารวมเช่ารถ TCT':'',p:g?(r?r.price:null):pc?cp(rent?1:0):null});
       if(!rent)L.push({n:$('sBike').value||'รถที่ใช้เรียน',p:0,t:$('sBike').value?'—':'ยังไม่ระบุ'});
       else L.push({n:'เช่ารถ '+(model||'(ยังไม่ระบุรุ่น)'),s:pc?'รวมในราคาคอร์สแล้ว':g?'ราคาคลาสกลุ่ม 2 วัน':'',p:pc?0:g&&b?b.p:null,t:pc?'รวมแล้ว':''});
       gear.forEach(function(x){if(!el.querySelector('[data-ag="'+x.id+'"]').checked)return;var z=el.querySelector('[data-az="'+x.id+'"]');L.push({n:'เช่า'+x.n,s:z&&z.value?'ขนาด '+z.value:'',p:x.p})});
@@ -876,11 +887,12 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     {k:'group1',n:'คลาสกลุ่ม · ภาพใหญ่',d:'group-main.jpg',w:1400,r:'4 / 3'},
     {k:'group2',n:'คลาสกลุ่ม · ภาพข้างราคา',d:'group-demo.jpg',w:1200,r:'4 / 3'},
     {k:'group3',n:'คลาสกลุ่ม · ภาพเดินดูเส้นทาง',d:'group-walk.jpg',w:1200,r:'4 / 3'},
-    {k:'beginner',n:'ปกคอร์ส Beginner Training',d:'beginner-cover.webp',w:900,r:'3 / 2',h:'ใช้ส่วนบนของภาพเป็นพื้นหลังการ์ด'},
-    {k:'basic',n:'ปกคอร์ส Basic Training',d:'basic-cover.webp',w:900,r:'3 / 2',h:'ใช้ส่วนบนของภาพเป็นพื้นหลังการ์ด'},
-    {k:'lv1',n:'ปกคอร์ส Adventure Training Lv.1+',d:'lv1-ride.webp',w:900,r:'3 / 2',h:'ใช้ส่วนบนของภาพเป็นพื้นหลังการ์ด'},
-    {k:'lv2',n:'ปกคอร์ส Adventure Training Lv.2+',d:'lv2-jump.webp',w:900,r:'3 / 2',h:'ใช้ส่วนบนของภาพเป็นพื้นหลังการ์ด'},
-    {k:'special',n:'ปกคอร์ส Special Technic',d:'special-cover.webp',w:900,r:'3 / 2',h:'ใช้ส่วนบนของภาพเป็นพื้นหลังการ์ด'},
+    {k:'beginner',n:'ปกคอร์ส Beginner',d:'beginner-cover.webp',w:900,r:'3 / 2',h:'แสดงบนการ์ดหน้าแรกและหน้ารายละเอียดคอร์ส'},
+    {k:'basic',n:'ปกคอร์ส Basic',d:'basic-cover.webp',w:900,r:'3 / 2',h:'แสดงบนการ์ดหน้าแรกและหน้ารายละเอียดคอร์ส'},
+    {k:'lv1',n:'ปกคอร์ส Level 1',d:'lv1-ride.webp',w:900,r:'3 / 2',h:'แสดงบนการ์ดหน้าแรกและหน้ารายละเอียดคอร์ส'},
+    {k:'lv2',n:'ปกคอร์ส Level 2',d:'lv2-cover.webp',w:900,r:'3 / 2',h:'แสดงบนการ์ดหน้าแรกและหน้ารายละเอียดคอร์ส'},
+    {k:'lv3',n:'ปกคอร์ส Level 3',d:'lv2-jump.webp',w:900,r:'3 / 2',h:'แสดงบนการ์ดหน้าแรกและหน้ารายละเอียดคอร์ส'},
+    {k:'special',n:'ปกคอร์ส Special Technique',d:'special-cover.webp',w:900,r:'3 / 2',h:'แสดงบนการ์ดหน้าแรกและหน้ารายละเอียดคอร์ส'},
     {k:'act1',n:'กิจกรรม · ภาพใหญ่ (ใช้ท้ายหน้าเว็บด้วย)',d:'g1.jpg',w:1600,r:'16 / 9'},
     {k:'act2',n:'กิจกรรม · ภาพที่ 2',d:'g2.jpg',w:1000,r:'4 / 3'},
     {k:'act3',n:'กิจกรรม · ภาพที่ 3',d:'g3.jpg',w:1000,r:'4 / 3'},
@@ -892,14 +904,14 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     {k:'trophy3',n:'TCT Trophy · สไลด์ 3',d:'g3.jpg',w:1920,r:'16 / 9',h:'สไลด์ภาพหน้า TCT Trophy เลื่อนอัตโนมัติ (ไม่ปนกับภาพกิจกรรม)'},
     {k:'trophy4',n:'TCT Trophy · สไลด์ 4',d:'hero.jpg',w:1920,r:'16 / 9',h:'สไลด์ภาพหน้า TCT Trophy เลื่อนอัตโนมัติ (ไม่ปนกับภาพกิจกรรม)'},
     {k:'shop',n:'ปกหน้า สินค้า',d:'group-main.jpg',w:1920,r:'16 / 9'}];
-  var COURSES=[['beginner','Beginner Training',8000,14000],['basic','Basic Training',8000,14000],['adv1','Adventure Training Lv.1+',12000,21000],['adv2','Adventure Training Lv.2+',15000,30000],['special','Special Technic',8000,18000]];
+  var COURSES=TCT_RENTAL.COURSES;
   var site=null,siteBusy={};
   function loadSite(cb){cb=cb||renderSite;if(site){cb();return}
     if(DEMO){site=window.TCT_DEMO_SITE||{};cb();return}
     sb.from('site_settings').select('key,value').then(function(res){if(res.error){note('โหลดการตั้งค่าไม่ได้: '+res.error.message);site={}}else{site={};res.data.forEach(function(r){site[r.key]=r.value})}cb()})}
   function saveSetting(rows){if(DEMO){rows.forEach(function(r){site[r.key]=r.value});return Promise.resolve()}
     return sb.from('site_settings').upsert(rows.map(function(r){return{key:r.key,value:r.value,updated_at:new Date().toISOString()}})).then(function(res){if(res.error)throw res.error;rows.forEach(function(r){site[r.key]=r.value})})}
-  function renderSite(){
+  function renderSite(){cFill();
     $('sImgs').innerHTML=SLOTS.map(function(x){var cur=site['img.'+x.k],busy=siteBusy[x.k];
       return '<div style="background:var(--s1);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column">'
        +'<div style="position:relative;aspect-ratio:'+x.r+';background:#000"><img src="'+esc(cur||x.d)+'" alt="" style="width:100%;height:100%;object-fit:cover;display:block;opacity:'+(busy?'.35':'1')+'">'
@@ -908,11 +920,21 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
        +'<p style="margin:0;font-size:13px;color:var(--mu)">'+(cur?'รูปที่อัปโหลดเอง':'รูปเดิมของเว็บ')+(x.h?' · '+esc(x.h):'')+'</p>'
        +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto"><label class="btn pri" style="cursor:pointer">เปลี่ยนรูป<input type="file" accept="image/*" data-slot="'+x.k+'" style="display:none"'+(busy?' disabled':'')+'></label>'
        +(cur?'<button class="btn" type="button" data-reset="'+x.k+'">ใช้รูปเดิม</button>':'')+'</div></div></div>'}).join('');
-    $('sPriceRows').innerHTML='<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(84px,120px) minmax(84px,120px);gap:10px;padding:12px 0 6px;font-size:13px;color:var(--mu)"><span>คอร์ส</span><span>ใช้รถตัวเอง</span><span>เช่ารถ TCT</span></div>'
+    $('sPriceRows').innerHTML='<div style="display:grid;grid-template-columns:minmax(92px,1fr) minmax(0,120px) minmax(0,120px);gap:10px;padding:12px 0 6px;font-size:13px;color:var(--mu)"><span>คอร์ส</span><span>ใช้รถตัวเอง</span><span>ราคารวมเช่ารถ TCT</span></div>'
       +COURSES.map(function(c){function v(t,d){var x=site['price.'+c[0]+'.'+t];return x==null?d:x}
-        return '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(84px,120px) minmax(84px,120px);gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)"><span style="font-weight:500">'+esc(c[1])+'</span>'
+        return '<div style="display:grid;grid-template-columns:minmax(92px,1fr) minmax(0,120px) minmax(0,120px);gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)"><span style="font-weight:500">'+esc(c[1])+'</span>'
           +'<input inputmode="numeric" aria-label="'+esc(c[1])+' ใช้รถตัวเอง" data-p="'+c[0]+'.own" value="'+esc(v('own',c[2]))+'">'
-          +'<input inputmode="numeric" aria-label="'+esc(c[1])+' เช่ารถ TCT" data-p="'+c[0]+'.rent" value="'+esc(v('rent',c[3]))+'"></div>'}).join('')}
+          +'<input inputmode="numeric" aria-label="'+esc(c[1])+' ราคารวมเช่ารถ TCT" data-p="'+c[0]+'.rent" value="'+esc(v('rent',c[3]))+'"></div>'}).join('')}
+  // ---------- เนื้อหาคอร์สส่วนตัว: site_settings key "courses" (ค่าเดิมอยู่ใน courses.js) ----------
+  var cDraft={};
+  $('ccKey').innerHTML=TCT_COURSES.KEYS.map(function(k){return '<option value="'+k+'">'+esc(TCT_COURSES.DEF[k].n)+'</option>'}).join('');
+  function cFill(){var k=$('ccKey').value,c=cDraft[k]||TCT_COURSES.parse(site&&site.courses)[k];$('ccT').value=c.t;$('ccRule').value=c.rule;$('ccWho').value=c.who;$('ccL').value=c.L.join('\n');$('ccView').href='course.html?c='+k}
+  $('ccKey').onchange=function(){$('ccMsg').textContent='';cFill()};
+  $('ccForm').addEventListener('input',function(e){if(e.target.id==='ccKey')return;cDraft[$('ccKey').value]={t:$('ccT').value,rule:$('ccRule').value,who:$('ccWho').value,L:$('ccL').value.split('\n')};$('ccMsg').textContent='แก้แล้วแต่ยังไม่ได้บันทึก'});
+  $('ccForm').onsubmit=function(e){e.preventDefault();var all=TCT_COURSES.parse(site.courses),o={},sent=cDraft;
+    TCT_COURSES.KEYS.forEach(function(k){var c=sent[k]||all[k];o[k]={t:c.t.trim(),rule:c.rule.trim(),who:c.who.trim(),L:c.L.map(function(x){return x.trim()}).filter(Boolean)}});
+    $('ccMsg').textContent='กำลังบันทึก…';
+    saveSetting([{key:'courses',value:JSON.stringify(o)}]).then(function(){cDraft={};cFill();$('ccMsg').textContent='บันทึกแล้ว · หน้าเว็บอัปเดตเมื่อรีเฟรช'}).catch(function(err){$('ccMsg').textContent='บันทึกไม่สำเร็จ: '+(err.message||err)})};
   function shrink(file,maxW){return new Promise(function(ok,bad){var u=URL.createObjectURL(file),im=new Image();
     im.onload=function(){var w=im.naturalWidth,h=im.naturalHeight,s=Math.min(1,maxW/w),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);
       c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);

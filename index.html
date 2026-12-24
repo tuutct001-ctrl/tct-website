@@ -7,7 +7,7 @@
 <meta name="description" content="เรียนขี่บิ๊กไบค์แอดเวนเจอร์กับครูตู่ แชมป์ GS Trophy Thailand 2022 ที่สนาม TCT Adventure Park Thailand จ.ขอนแก่น">
 <link rel="icon" href="logo.png">
 <script src="config.js"></script>
-<script src="i18n.js?v=10"></script>
+<script src="i18n.js?v=11"></script>
 <style>html{scroll-behavior:smooth}  .pts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 24px; }
   .pt-logo { height: 132px; border-radius: 14px; padding: 18px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; overflow: hidden; }
   .pt-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -251,51 +251,70 @@ details[open] .faq-plus{transform:rotate(45deg)}
 <div style="max-width: 1240px; margin: 0 auto; padding: 128px 32px">
 <div style="display: flex; flex-wrap: wrap; gap: 24px 64px; align-items: flex-end; margin-bottom: 56px">
 <div style="flex: 1 1 420px"><p style="margin: 0 0 16px; font-family: 'Chakra Petch', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.22em; color: #E3C565">03 — PRIVATE TRAINING</p><h2 style="margin: 0; font-size: clamp(32px, 4vw, 48px); line-height: 1.2; font-weight: 600">คอร์สเรียนส่วนตัว<br>เลือกวันเรียนเองได้</h2></div>
-<p style="flex: 1 1 360px; margin: 0; color: #A8A29A; max-width: 480px">เริ่มเรียน 09:00 น. ราคาแยก 2 แบบ ใช้รถตัวเอง หรือเช่ารถของ TCT ทุกคอร์สรวมอาหารกลางวัน เครื่องดื่ม ใบประกาศ และเสื้อ TCT Jersey</p>
+<p style="flex: 1 1 360px; margin: 0; color: #A8A29A; max-width: 480px">6 หลักสูตร หลักสูตรละ 1 วัน เริ่มเรียน 09:00 น. ใช้รถตัวเองหรือเช่ารถของ TCT ก็ได้ ทุกหลักสูตรรวมอาหารกลางวัน เครื่องดื่ม ใบประกาศ และเสื้อ TCT Jersey</p>
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 20px">
-
-<div data-slot-bg="beginner" style="background: linear-gradient(180deg, rgba(14,14,12,0.18) 0%, rgba(20,19,17,0.72) 30%, #1B1A17 46%), url('beginner-cover.webp') 50% 0% / 100% auto no-repeat, #1B1A17; border: 1px solid rgba(242,238,230,0.08); border-radius: 20px; padding: 32px; padding-top: 128px; display: flex; flex-direction: column; gap: 14px">
-<p style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; color: #A8A29A">ไม่เคยขี่บิ๊กไบค์ · 1 วัน</p>
-<h3 style="margin: 0; font-size: 26px; font-weight: 600">Beginner Training</h3>
-<p style="margin: 0; color: #A8A29A; font-size: 16px">ท่าขี่ การใช้คลัตช์และคันเร่ง การเบรก และการเลี้ยวที่ความเร็วต่ำ สำหรับคนที่ไม่เคยขี่รถขนาดใหญ่</p>
-<div style="margin-top: auto; padding-top: 20px; border-top: 1px solid rgba(242,238,230,0.08); display: flex; justify-content: space-between; gap: 12px"><p style="margin: 0; font-size: 14px; color: #A8A29A">ใช้รถตัวเอง<br><span data-price="beginner.own" style="font-family: 'Chakra Petch', sans-serif; font-size: 26px; font-weight: 600; color: #F2EEE6">฿8,000</span></p><p style="margin: 0; font-size: 14px; color: #A8A29A; text-align: right">เช่ารถ TCT<br><span data-price="beginner.rent" style="font-family: 'Chakra Petch', sans-serif; font-size: 26px; font-weight: 600; color: #F2EEE6">฿14,000</span></p></div>
-<a href="register.html?course=Beginner%20Training" style="text-align: center; border: 1px solid rgba(242,238,230,0.24); color: #F2EEE6; font-weight: 500; text-decoration: none; padding: 13px; border-radius: 999px">เลือกคอร์สนี้</a>
+<article data-course="beginner" style="background: #1B1A17; border: 1px solid rgba(242,238,230,0.08); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column">
+<img data-slot="beginner" src="beginner-cover.webp" alt="ภาพการฝึกคอร์สส่วนตัว Beginner" loading="lazy" style="display: block; width: 100%; aspect-ratio: 5 / 3; object-fit: cover; object-position: 50% 40%">
+<div style="flex: 1; padding: 22px 28px 28px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-size: 14px; font-weight: 600; color: #A8A29A"><span>1 วัน</span> · <span data-cf="rule">เลือกเรียนได้เลย</span></p>
+<h3 style="margin: 0; font-size: 26px; font-weight: 600">Beginner</h3>
+<p data-cf="t" style="margin: 0; color: #A8A29A; font-size: 16px">ไม่เคยขี่รถใหญ่มาก่อนก็เริ่มได้ ทำความคุ้นเคยกับตัวรถ แล้วฝึกคลัตช์ คันเร่ง เบรก และการเลี้ยวช้าๆ ไปทีละขั้นกับครู</p>
+<a href="course.html?c=beginner" aria-label="ดูรายละเอียด Beginner" style="margin-top: auto; text-align: center; border: 1px solid rgba(242,238,230,0.24); color: #F2EEE6; font-weight: 500; text-decoration: none; padding: 13px; border-radius: 999px">ดูรายละเอียด</a>
 </div>
+</article>
 
-<div data-slot-bg="basic" style="background: linear-gradient(180deg, rgba(14,14,12,0.18) 0%, rgba(20,19,17,0.72) 30%, #1B1A17 46%), url('basic-cover.webp') 50% 0% / 100% auto no-repeat, #1B1A17; border: 1px solid rgba(242,238,230,0.08); border-radius: 20px; padding: 32px; padding-top: 128px; display: flex; flex-direction: column; gap: 14px">
-<p style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; color: #A8A29A">มีประสบการณ์บ้าง · 1 วัน</p>
-<h3 style="margin: 0; font-size: 26px; font-weight: 600">Basic Training</h3>
-<p style="margin: 0; color: #A8A29A; font-size: 16px">ท่าขี่ การขี่บนทางดิน กรวด และทางชัน การเข้าโค้ง และเทคนิคแอดเวนเจอร์เบื้องต้น</p>
-<div style="margin-top: auto; padding-top: 20px; border-top: 1px solid rgba(242,238,230,0.08); display: flex; justify-content: space-between; gap: 12px"><p style="margin: 0; font-size: 14px; color: #A8A29A">ใช้รถตัวเอง<br><span data-price="basic.own" style="font-family: 'Chakra Petch', sans-serif; font-size: 26px; font-weight: 600; color: #F2EEE6">฿8,000</span></p><p style="margin: 0; font-size: 14px; color: #A8A29A; text-align: right">เช่ารถ TCT<br><span data-price="basic.rent" style="font-family: 'Chakra Petch', sans-serif; font-size: 26px; font-weight: 600; color: #F2EEE6">฿14,000</span></p></div>
-<a href="register.html?course=Basic%20Training" style="text-align: center; border: 1px solid rgba(242,238,230,0.24); color: #F2EEE6; font-weight: 500; text-decoration: none; padding: 13px; border-radius: 999px">เลือกคอร์สนี้</a>
+<article data-course="basic" style="background: #1B1A17; border: 1px solid rgba(242,238,230,0.08); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column">
+<img data-slot="basic" src="basic-cover.webp" alt="ภาพการฝึกคอร์สส่วนตัว Basic" loading="lazy" style="display: block; width: 100%; aspect-ratio: 5 / 3; object-fit: cover; object-position: 50% 40%">
+<div style="flex: 1; padding: 22px 28px 28px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-size: 14px; font-weight: 600; color: #A8A29A"><span>1 วัน</span> · <span data-cf="rule">เลือกเรียนได้เลย</span></p>
+<h3 style="margin: 0; font-size: 26px; font-weight: 600">Basic</h3>
+<p data-cf="t" style="margin: 0; color: #A8A29A; font-size: 16px">ขี่ถนนดำเป็นแล้ว อยากเริ่มลงทางดิน วันนี้จะได้ฝึกท่าขี่ การเข้าโค้ง และการคุมรถบนดิน กรวด และทางชัน</p>
+<a href="course.html?c=basic" aria-label="ดูรายละเอียด Basic" style="margin-top: auto; text-align: center; border: 1px solid rgba(242,238,230,0.24); color: #F2EEE6; font-weight: 500; text-decoration: none; padding: 13px; border-radius: 999px">ดูรายละเอียด</a>
 </div>
+</article>
 
-<div data-slot-bg="lv1" style="background: linear-gradient(180deg, rgba(14,14,12,0.18) 0%, rgba(20,19,17,0.72) 30%, #1D1B16 46%), url('lv1-ride.webp') 50% 0% / 100% auto no-repeat, #1D1B16; border: 1px solid #E3C565; border-radius: 20px; padding: 32px; padding-top: 128px; display: flex; flex-direction: column; gap: 14px">
-<p style="margin: 0; display: flex; justify-content: space-between; gap: 8px; font-family: 'Chakra Petch', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; color: #A8A29A"><span>1.5 วัน</span><span style="color: #E3C565">ยอดนิยม</span></p>
-<h3 style="margin: 0; font-size: 26px; font-weight: 600">Adventure Training Lv.1+</h3>
-<p style="margin: 0; color: #A8A29A; font-size: 16px">ทางออฟโรดและทางชัน ท่าขี่ทางไกล การรับมือเหตุฉุกเฉินเบื้องต้น และเบรกสไลด์</p>
-<div style="margin-top: auto; padding-top: 20px; border-top: 1px solid rgba(242,238,230,0.1); display: flex; justify-content: space-between; gap: 12px"><p style="margin: 0; font-size: 14px; color: #A8A29A">ใช้รถตัวเอง<br><span data-price="adv1.own" style="font-family: 'Chakra Petch', sans-serif; font-size: 26px; font-weight: 600; color: #F2EEE6">฿12,000</span></p><p style="margin: 0; font-size: 14px; color: #A8A29A; text-align: right">เช่ารถ TCT<br><span data-price="adv1.rent" style="font-family: 'Chakra Petch', sans-serif; font-size: 26px; font-weight: 600; color: #F2EEE6">฿21,000</span></p></div>
-<a href="register.html?course=Adventure%20Training%20Lv.1%2B" style="text-align: center; background: #E3C565; color: #0E0E0C; font-weight: 600; text-decoration: none; padding: 13px; border-radius: 999px">เลือกคอร์สนี้</a>
+<article data-course="lv1" style="background: #1B1A17; border: 1px solid rgba(242,238,230,0.08); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column">
+<img data-slot="lv1" src="lv1-ride.webp" alt="ภาพการฝึกคอร์สส่วนตัว Level 1" loading="lazy" style="display: block; width: 100%; aspect-ratio: 5 / 3; object-fit: cover; object-position: 50% 40%">
+<div style="flex: 1; padding: 22px 28px 28px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-size: 14px; font-weight: 600; color: #A8A29A"><span>1 วัน</span> · <span data-cf="rule">เลือกเรียนได้เลย</span></p>
+<h3 style="margin: 0; font-size: 26px; font-weight: 600">Level 1</h3>
+<p data-cf="t" style="margin: 0; color: #A8A29A; font-size: 16px">ก้าวแรกของการขี่แอดเวนเจอร์อย่างจริงจัง ฝึกทางออฟโรด ทางชัน เบรกสไลด์ และวิธีรับมือเมื่อเจอเหตุฉุกเฉินระหว่างทาง</p>
+<a href="course.html?c=lv1" aria-label="ดูรายละเอียด Level 1" style="margin-top: auto; text-align: center; border: 1px solid rgba(242,238,230,0.24); color: #F2EEE6; font-weight: 500; text-decoration: none; padding: 13px; border-radius: 999px">ดูรายละเอียด</a>
 </div>
+</article>
 
-<div data-slot-bg="lv2" style="background: linear-gradient(180deg, rgba(14,14,12,0.18) 0%, rgba(20,19,17,0.72) 30%, #1B1A17 46%), url('lv2-jump.webp') 50% 0% / 100% auto no-repeat, #1B1A17; border: 1px solid rgba(227,197,101,0.35); border-radius: 20px; padding: 32px; padding-top: 128px; display: flex; flex-direction: column; gap: 14px">
-<p style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; color: #E3C565">ต้องผ่าน Lv.1+ · 1.5 วัน · ขั้นสูง</p>
-<h3 style="margin: 0; font-size: 26px; font-weight: 600">Adventure Training Lv.2+</h3>
-<p style="margin: 0; color: #A8A29A; font-size: 16px">ขี่ในสภาพอากาศและภูมิประเทศที่หลากหลาย การทรงตัวขั้นสูง การผ่านอุปสรรคบนเส้นทางจริง และพาวเวอร์สไลด์</p>
-<div style="margin-top: auto; padding-top: 20px; border-top: 1px solid rgba(242,238,230,0.08); display: flex; justify-content: space-between; gap: 12px"><p style="margin: 0; font-size: 14px; color: #A8A29A">ใช้รถตัวเอง<br><span data-price="adv2.own" style="font-family: 'Chakra Petch', sans-serif; font-size: 26px; font-weight: 600; color: #F2EEE6">฿15,000</span></p><p style="margin: 0; font-size: 14px; color: #A8A29A; text-align: right">เช่ารถ TCT<br><span data-price="adv2.rent" style="font-family: 'Chakra Petch', sans-serif; font-size: 26px; font-weight: 600; color: #F2EEE6">฿30,000</span></p></div>
-<a href="register.html?course=Adventure%20Training%20Lv.2%2B" style="text-align: center; border: 1px solid rgba(242,238,230,0.24); color: #F2EEE6; font-weight: 500; text-decoration: none; padding: 13px; border-radius: 999px">เลือกคอร์สนี้</a>
+<article data-course="lv2" style="background: #1B1A17; border: 1px solid rgba(242,238,230,0.08); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column">
+<img data-slot="lv2" src="lv2-cover.webp" alt="ภาพการฝึกคอร์สส่วนตัว Level 2" loading="lazy" style="display: block; width: 100%; aspect-ratio: 5 / 3; object-fit: cover; object-position: 50% 40%">
+<div style="flex: 1; padding: 22px 28px 28px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-size: 14px; font-weight: 600; color: #E3C565"><span>1 วัน</span> · <span data-cf="rule">ต้องผ่าน Level 1 ก่อน</span></p>
+<h3 style="margin: 0; font-size: 26px; font-weight: 600">Level 2</h3>
+<p data-cf="t" style="margin: 0; color: #A8A29A; font-size: 16px">ต่อยอดจาก Level 1 ฝึกการทรงตัวขั้นสูง ผ่านอุปสรรคที่ยากขึ้น และควบคุมรถเมื่อล้อเริ่มไถลด้วยพาวเวอร์สไลด์</p>
+<a href="course.html?c=lv2" aria-label="ดูรายละเอียด Level 2" style="margin-top: auto; text-align: center; border: 1px solid rgba(242,238,230,0.24); color: #F2EEE6; font-weight: 500; text-decoration: none; padding: 13px; border-radius: 999px">ดูรายละเอียด</a>
 </div>
+</article>
 
-<div data-slot-bg="special" style="background: linear-gradient(180deg, rgba(14,14,12,0.18) 0%, rgba(20,19,17,0.72) 30%, #1B1A17 46%), url('special-cover.webp') 50% 0% / 100% auto no-repeat, #1B1A17; border: 1px solid rgba(242,238,230,0.08); border-radius: 20px; padding: 32px; padding-top: 128px; display: flex; flex-direction: column; gap: 14px">
-<p style="margin: 0; font-family: 'Chakra Petch', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; color: #A8A29A">เทคนิคเฉพาะทาง · 1 วัน</p>
-<h3 style="margin: 0; font-size: 26px; font-weight: 600">Special Technic</h3>
-<p style="margin: 0; color: #A8A29A; font-size: 16px">เบรกสไลด์ พาวเวอร์สไลด์ และ Elephant Turn ฝึกปฏิบัติทีละขั้นตอน</p>
-<div style="margin-top: auto; padding-top: 20px; border-top: 1px solid rgba(242,238,230,0.08); display: flex; justify-content: space-between; gap: 12px"><p style="margin: 0; font-size: 14px; color: #A8A29A">ใช้รถตัวเอง<br><span data-price="special.own" style="font-family: 'Chakra Petch', sans-serif; font-size: 26px; font-weight: 600; color: #F2EEE6">฿8,000</span></p><p style="margin: 0; font-size: 14px; color: #A8A29A; text-align: right">เช่ารถ TCT<br><span data-price="special.rent" style="font-family: 'Chakra Petch', sans-serif; font-size: 26px; font-weight: 600; color: #F2EEE6">฿18,000</span></p></div>
-<a href="register.html?course=Special%20Technic" style="text-align: center; border: 1px solid rgba(242,238,230,0.24); color: #F2EEE6; font-weight: 500; text-decoration: none; padding: 13px; border-radius: 999px">เลือกคอร์สนี้</a>
+<article data-course="lv3" style="background: #1B1A17; border: 1px solid rgba(242,238,230,0.08); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column">
+<img data-slot="lv3" src="lv2-jump.webp" alt="ภาพการฝึกคอร์สส่วนตัว Level 3" loading="lazy" style="display: block; width: 100%; aspect-ratio: 5 / 3; object-fit: cover; object-position: 50% 40%">
+<div style="flex: 1; padding: 22px 28px 28px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-size: 14px; font-weight: 600; color: #E3C565"><span>1 วัน</span> · <span data-cf="rule">ต้องผ่าน Level 2 ก่อน</span></p>
+<h3 style="margin: 0; font-size: 26px; font-weight: 600">Level 3</h3>
+<p data-cf="t" style="margin: 0; color: #A8A29A; font-size: 16px">นำทุกทักษะมาใช้ต่อเนื่องบนเส้นทางจริง ฝึกอ่านทาง เลือกไลน์ และตัดสินใจเองในภูมิประเทศที่หลากหลาย</p>
+<a href="course.html?c=lv3" aria-label="ดูรายละเอียด Level 3" style="margin-top: auto; text-align: center; border: 1px solid rgba(242,238,230,0.24); color: #F2EEE6; font-weight: 500; text-decoration: none; padding: 13px; border-radius: 999px">ดูรายละเอียด</a>
 </div>
+</article>
 
+<article data-course="special" style="background: #1B1A17; border: 1px solid rgba(242,238,230,0.08); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column">
+<img data-slot="special" src="special-cover.webp" alt="ภาพการฝึกคอร์สส่วนตัว Special Technique" loading="lazy" style="display: block; width: 100%; aspect-ratio: 5 / 3; object-fit: cover; object-position: 50% 40%">
+<div style="flex: 1; padding: 22px 28px 28px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-size: 14px; font-weight: 600; color: #A8A29A"><span>1 วัน</span> · <span data-cf="rule">แนะนำให้มีพื้นฐานการขี่ที่ดี</span></p>
+<h3 style="margin: 0; font-size: 26px; font-weight: 600">Special Technique</h3>
+<p data-cf="t" style="margin: 0; color: #A8A29A; font-size: 16px">เจาะเทคนิคเฉพาะทางแบบตัวต่อตัว ทั้งเบรกสไลด์ พาวเวอร์สไลด์ และ Elephant Turn ฝึกซ้ำทีละขั้นจนจับจังหวะได้</p>
+<a href="course.html?c=special" aria-label="ดูรายละเอียด Special Technique" style="margin-top: auto; text-align: center; border: 1px solid rgba(242,238,230,0.24); color: #F2EEE6; font-weight: 500; text-decoration: none; padding: 13px; border-radius: 999px">ดูรายละเอียด</a>
 </div>
+</article>
+</div>
+<p style="margin: 28px 0 0; padding-top: 24px; border-top: 1px solid rgba(242,238,230,0.12); color: #D8D3CA">ไม่แน่ใจว่าควรเริ่มตรงไหน? Beginner, Basic และ Level 1 เลือกเริ่มได้เลย ส่วน Level 2 และ Level 3 เรียนต่อกันตามลำดับ</p>
 </div>
 </section>
 
@@ -464,9 +483,9 @@ details[open] .faq-plus{transform:rotate(45deg)}
 <p style="margin: 0 0 16px; font-family: 'Chakra Petch', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.22em; color: #E3C565">FAQ</p>
 <h2 style="margin: 0 0 40px; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.2; font-weight: 600">คำถามที่พบบ่อย</h2>
 <div style="border-top: 1px solid rgba(242,238,230,0.12)">
-<details style="border-bottom: 1px solid rgba(242,238,230,0.12); padding: 4px 0"><summary style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; font-size: 18px; font-weight: 500">ต้องมีรถของตัวเองไหม?<span class="faq-plus" style="font-size: 24px; color: #E3C565; line-height: 1">+</span></summary><p style="margin: 0 0 22px; color: #A8A29A">ไม่จำเป็นครับ ทุกคอร์ส Private Training มีราคาแบบเช่ารถของ TCT ให้เลือก</p></details>
-<details style="border-bottom: 1px solid rgba(242,238,230,0.12); padding: 4px 0"><summary style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; font-size: 18px; font-weight: 500">ไม่เคยขี่บิ๊กไบค์เลย เรียนได้ไหม?<span class="faq-plus" style="font-size: 24px; color: #E3C565; line-height: 1">+</span></summary><p style="margin: 0 0 22px; color: #A8A29A">ได้ครับ เริ่มจากคอร์ส Beginner Training ที่ออกแบบมาสำหรับคนไม่เคยขี่รถขนาดใหญ่</p></details>
-<details style="border-bottom: 1px solid rgba(242,238,230,0.12); padding: 4px 0"><summary style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; font-size: 18px; font-weight: 500">เรียน Lv.2+ ได้เลยไหม?<span class="faq-plus" style="font-size: 24px; color: #E3C565; line-height: 1">+</span></summary><p style="margin: 0 0 22px; color: #A8A29A">ต้องผ่านคอร์ส Adventure Training Lv.1+ ก่อนครับ</p></details>
+<details style="border-bottom: 1px solid rgba(242,238,230,0.12); padding: 4px 0"><summary style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; font-size: 18px; font-weight: 500">ต้องมีรถของตัวเองไหม?<span class="faq-plus" style="font-size: 24px; color: #E3C565; line-height: 1">+</span></summary><p style="margin: 0 0 22px; color: #A8A29A">ไม่จำเป็นครับ ทุกคอร์ส Private Training มีราคารวมเช่ารถ TCT ให้เลือกตอนลงทะเบียน</p></details>
+<details style="border-bottom: 1px solid rgba(242,238,230,0.12); padding: 4px 0"><summary style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; font-size: 18px; font-weight: 500">ไม่เคยขี่บิ๊กไบค์เลย เรียนได้ไหม?<span class="faq-plus" style="font-size: 24px; color: #E3C565; line-height: 1">+</span></summary><p style="margin: 0 0 22px; color: #A8A29A">ได้ครับ เริ่มจากคอร์ส Beginner ที่ออกแบบมาสำหรับคนไม่เคยขี่รถขนาดใหญ่</p></details>
+<details style="border-bottom: 1px solid rgba(242,238,230,0.12); padding: 4px 0"><summary style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; font-size: 18px; font-weight: 500">เรียน Level 2 หรือ Level 3 ได้เลยไหม?<span class="faq-plus" style="font-size: 24px; color: #E3C565; line-height: 1">+</span></summary><p style="margin: 0 0 22px; color: #A8A29A">ต้องเรียนตามลำดับครับ Level 2 ต้องผ่าน Level 1 ก่อน และ Level 3 ต้องผ่าน Level 2 ก่อน ส่วนคลาสกลุ่ม Lv.2+ ต้องผ่าน Lv.1+ ก่อน</p></details>
 <details style="border-bottom: 1px solid rgba(242,238,230,0.12); padding: 4px 0"><summary style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; font-size: 18px; font-weight: 500">มาจากต่างจังหวัด พักที่ไหนดี?<span class="faq-plus" style="font-size: 24px; color: #E3C565; line-height: 1">+</span></summary><p style="margin: 0 0 22px; color: #A8A29A">I Hotel Khonkaen อยู่ห่างสนามประมาณ 10 นาที โทร +66 80 457 9889</p></details>
 </div>
 </section>
@@ -504,6 +523,7 @@ details[open] .faq-plus{transform:rotate(45deg)}
 </section>
 </div>
 <script src="stages.js?v=7"></script>
+<script src="courses.js?v=1"></script>
 <script>
 window.TCT_ROUNDS = [{"start": "2027-01-23", "end": "2027-01-24", "level": "Lv.1+", "days": "23–24", "month": "ม.ค. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "รุ่นที่ 42 · TCT Adventure Training Lv.1+", "meta": "สนาม TCT ขอนแก่น", "price": "4,900 บาท", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)", "cohort": 42}, {"start": "2027-02-20", "end": "2027-02-21", "level": "", "days": "20–21", "month": "ก.พ. 2027", "type": "คลินิก", "typeColor": "#9CC3E6", "title": "TCT Clinic @Bangkok (Training on Tour)", "meta": "กรุงเทพฯ", "price": "สอบถามราคา", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)"}, {"start": "2027-03-13", "end": "2027-03-14", "level": "Lv.1+", "days": "13–14", "month": "มี.ค. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "รุ่นที่ 43 · TCT Adventure Training Lv.1+", "meta": "สนาม TCT ขอนแก่น", "price": "4,900 บาท", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)", "cohort": 43}, {"start": "2027-04-03", "end": "2027-04-04", "level": "Lv.1+", "days": "3–4", "month": "เม.ย. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "รุ่นที่ 44 · TCT Adventure Training Lv.1+", "meta": "สนาม TCT ขอนแก่น", "price": "4,900 บาท", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)", "cohort": 44}, {"start": "2027-05-01", "end": "2027-05-02", "level": "Lv.1+", "days": "1–2", "month": "พ.ค. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "รุ่นที่ 45 · TCT Adventure Training Lv.1+", "meta": "สนาม TCT ขอนแก่น", "price": "4,900 บาท", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)", "cohort": 45}, {"start": "2027-05-29", "end": "2027-05-30", "level": "Lv.2+", "days": "29–30", "month": "พ.ค. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "รุ่นที่ 46 · TCT Adventure Training Lv.2+", "meta": "สนาม TCT ขอนแก่น · ต้องผ่าน Lv.1+ ก่อน", "price": "สอบถามราคา", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)", "cohort": 46}, {"start": "2027-06-26", "end": "2027-06-27", "level": "Lv.1+", "days": "26–27", "month": "มิ.ย. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "รุ่นที่ 47 · TCT Adventure Training Lv.1+", "meta": "สนาม TCT ขอนแก่น", "price": "4,900 บาท", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)", "cohort": 47}, {"start": "2027-07-24", "end": "2027-07-31", "level": "", "days": "24–31", "month": "ก.ค. 2027", "type": "การแข่งขัน", "typeColor": "#F0A27A", "title": "Red Bull Romaniacs", "meta": "โรมาเนีย · ทีม TCT ร่วมแข่ง", "price": "", "status": "", "statusColor": "#A8A29A", "statusBg": "rgba(0,0,0,0)"}, {"start": "2027-08-14", "end": "2027-08-15", "level": "Lv.1+", "days": "14–15", "month": "ส.ค. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "รุ่นที่ 48 · TCT Adventure Training Lv.1+", "meta": "สนาม TCT ขอนแก่น", "price": "4,900 บาท", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)", "cohort": 48}, {"start": "2027-08-28", "end": "2027-08-29", "level": "", "days": "28–29", "month": "ส.ค. 2027", "type": "ทริป", "typeColor": "#9CC3E6", "title": "TCT Bangkok Night Ride", "meta": "กรุงเทพฯ", "price": "สอบถามราคา", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)"}, {"start": "2027-09-11", "end": "2027-09-12", "level": "Lv.1+", "days": "11–12", "month": "ก.ย. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "รุ่นที่ 49 · TCT Adventure Training Lv.1+", "meta": "สนาม TCT ขอนแก่น", "price": "4,900 บาท", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)", "cohort": 49}, {"start": "2027-10-02", "end": "2027-10-03", "level": "Lv.1+", "days": "2–3", "month": "ต.ค. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "รุ่นที่ 50 · TCT Adventure Training Lv.1+", "meta": "สนาม TCT ขอนแก่น", "price": "4,900 บาท", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)", "cohort": 50}, {"start": "2027-10-30", "end": "2027-10-31", "level": "Lv.2+", "days": "30–31", "month": "ต.ค. 2027", "type": "คลาสเรียน", "typeColor": "#E3C565", "title": "รุ่นที่ 51 · TCT Adventure Training Lv.2+", "meta": "สนาม TCT ขอนแก่น · ต้องผ่าน Lv.1+ ก่อน", "price": "สอบถามราคา", "status": "เปิดรับสมัคร", "statusColor": "#9FD4A8", "statusBg": "rgba(127,191,142,0.12)", "cohort": 51}, {"start": "2027-12-04", "end": "2027-12-05", "level": "", "days": "4–5", "month": "ธ.ค. 2027", "type": "การแข่งขัน", "typeColor": "#F0A27A", "title": "TCT Trophy Thailand 2027 #5", "meta": "สนาม TCT ขอนแก่น · การแข่งขันทักษะแอดเวนเจอร์ไบค์ประจำปี", "price": "", "status": "เร็วๆ นี้", "statusColor": "#E3C565", "statusBg": "rgba(227,197,101,0.12)"}];
 // ช่องทางติดต่อ: ตั้งจากหลังบ้าน (site_settings key "contact") ถ้ายังไม่ได้ตั้ง หน้าเว็บจะแสดงข้อมูลเดิม
@@ -712,6 +732,12 @@ window.TCT_applyContact = function (raw) {
           });
         } else if (k === 'trophy.stages' && v && window.TCT_renderPartners) {
           window.TCT_renderPartners(v);
+        } else if (k === 'courses' && v && window.TCT_COURSES) {
+          var cs = window.TCT_COURSES.parse(v);
+          Array.prototype.forEach.call(document.querySelectorAll('[data-course]'), function (el) {
+            var c = cs[el.getAttribute('data-course')]; if (!c) return;
+            Array.prototype.forEach.call(el.querySelectorAll('[data-cf]'), function (x) { x.textContent = c[x.getAttribute('data-cf')]; });
+          });
         } else if (k === 'contact' && v && window.TCT_applyContact) {
           window.TCT_applyContact(v);
         } else if (k.indexOf('price.') === 0) {

@@ -1,6 +1,6 @@
 /* หน้ารับสมัคร: คำนวณยอดรวม แนบสลิป และส่งเข้า Supabase */
 (function () {
-  const $ = i => document.getElementById(i), C = window.TCT_CONFIG || {}, R = window.TCT_RENTAL;
+  const $ = i => document.getElementById(i), C = window.TCT_CONFIG || {}, R = window.TCT_RENTAL, T = window.TCT_COURSES;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const base = (C.SUPABASE_URL || '').replace(/\/$/, ''), H = { apikey: C.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + C.SUPABASE_ANON_KEY };
   const TM = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
@@ -12,7 +12,7 @@
   const SHIRT = [['XS', 36], ['S', 38], ['M', 40], ['L', 42], ['XL', 44], ['2XL', 46], ['3XL', 48], ['4XL', 50], ['5XL', 52], ['6XL', 54]];
 
   const COURSES = [{ n: 'คลาสกลุ่ม Lv.1+', g: 'Lv.1+' }, { n: 'คลาสกลุ่ม Lv.2+', g: 'Lv.2+' }]
-    .concat(R.COURSES.map(c => ({ n: c[1], key: c[0], p: [c[2], c[3]] })), [{ n: 'TCT Clinic' }, { n: 'ยังไม่แน่ใจ ขอคำแนะนำ' }]);
+    .concat(R.COURSES.map(c => ({ n: c[1], key: c[0], p: [c[2], c[3]], need: T.DEF[c[0]].need, cond: T.cond(T.DEF[c[0]]) })), [{ n: 'TCT Clinic' }, { n: 'ยังไม่แน่ใจ ขอคำแนะนำ' }]);
   let CFG = R.parse(null), PAY = R.parsePay(null), ROUNDS = null, USED = {}; // null = กำลังโหลด, USED = รถที่ถูกเช่าแล้ว แยกตามรอบ
   let S = { bike: 'own', gear: {}, x: 0, xs: [] }, slip = null, slipUrl = '', sentSlip = '', pic = null, picUrl = '', sentPic = '', wantRound = '', busy = false;
 
@@ -41,7 +41,7 @@
   // แต่ละบรรทัด: a = คำนำหน้า, n = ชื่อ, s = รายละเอียด, p = ราคา (null = ยังไม่มีราคา), t = ข้อความแทนราคา
   function calc() {
     const c = course(), r = round(), b = CFG.bikes.find(x => x.id === S.bike && x.on), L = [];
-    L.push({ n: c.n, s: r ? roundText(r) : c.p && b ? 'ราคารวมเช่ารถแล้ว' : '', p: c.g ? (r ? r.price : null) : c.p ? c.p[b ? 1 : 0] : null });
+    L.push({ n: c.n, s: r ? roundText(r) : c.p && b ? 'ราคารวมเช่ารถ TCT' : '', p: c.g ? (r ? r.price : null) : c.p ? c.p[b ? 1 : 0] : null });
     if (!S.bike) L.push({ n: 'รถที่ใช้เรียน', p: 0, t: 'ยังไม่ได้เลือก' });
     else if (!b) L.push({ n: 'ใช้รถตัวเอง', p: 0, t: '—' });
     else if (c.p) L.push({ a: 'เช่ารถ', n: b.n, s: 'รวมในราคาคอร์สแล้ว', p: 0, t: 'รวมแล้ว' });
@@ -72,11 +72,11 @@
     const pick = CFG.bikes.find(b => b.id === S.bike);
     if (pick && left(pick) === 0) { S.bike = ''; $('f-damage').checked = false; $('bikeMsg').innerHTML = sp(pick.n) + ' ' + sp('เต็มแล้วในรอบนี้ เลือกรถใหม่ก่อนส่งใบสมัคร'); }
     else if (S.bike) $('bikeMsg').textContent = '';
-    $('bikeHint').textContent = c.p ? 'คอร์สเรียนส่วนตัว ราคาแบบเช่ารถรวมค่ารถไว้แล้ว เลือกรุ่นที่อยากใช้ได้เลย'
+    $('bikeHint').textContent = c.p ? 'ราคารวมเช่ารถ TCT คือค่าเรียนรวมค่าเช่ารถไว้แล้ว ทุกรุ่นราคาเท่ากัน เลือกรุ่นที่อยากใช้ได้เลย'
       : c.g ? 'ราคาเช่ารถด้านล่างเป็นราคาเหมา 2 วัน สำหรับคลาสเรียนกลุ่มเท่านั้น ไม่ใช่ราคาสำหรับคอร์สเรียนส่วนตัว'
         : 'ใช้รถของคุณเอง หรือเลือกรุ่นที่อยากเช่า ทีมงานจะแจ้งค่าเช่าให้ทราบ';
-    $('bikes').innerHTML = `<label class="opt"><input type="radio" name="bike" value="own"${S.bike === 'own' ? ' checked' : ''}><b>ใช้รถตัวเอง</b></label>` +
-      CFG.bikes.filter(b => b.on).map(b => { const n = left(b); return `<label class="opt${n === 0 ? ' full' : ''}"><input type="radio" name="bike" value="${esc(b.id)}"${S.bike === b.id ? ' checked' : ''}${n === 0 ? ' disabled' : ''}><b>${sp('เช่า')} ${sp(b.n)}${n ? `<small>${sp('เหลือ ' + n + ' คัน')}</small>` : ''}</b><span class="num">${n === 0 ? 'เต็มแล้ว' : c.p ? 'รวมแล้ว' : !c.g ? 'สอบถามราคา' : esc(show(b.p)) + (b.p ? ' <small>/ 2 วัน</small>' : '')}</span></label>`; }).join('');
+    $('bikes').innerHTML = `<label class="opt"><input type="radio" name="bike" value="own"${S.bike === 'own' ? ' checked' : ''}><b>ใช้รถตัวเอง</b>${c.p ? `<span class="num">${esc(show(c.p[0]))}</span>` : ''}</label>` +
+      CFG.bikes.filter(b => b.on).map(b => { const n = left(b); return `<label class="opt${n === 0 ? ' full' : ''}"><input type="radio" name="bike" value="${esc(b.id)}"${S.bike === b.id ? ' checked' : ''}${n === 0 ? ' disabled' : ''}><b>${sp('เช่า')} ${sp(b.n)}${c.p ? `<small>${sp('ราคารวมเช่ารถ TCT')}</small>` : n ? `<small>${sp('เหลือ ' + n + ' คัน')}</small>` : ''}</b><span class="num">${n === 0 ? 'เต็มแล้ว' : c.p ? esc(show(c.p[1])) : !c.g ? 'สอบถามราคา' : esc(show(b.p)) + (b.p ? ' <small>/ 2 วัน</small>' : '')}</span></label>`; }).join('');
     const G = CFG.gear.filter(g => g.on); $('gearSec').hidden = !G.length;
     $('gear').innerHTML = G.map(g => {
       const on = S.gear[g.id], z = sizes(g);
@@ -96,6 +96,7 @@
     $('rentNote').hidden = !S.bike || S.bike === 'own'; $('noteTx').textContent = CFG.note;
     $('info').innerHTML = r ? (r.start_time ? sp('วันแรกลงทะเบียน ' + String(r.start_time).slice(0, 5) + ' น.') + (r.location ? ' · ' : '') : '') + (r.location ? sp(r.location) : '') + (r.detail ? ' · ' + sp(r.detail) : '')
       : sp(c.g ? (ROUNDS ? 'ยังไม่มีรอบคลาสกลุ่มที่เปิดรับ ทัก LINE เพื่อจองรอบถัดไปได้เลย' : '') : c.p ? 'คอร์สส่วนตัว ทีมงานจะยืนยันวันเรียนกับคุณอีกครั้ง' : 'ทีมงานจะติดต่อกลับเพื่อแจ้งรายละเอียดและราคา');
+    $('needBox').hidden = !c.p; $('needTx').textContent = c.cond || ''; $('needW').hidden = !c.need; $('needOk').textContent = c.need ? 'ยืนยันว่าผ่าน ' + c.need + ' แล้ว ทีมงานจะตรวจสอบก่อนยืนยันวันเรียน' : '';
     $('wShirt').hidden = !free(c); $('wPic').hidden = !wantPic(c);
     $('jHint').innerHTML = sp('ซื้อเพิ่มได้ ตัวละ') + ' ' + sp(show(CFG.jp));
     const im = /^https:\/\//.test(CFG.img || '') ? CFG.img : R.JERSEY;
@@ -125,6 +126,7 @@
     const c = course(), need = (i, t) => { if (!v(i)) fail($(i), t); };
     if (c.g) { if (!round()) fail($('f-round'), 'ยังไม่มีรอบที่เปิดรับ'); }
     else if (!v('f-date') || v('f-date') < day(1)) fail($('f-date'), 'เลือกวันเรียนตั้งแต่พรุ่งนี้เป็นต้นไป');
+    if (c.need && !$('f-need').checked) fail($('f-need'), 'ติ๊กยืนยันว่าผ่าน ' + c.need + ' แล้วก่อนส่งใบสมัคร');
     if (!S.bike) fail($('bikes'), 'เลือกรถที่ใช้เรียน');
     else if (S.bike !== 'own' && !$('f-damage').checked) fail($('f-damage'), 'ต้องรับทราบเงื่อนไขก่อนเช่ารถ');
     document.querySelectorAll('[data-z]').forEach(z => { if (!z.value) fail(z, 'เลือกขนาด'); });
@@ -201,7 +203,7 @@
       preferred_date: r ? r.start_date : v('f-date'), round_id: r ? r.id : null, total: o.total,
       details: {
         title: v('f-title'), eng: v('f-eng').toUpperCase(), nick: v('f-nick'), age: +v('f-age'), email: v('f-email'), addr: v('f-addr'), own: v('f-own'),
-        shirt: free(c) ? v('f-shirt') : '', extra: S.x, extra_sizes: extraSizes(), photo: $('f-photo').checked, damage: !!b,
+        shirt: free(c) ? v('f-shirt') : '', extra: S.x, extra_sizes: extraSizes(), photo: $('f-photo').checked, damage: !!b, passed: c.need || '',
         ask: o.ask, lines: o.L.map(x => ({ n: (x.a || '') + (x.a && x.a !== 'เช่า' ? ' ' : '') + x.n, s: [x.s, x.z ? 'ขนาด ' + x.z : ''].filter(Boolean).join(' · '), p: x.p, t: x.t || '' }))
       }
     };
@@ -237,7 +239,7 @@
     else if (t.dataset.x) { S.xs[+t.dataset.x] = t.value; drawSum(); }
     else if (t.id === 'f-pic') { if (t.files[0]) setPic(t.files[0]); }
     else if (t.id === 'f-slip') { if (t.files[0]) setSlip(t.files[0]); }
-    else if (t.id === 'f-course' || t.id === 'f-round') draw();
+    else if (t.id === 'f-course' || t.id === 'f-round') { if (t.id === 'f-course') $('f-need').checked = false; draw(); }
     else if (t.tagName === 'SELECT') drawSum();
     keepDraft();
   });
@@ -253,8 +255,8 @@
   $('f-shirt').innerHTML = shirtOpts();
   $('f-date').min = day(1);
   loadDraft();
-  const q = new URLSearchParams(location.search), qc = q.get('course');
-  if (qc && COURSES.some(c => c.n === qc)) $('f-course').value = qc;
+  const q = new URLSearchParams(location.search), qc = R.OLD[q.get('course')] || q.get('course');
+  if (qc && COURSES.some(c => c.n === qc)) { if ($('f-course').value !== qc) $('f-need').checked = false; $('f-course').value = qc; }
   draw();
 
   const t = day(0), get = u => fetch(base + '/rest/v1/' + u, { headers: H }).then(r => { if (!r.ok) throw 0; return r.json(); });

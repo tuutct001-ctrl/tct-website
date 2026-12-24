@@ -7,7 +7,7 @@
 <meta name="description" content="สมัครเรียนขี่บิ๊กไบค์แอดเวนเจอร์กับ TCT เลือกคอร์ส รอบเรียน รถเช่า และอุปกรณ์ แล้วดูค่าใช้จ่ายรวมได้ทันที">
 <link rel="icon" href="logo.png">
 <script src="config.js"></script>
-<script src="i18n.js?v=10"></script>
+<script src="i18n.js?v=11"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&amp;family=IBM+Plex+Sans+Thai:wght@400;500;600&amp;family=Chakra+Petch:wght@500;600&amp;display=swap" rel="stylesheet">
 <style>
@@ -129,6 +129,7 @@ button.pri{background:var(--ac);border-color:var(--ac);color:#0E0E0C;font-weight
     <div class="f" id="wDate"><label for="f-date">วันที่อยากเรียน <i class="req">*</i></label><input id="f-date" type="date"></div>
    </div>
    <p class="mu" id="info" style="margin-top:14px"></p>
+   <div class="warn" id="needBox" hidden><p id="needTx"></p><div class="f" id="needW"><label class="chk"><input type="checkbox" id="f-need"><span id="needOk"></span></label></div></div>
   </section>
   <section class="sec"><h2>รถที่ใช้เรียน</h2><p class="mu" id="bikeHint"></p>
    <div class="f"><div class="pick" id="bikes" role="radiogroup" aria-label="รถที่ใช้เรียน"></div></div>
@@ -228,7 +229,8 @@ window.TCT_applyContact = function (raw) {
   window.TCT_CONTACT = c;
 };
 </script>
-<script src="rental.js?v=2"></script>
-<script src="register.js?v=4"></script>
+<script src="rental.js?v=3"></script>
+<script src="courses.js?v=1"></script>
+<script src="register.js?v=5"></script>
 </body>
 </html>

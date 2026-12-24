@@ -27,7 +27,9 @@ window.TCT_RENTAL = (function () {
     },
     parse: function (raw) { return read(raw, DEF); },
     parsePay: function (raw) { return read(raw, PAY); },
-    // ราคาคอร์สส่วนตัวเริ่มต้น [ใช้รถตัวเอง, เช่ารถ TCT] ใช้เมื่อหลังบ้านยังไม่เคยตั้ง price.*
-    COURSES: [['beginner', 'Beginner Training', 8000, 14000], ['basic', 'Basic Training', 8000, 14000], ['adv1', 'Adventure Training Lv.1+', 12000, 21000], ['adv2', 'Adventure Training Lv.2+', 15000, 30000], ['special', 'Special Technic', 8000, 18000]]
+    // คอร์สส่วนตัว [key, ชื่อที่บันทึกในใบสมัคร, ราคาใช้รถตัวเอง, ราคารวมเช่ารถ TCT] ราคาใช้เมื่อหลังบ้านยังไม่เคยตั้ง price.*
+    COURSES: [['beginner', 'Beginner Training', 8000, 15000], ['basic', 'Basic Training', 8000, 15000], ['lv1', 'Private Level 1', 8000, 15000], ['lv2', 'Private Level 2', 8000, 15000], ['lv3', 'Private Level 3', 8000, 15000], ['special', 'Special Technique', 8000, 18000]],
+    // ชื่อคอร์สแบบเดิมในลิงก์เก่า
+    OLD: { 'Adventure Training Lv.1+': 'Private Level 1', 'Adventure Training Lv.2+': 'Private Level 2', 'Special Technic': 'Special Technique' }
   };
 })();
