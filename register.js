@@ -128,6 +128,32 @@
 
   // ---------- ตรวจข้อมูล ----------
   function fail(el, t) { const f = el.closest('.f'); if (!f || f.classList.contains('bad')) return; f.classList.add('bad'); const e = document.createElement('span'); e.className = 'err'; e.textContent = t; f.append(e); }
+  // ---------- สมาชิก: เติมข้อมูลเดิม แก้เฉพาะส่วนที่เปลี่ยน ----------
+  const M = window.TCT_MEMBER, PF = { title: 'f-title', nick: 'f-nick', name: 'f-name', eng: 'f-eng', age: 'f-age', phone: 'f-phone', line: 'f-line', email: 'f-email', addr: 'f-addr', own: 'f-own' };
+  const PL = { nick: 'ชื่อเล่น', age: 'อายุ', name: 'ชื่อ-นามสกุล (ภาษาไทย)', eng: 'ชื่อ-นามสกุล ภาษาอังกฤษ', phone: 'เบอร์โทรศัพท์', line: 'LINE ID', email: 'อีเมล', addr: 'ที่อยู่', own: 'รถมอเตอร์ไซค์ที่ใช้อยู่' };
+  let ME = null, editMe = false;
+  const mine = () => !!ME && S.who !== 'other';
+  function fillMe(force) {
+    const p = Object.assign({}, ME.profile, { age: M.ageNow(ME.profile) }); p.email = p.email || ME.user.email || '';
+    Object.keys(PF).forEach(k => { if (force || !v(PF[k])) $(PF[k]).value = p[k] || ''; });
+    if (p.shirt && (force || !$('f-shirt').value)) $('f-shirt').value = p.shirt;
+  }
+  function drawMe() {
+    const has = !!(ME && (ME.profile.nick || ME.profile.eng)), card = mine() && has && !editMe;
+    $('mWho').hidden = !ME; $('mCard').hidden = !card;
+    Object.keys(PF).forEach(k => { $(PF[k]).closest('.f').hidden = card; });
+    if (card) $('mCard').innerHTML = '<div class="mtop"><h3>ใช้ข้อมูลเดิม</h3><button type="button" class="btn" id="mEdit">แก้ไข</button></div><dl>' + Object.keys(PL).map(k => `<dt>${PL[k]}</dt><dd data-no-tr>${esc(v(PF[k])) || '–'}</dd>`).join('') + '</dl>';
+  }
+  function startMe(me) {
+    if (!me) { $('mBox').innerHTML = M.box('เคยสมัครกับ TCT แล้วใช่ไหม', 'เข้าระบบแล้วข้อมูลเดิมจะขึ้นมาให้เอง ถ้าเพิ่งมาครั้งแรก กรอกด้านล่างได้เลย'); return; }
+    ME = me; if (S.who === 'other') document.querySelector('[name=who][value=other]').checked = true; else fillMe();
+    const p = ME.profile, has = p.nick || p.eng; $('mBox').innerHTML = M.hi(has ? 'ข้อมูลผู้เรียนขึ้นมาให้แล้ว แก้เฉพาะส่วนที่เปลี่ยน' : 'กรอกครั้งนี้ครั้งเดียว ระบบจะจำไว้ให้ใช้ครั้งหน้า'); drawMe(); drawSum();
+  }
+  // จำข้อมูลที่ใช้สมัครครั้งนี้ (เฉพาะสมัครให้ตัวเอง) ถ้าบันทึกไม่ได้ ใบสมัครก็ส่งไปแล้ว
+  function remember() {
+    const p = {}; Object.keys(PF).forEach(k => { p[k] = v(PF[k]); }); p.eng = p.eng.toUpperCase(); if (v('f-shirt')) p.shirt = v('f-shirt');
+    return M.save(p).catch(() => {});
+  }
   function check() {
     document.querySelectorAll('#form .f > .err').forEach(e => e.remove()); document.querySelectorAll('#form .bad').forEach(e => e.classList.remove('bad')); $('fmsg').textContent = '';
     const c = course(), need = (i, t) => { if (!v(i)) fail($(i), t); };
@@ -147,6 +173,7 @@
     document.querySelectorAll('[data-x]').forEach(z => { if (!z.value) fail(z, 'เลือกขนาดเสื้อ'); });
     if (payNow() && !slip) fail($('f-slip'), 'แนบสลิปโอนเงิน');
     const n = document.querySelectorAll('#form .bad'); if (!n.length) return true;
+    if (ME && [...n].some(x => x.hidden)) { editMe = true; drawMe(); } // ข้อมูลเดิมไม่ครบ เปิดช่องให้กรอก
     $('fmsg').innerHTML = sp('ยังกรอกไม่ครบ') + ' ' + n.length + ' ' + sp('จุด');
     n[0].scrollIntoView({ block: 'center' }); (n[0].querySelector('input,select,textarea') || n[0]).focus({ preventScroll: true });
     return false;
@@ -218,8 +245,11 @@
     // เช็กจำนวนรถล่าสุดก่อนส่ง ส่วนฐานข้อมูลกันซ้ำอีกชั้นถ้าส่งพร้อมกัน
     (b && r ? loadUsed() : Promise.resolve()).then(() => { if (b && r && left(b) === 0) throw new Error('bike_full'); return Promise.all([upload(), uploadPic()]); }).then(([path, photo]) => {
       data.slip_path = path; data.photo_path = photo;
-      return fetch(base + '/rest/v1/applications', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }, H), body: JSON.stringify(data) });
-    }).then(res => { if (!res.ok) return res.text().then(t => { throw new Error(/bike_full/.test(t) ? 'bike_full' : 'save'); }); try { sessionStorage.removeItem(KEY); } catch (x) {} done(data, o); })
+      return ME ? M.auth() : null;
+    }).then(mh => {
+      if (mh) { data.member_id = ME.user.id; delete data.claim_token; } else data.claim_token = M.uuid();
+      return fetch(base + '/rest/v1/applications', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }, mh || H), body: JSON.stringify(data) });
+    }).then(res => { if (!res.ok) return res.text().then(t => { throw new Error(/bike_full/.test(t) ? 'bike_full' : 'save'); }); try { sessionStorage.removeItem(KEY); } catch (x) {} if (data.claim_token) M.pending({ token: data.claim_token }); else if (mine()) remember(); done(data, o); })
       .catch(err => {
         if (err.message === 'bike_full') {
           (USED[r.id] = USED[r.id] || {})[b.id] = Math.max(b.q || 0, (USED[r.id] || {})[b.id] || 0); if (b.q == null) b.q = USED[r.id][b.id];
@@ -232,6 +262,8 @@
   function done(d, o) {
     $('formWrap').hidden = true; $('bar').hidden = true; $('doneWrap').hidden = false;
     $('doneWrap').innerHTML = `<div class="done"><h1 tabindex="-1">ได้รับใบสมัครแล้ว</h1><p class="mu">${d.slip_path ? 'ทีมงานจะตรวจสลิปและติดต่อกลับเพื่อยืนยันที่นั่ง' : 'ทีมงานจะติดต่อกลับเพื่อยืนยันวันเรียนและยอดชำระ'}</p>${pic && wantPic(course()) && !d.photo_path ? '<p class="mu">รูปถ่ายส่งไม่สำเร็จ ส่งให้ทีมงานทาง LINE ได้เลย</p>' : ''}<div class="sum"><h2 data-no-tr>${esc(d.full_name)}</h2>${linesHtml(o)}</div>${d.details && d.details.email ? '<div class="mailnote" role="note"><h3>เช็กอีเมลยืนยันด้วยนะครับ</h3><p>เมื่อทีมงานยืนยันที่นั่งแล้ว เราจะส่งอีเมลยืนยันการสมัครไปที่</p><p class="mailto" data-no-tr>' + esc(d.details.email) + '</p><p>ถ้าไม่เห็นในกล่องจดหมายเข้า ให้เปิดดูโฟลเดอร์ จดหมายขยะ / Spam / Junk และแท็บ โปรโมชัน ของ Gmail ด้วย</p><p>ถ้าเจออยู่ในนั้น กด “ไม่ใช่สแปม” (Not spam) แล้วเพิ่ม info@tctadventure.com ไว้ในรายชื่อติดต่อ อีเมลจากเราครั้งต่อไปจะได้เข้ากล่องจดหมายปกติ</p></div>' : ''}<a class="btn btn-gold" href="https://line.me/ti/p/~kn81114">ทัก LINE ทีมงาน</a> <a class="btn btn-line" href="./">กลับหน้าหลัก</a></div>`;
+    const sv = data => data.claim_token ? M.box('จำข้อมูลนี้ไว้ใช้ครั้งหน้าไหม', 'กดครั้งเดียว ไม่ต้องตั้งรหัสผ่าน ครั้งหน้าสมัครเรียนหรือซื้อของไม่ต้องกรอกชื่อที่อยู่ใหม่') : '<p style="margin-top:22px"><a class="btn btn-line" href="member.html">ดูสถานะในหน้าสมาชิก</a></p>';
+    $('doneWrap').querySelector('.sum').insertAdjacentHTML('afterend', sv(d));
     scrollTo(0, 0); $('doneWrap').querySelector('h1').focus({ preventScroll: true });
   }
 
@@ -240,7 +272,8 @@
   $('form').addEventListener('input', e => {
     const t = e.target, f = t.closest('.bad'); $('fmsg').textContent = '';
     if (f) { f.classList.remove('bad'); const x = f.querySelector('.err'); if (x) x.remove(); }
-    if (t.name === 'bike') { S.bike = t.value; $('bikeMsg').textContent = ''; $('f-damage').checked = false; drawSum(); }
+    if (t.name === 'who') { S.who = t.value; editMe = false; if (S.who === 'other') { Object.values(PF).concat('f-shirt').forEach(i => { $(i).value = ''; }); } else fillMe(true); drawMe(); drawSum(); }
+    else if (t.name === 'bike') { S.bike = t.value; $('bikeMsg').textContent = ''; $('f-damage').checked = false; drawSum(); }
     else if (t.dataset.g) { const id = t.dataset.g; if (t.checked) S.gear[id] = { s: '' }; else delete S.gear[id]; drawPicks(); drawSum(); document.querySelector(`[data-g="${CSS.escape(id)}"]`).focus({ preventScroll: true }); }
     else if (t.dataset.z) { S.gear[t.dataset.z].s = t.value; drawSum(); }
     else if (t.dataset.x) { S.xs[+t.dataset.x] = t.value; drawSum(); }
@@ -250,6 +283,7 @@
     else if (t.tagName === 'SELECT') drawSum();
     keepDraft();
   });
+  $('mCard').addEventListener('click', e => { if (e.target.id === 'mEdit') { editMe = true; drawMe(); $('f-nick').focus(); } });
   $('xp').onclick = () => { S.x = Math.min(9, S.x + 1); drawSum(); keepDraft(); };
   $('xm').onclick = () => { S.x = Math.max(0, S.x - 1); S.xs.length = Math.min(S.xs.length, S.x); drawSum(); keepDraft(); };
   $('copy').onclick = () => { const b = $('copy'); Promise.resolve().then(() => navigator.clipboard.writeText(PAY.no.replace(/\D/g, ''))).then(() => { b.textContent = 'คัดลอกแล้ว'; }, () => { b.textContent = 'กดค้างที่เลขเพื่อคัดลอก'; }); };
@@ -262,6 +296,7 @@
   $('f-shirt').innerHTML = shirtOpts();
   $('f-date').min = day(1);
   loadDraft();
+  M.ready.then(startMe).catch(() => {});
   const q = new URLSearchParams(location.search), qc = R.OLD[q.get('course')] || q.get('course');
   if (qc && COURSES.some(c => c.n === qc)) { if ($('f-course').value !== qc) $('f-need').checked = false; $('f-course').value = qc; }
   draw();

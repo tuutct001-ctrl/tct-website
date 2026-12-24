@@ -142,6 +142,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
   <!-- APPLICATIONS VIEW -->
   <div id="viewApps" style="max-width:1400px;margin:0 auto;padding:24px;display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start">
     <section style="flex:1 1 640px;min-width:0">
+      <div id="claims"></div>
       <div id="stats" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px;margin-bottom:20px"></div>
       <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px">
         <input id="q" type="search" placeholder="ค้นหาชื่อ เบอร์โทร LINE เลขใบสมัคร หรือรหัสนักเรียน" style="flex:1 1 180px">
@@ -816,9 +817,26 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
   $('rRows').addEventListener('click',function(e){var tr=e.target.closest('tr[data-rid]');if(tr){curRound=rounds.find(function(r){return r.id===+tr.getAttribute('data-rid')});renderRounds();renderRoundForm()}});
   $('rRows').addEventListener('keydown',function(e){if(e.key==='Enter'){var tr=e.target.closest('tr[data-rid]');if(tr)tr.click()}});
 
+  // ---------- คำขอเชื่อมประวัติเดิมของสมาชิก (ตรวจว่าเป็นคนเดียวกันก่อนกดเชื่อม) ----------
+  var claims=[],claimPick={};
+  function loadClaims(){if(DEMO||!canApps())return;sb.rpc('list_claims').then(function(r){if(r.error||!Array.isArray(r.data))return;var j=JSON.stringify(r.data);if(j===loadClaims.last)return;loadClaims.last=j;claims=r.data;renderClaims()}).catch(function(){})}
+  function renderClaims(){
+    var d=function(s){return new Date(s).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})};
+    $('claims').innerHTML=!claims.length?'':'<div style="background:var(--s2);border:1px solid var(--ac);border-radius:18px;padding:20px;margin-bottom:20px"><h2 style="font-size:19px">สมาชิกขอเชื่อมประวัติเดิม <span class="mono" style="color:var(--ac)">'+claims.length+'</span></h2><p style="margin:4px 0 0;color:var(--mu);font-size:14px">โทรหรือทักถามเจ้าของเบอร์ก่อนว่าเป็นคนขอเองจริง แล้วค่อยกดเชื่อม เพราะหลังเชื่อมเขาจะเห็นข้อมูลในใบสมัครเดิม</p>'+claims.map(function(c){
+      var box=function(k,id,t){var key=c.id+k+id;return '<label style="margin-top:10px;display:flex;gap:10px;align-items:flex-start;cursor:pointer"><input type="checkbox" style="width:18px;height:18px;min-height:0;margin:3px 0 0;flex:none" data-cp="'+esc(key)+'"'+(claimPick[key]===false?'':' checked')+'><span style="min-width:0;overflow-wrap:anywhere">'+t+'</span></label>'};
+      var L=c.apps.map(function(a){return box('a',a.id,'ใบสมัคร #'+a.id+' · '+esc(a.name)+(a.nick?' ('+esc(a.nick)+')':'')+' · '+esc(a.course)+' · '+d(a.at)+(a.email?' · '+esc(a.email):''))}).concat(c.orders.map(function(o){return box('o',o.code,'คำสั่งซื้อ '+esc(o.code)+' · '+esc(o.name)+' · '+d(o.at))}));
+      return '<div data-claim="'+c.id+'" style="border-top:1px solid var(--line);margin-top:14px;padding-top:14px"><b>'+esc(c.name)+'</b> · <a href="tel:'+esc(c.phone)+'">'+esc(c.phone)+'</a><div style="font-size:14px;color:var(--mu)">บัญชีที่ใช้เข้าระบบ: '+esc([c.login,c.email,String(c.via||'').replace('custom:line','LINE').replace('google','Google')].filter(Boolean).join(' · '))+'</div>'+(L.length?L.join(''):'<p style="margin:8px 0 0">ไม่พบใบสมัครหรือคำสั่งซื้อที่ใช้เบอร์นี้</p>')+'<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px">'+(L.length?'<button type="button" class="btn pri" data-cok="1">เชื่อมรายการที่ติ๊ก</button>':'')+'<button type="button" class="btn" data-cok="">ไม่อนุมัติ</button></div><p class="cmsg" role="alert" style="margin:8px 0 0;color:#F0A27A;font-size:14px"></p></div>'}).join('')+'</div>';
+  }
+  $('claims').addEventListener('change',function(e){var k=e.target.getAttribute('data-cp');if(k)claimPick[k]=e.target.checked});
+  $('claims').addEventListener('click',function(e){var b=e.target.closest('[data-cok]');if(!b)return;var w=b.closest('[data-claim]'),id=+w.getAttribute('data-claim'),ok=!!b.getAttribute('data-cok'),A=[],O=[],c=claims.find(function(x){return x.id===id});
+    c.apps.forEach(function(a){if(claimPick[id+'a'+a.id]!==false)A.push(a.id)});c.orders.forEach(function(o){if(claimPick[id+'o'+o.code]!==false)O.push(o.code)});
+    if(ok&&!A.length&&!O.length){w.querySelector('.cmsg').textContent='ติ๊กรายการที่จะเชื่อมก่อน';return}
+    confirmBox(ok?'เชื่อม '+(A.length+O.length)+' รายการให้ '+c.name+'? เขาจะเห็นข้อมูลในรายการเหล่านี้':'ไม่อนุมัติคำขอของ '+c.name+'?').then(function(y){if(!y)return;w.querySelectorAll('button').forEach(function(x){x.disabled=true});
+      sb.rpc('decide_claim',{claim:id,ok:ok,apps:A,codes:O}).then(function(r){if(r.error)throw r.error;claims=claims.filter(function(x){return x.id!==id});loadClaims.last='';renderClaims();note(ok?'เชื่อมประวัติแล้ว':'ปิดคำขอแล้ว')}).catch(function(err){w.querySelectorAll('button').forEach(function(x){x.disabled=false});w.querySelector('.cmsg').textContent='ไม่สำเร็จ: '+(err.message||err)})})});
+
   // ---------- data ----------
   function load(){if(!DEMO&&canOrders())loadOrders().catch(function(){});if(isPartner())return Promise.resolve();
-    if(canApps())loadSite(function(){renderUse();if(current&&!detailDirty)renderDetail()});
+    loadClaims();if(canApps())loadSite(function(){renderUse();if(current&&!detailDirty)renderDetail()});
     if(!DEMO&&!canApps())return Promise.all([sb.from('rounds').select('*').order('start_date'),sb.rpc('round_taken'),sb.rpc('bike_taken')]).then(function(res){if(res[0].error)throw res[0].error;rounds=res[0].data;TAKEN={};(res[1].data||[]).forEach(function(x){TAKEN[x.round_id]=x.taken});BUSED={};(res[2].data||[]).forEach(function(x){(BUSED[x.round_id]=BUSED[x.round_id]||{})[x.bike]=x.taken});renderUse();renderRounds()});
     return Promise.all([sb.from('applications').select('*').order('created_at',{ascending:false}).limit(2000),sb.from('rounds').select('*').order('start_date')]).then(function(res){if(res[0].error)throw res[0].error;list=res[0].data;rounds=res[1].error?[]:res[1].data;render();renderRounds();if(current&&!detailDirty)open(current.id)})}
   $('stats').addEventListener('click',function(e){var b=e.target.closest('[data-f]');if(b){filter=b.getAttribute('data-f');render()}});

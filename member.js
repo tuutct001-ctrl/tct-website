@@ -1,0 +1,122 @@
+/* ระบบสมาชิก: เข้าด้วย LINE หรือ Google ใช้ร่วมกันทุกหน้า
+   ปุ่มเข้าระบบเปิด/ปิดจาก site_settings key "login" เช่น {"line":true,"google":true} ถ้ายังไม่เปิดจะไม่แสดงอะไรเลย
+   ข้อมูลสมาชิกอยู่ในตาราง members (เห็นได้เฉพาะเจ้าของบัญชี) ดู supabase/sql/members.sql */
+window.TCT_MEMBER = (function () {
+  const C = window.TCT_CONFIG || {}, base = (C.SUPABASE_URL || '').replace(/\/$/, ''), H = { apikey: C.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + C.SUPABASE_ANON_KEY };
+  const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0', KEY = 'tct-member', NEXT = 'tct-member-next', PEND = 'tct-member-pending';
+  const NAME = { line: 'LINE', google: 'Google' }, PROV = { line: 'custom:line', google: 'google' };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const HOUR = 36e5, onPage = /\/member(\.html)?$/.test(location.pathname);
+  // Google ไม่ยอมให้ล็อกอินในเบราว์เซอร์ที่ฝังในแอป LINE / Facebook / Instagram
+  const inApp = /\bLine\/|FBAN|FBAV|FB_IAB|Instagram|TikTok|musical_ly/i.test(navigator.userAgent);
+  const ICON = {
+    line: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 4 3.6 7.3 8.4 7.9.9.2.8.6.6 1.9 0 .4-.2 1.200 1 .7 1.300-.6 6.800-4 9-6.700.7-.9 1-2.300 1-3.800C22 6.600 17.500 3 12 3z"/></svg>',
+    google: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.500 0 6.700 1.200 9.200 3.600l6.900-6.900C35.900 2.400 30.500 0 24 0 14.600 0 6.500 5.400 2.600 13.200l8 6.200C12.400 13.700 17.700 9.500 24 9.500z"/><path fill="#4285F4" d="M47 24.500c0-1.600-.2-3.100-.4-4.500H24v9h12.900c-.6 3-2.200 5.500-4.800 7.200l7.700 6C44.400 38 47 31.800 47 24.500z"/><path fill="#FBBC05" d="M10.500 28.600a14.500 14.500 0 0 1 0-9.200l-8-6.200a24 24 0 0 0 0 21.600l8-6.200z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.500-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.900l-8 6.200C6.500 42.600 14.600 48 24 48z"/></svg>',
+    user: '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/></svg>'
+  };
+  const css = document.createElement('style');
+  css.textContent = '.tct-mem{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;min-width:36px;padding:0 13px;border-radius:999px;border:1px solid rgba(242,238,230,.35);color:#F2EEE6;font:600 14px/1 "IBM Plex Sans Thai",sans-serif;text-decoration:none;white-space:nowrap;max-width:150px}.tct-mem:hover{border-color:#E3C565;color:#E3C565}.tct-mem svg{width:17px;height:17px;flex:none}.tct-mem span{overflow:hidden;text-overflow:ellipsis;padding:4px 0}.tct-mem.on{border-color:#E3C565;color:#E3C565}.hrow .tct-lang+.tct-mem{margin-left:-6px;margin-right:-6px}.hrow .tct-mem+.hdr-btn{margin-left:0!important}@media(max-width:1180px){.tct-mem{width:36px;padding:0}.tct-mem span{display:none}}header nav .tct-mem{position:sticky;left:0;z-index:2;width:36px;height:36px;padding:0!important;background:#14130F;box-shadow:0 0 0 5px #0E0E0C}header nav .tct-mem span{display:none}' +
+    '.tct-lb{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:10px 22px;border-radius:999px;border:0;font:600 16px/1.2 "IBM Plex Sans Thai",sans-serif;cursor:pointer}.tct-lb svg{width:20px;height:20px;flex:none}.tct-lb.line{background:#06C755;color:#0B1A10}.tct-lb.google{background:#fff;color:#1F1F1F}.tct-lb:disabled{opacity:.6}.tct-lb:focus-visible,.tct-mem:focus-visible{outline:2px solid #E3C565;outline-offset:2px}' +
+    '.tct-lbs{display:flex;flex-wrap:wrap;gap:10px}.tct-lbs p{flex-basis:100%;margin:0;color:#F0A27A;font-size:15px}.tct-lbs p:empty{display:none}.tct-box{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;background:#1B1A17;border:1px solid #E3C565;border-radius:18px;padding:20px 22px;margin:22px 0}.tct-box>div:first-child{flex:1 1 280px}.tct-box h3{font-size:19px;margin:0 0 2px}.tct-box p{margin:0}.tct-box b{color:#F2EEE6}.tct-box .sub{color:#A8A29A;font-size:15px}.tct-hi{background:rgba(159,212,168,.1);border-color:rgba(159,212,168,.45);padding:15px 20px}' +
+    '@media(max-width:600px){.tct-lbs{width:100%}.tct-lb{flex:1 1 100%}}';
+  document.head.appendChild(css);
+
+  let sb = null, libP = null, ses = null, data = null, on = { line: false, google: false };
+  const S = { user: null, profile: {}, addresses: [] };
+
+  function lib() {
+    return libP = libP || new Promise((ok, bad) => {
+      const go = () => ok(sb = sb || window.supabase.createClient(base, C.SUPABASE_ANON_KEY, { auth: { storageKey: KEY, flowType: 'pkce', detectSessionInUrl: false } }));
+      if (window.supabase) return go();
+      const s = document.createElement('script'); s.src = LIB; s.onload = go; s.onerror = () => { libP = null; bad(new Error('net')); }; document.head.appendChild(s);
+    });
+  }
+  const un = r => { if (r.error) throw r.error; return r.data; };
+  const rpc = (f, a) => lib().then(c => c.rpc(f, a)).then(un);
+  // ส่งข้อมูลในนามสมาชิก ถ้าไม่ได้ล็อกอินหรือหมดอายุคืนค่าเดิม (ส่งแบบคนทั่วไป)
+  function auth() { return !S.user ? Promise.resolve(null) : lib().then(c => c.auth.getSession()).then(r => r.data.session ? { apikey: C.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + r.data.session.access_token } : null).catch(() => null); }
+
+  // ---------- ข้อมูลสมาชิก ----------
+  const today = () => new Date().toISOString().slice(0, 10);
+  // อายุที่จำไว้นับเพิ่มให้เองตามปีที่ผ่านไป
+  function ageNow(p) { const a = +p.age, t = Date.parse(p.at || ''); return !a ? '' : String(t ? a + Math.max(0, Math.floor((Date.now() - t) / 31557600000)) : a); }
+  function fromAddr(p) {
+    const m = String(p.addr || '').match(/(^|\D)(\d{5})(?!\d)(?!.*\D\d{5}(?!\d))/), zip = m ? m[2] : '';
+    return { n: 'บ้าน', name: p.name || p.eng || '', phone: p.phone || '', addr: (zip ? p.addr.replace(zip, '') : p.addr || '').replace(/\s+/g, ' ').replace(/[\s,]+$/, '').trim(), zip, p: 1 };
+  }
+  function save(profile, addresses) {
+    const p = profile ? Object.assign({}, S.profile, profile) : S.profile, a = (addresses || S.addresses).slice();
+    if (profile && String(profile.age) !== ageNow(S.profile)) p.at = today(); else if (profile) { p.age = S.profile.age; p.at = S.profile.at; }
+    // ที่อยู่ที่มาจากใบสมัครเปลี่ยนตามข้อมูลสมาชิก ส่วนที่อยู่ที่เพิ่มเองไม่ยุ่ง
+    if (profile && p.addr) { const i = a.findIndex(x => x.p), f = fromAddr(p); if (i >= 0) a[i] = Object.assign(f, { n: a[i].n }); else if (!a.length) a.push(f); }
+    return lib().then(c => c.from('members').upsert({ user_id: S.user.id, profile: p, addresses: a.slice(0, 10), updated_at: new Date().toISOString() })).then(un).then(() => { S.profile = p; S.addresses = a.slice(0, 10); header(); });
+  }
+  const first = d => { const o = Object.assign({}, d); o.at = String(o.at || '').slice(0, 10); if (o.name === o.eng) o.name = ''; return o; };
+  function loadMe() {
+    return lib().then(c => c.auth.getSession()).then(r => {
+      ses = r.data.session; if (!ses) return null;
+      return sb.from('members').select('profile,addresses').maybeSingle().then(un).then(m => { S.user = ses.user; if (m) { S.profile = m.profile || {}; S.addresses = Array.isArray(m.addresses) ? m.addresses : []; } return S; });
+    });
+  }
+  // ใบสมัคร/คำสั่งซื้อที่เพิ่งส่งก่อนเข้าระบบ
+  function claim() {
+    const p = get(PEND), ok = p && Date.now() - p.at < 24 * HOUR;
+    return (ok ? rpc('claim_recent', { token: p.token || null, slips: p.slips || [] }).then(n => { put(PEND, null); return n; }) : Promise.resolve(0))
+      .then(() => S.profile.name || S.profile.eng ? null : rpc('my_last_details').then(d => d && save(first(d))))
+      .then(() => { if (!S.addresses.length && ok && p.addr) return save(null, [p.addr]); });
+  }
+  const pending = x => { const p = get(PEND), o = p && Date.now() - p.at < HOUR ? p : {}; put(PEND, { at: Date.now(), token: x.token || o.token, slips: (x.slips || []).concat(o.slips || []).slice(0, 20), addr: x.addr || o.addr }); };
+
+  // ---------- เข้าและออก ----------
+  const back = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'member.html';
+  function login(p, link) {
+    put(NEXT, { at: Date.now(), to: onPage ? '' : location.pathname + location.search + location.hash, p });
+    const o = { provider: PROV[p], options: { redirectTo: back() } }; if (p === 'google') o.options.queryParams = { prompt: 'select_account' };
+    return lib().then(c => link ? c.auth.linkIdentity(o) : c.auth.signInWithOAuth(o)).then(un);
+  }
+  function finish() {
+    const q = new URLSearchParams(location.search), code = q.get('code'), err = q.get('error_description') || q.get('error'), ec = q.get('error_code') || '';
+    if (!code && !err) return Promise.resolve('');
+    history.replaceState(null, '', location.pathname);
+    if (err) return Promise.resolve(/identity_already_exists/.test(ec) ? 'used' : /access_denied/.test(q.get('error') + ec) ? 'cancel' : 'fail');
+    return lib().then(c => c.auth.exchangeCodeForSession(code)).then(un).then(() => 'in', () => 'fail');
+  }
+  const logout = () => lib().then(c => c.auth.signOut({ scope: 'local' })).catch(() => {}).then(() => { put(KEY, null); put(PEND, null); });
+
+  // ---------- ปุ่ม ----------
+  function buttons(link) {
+    const L = ['line', 'google'].filter(k => on[k] && !(k === 'google' && inApp));
+    return !L.length ? '' : `<div class="tct-lbs">${L.map(k => `<button type="button" class="tct-lb ${k}" data-login="${k}"${link ? ' data-link' : ''}>${ICON[k]}<span>เข้าด้วย ${NAME[k]}</span></button>`).join('')}<p role="alert"></p></div>`;
+  }
+  const box = (h, t, id) => { const b = buttons(); return b && !S.user ? `<div class="tct-box"${id ? ` id="${id}"` : ''}><div><h3>${h}</h3><p class="sub">${t}</p></div>${b}</div>` : ''; };
+  const hi = t => `<div class="tct-box tct-hi"><div><p><b><span>สวัสดีครับ</span> <span data-no-tr>${esc(S.profile.nick || S.profile.name || (S.user.user_metadata || {}).name || '')}</span></b></p><p class="sub">${t}</p></div></div>`;
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-login]'); if (!b) return; const w = b.closest('.tct-lbs'), m = w && w.querySelector('p'); b.disabled = true; if (m) m.textContent = '';
+    login(b.dataset.login, b.hasAttribute('data-link')).catch(() => { if (m) m.textContent = 'เปิดหน้าเข้าระบบไม่ได้ ลองใหม่อีกครั้ง'; b.disabled = false; });
+  });
+  addEventListener('pageshow', () => document.querySelectorAll('[data-login]:disabled').forEach(b => { b.disabled = false; }));
+  function header() {
+    const go = document.querySelector('header a[href^="register.html"]'), old = document.querySelector('.tct-mem'); if (old) old.remove();
+    if (!go || !(S.user || on.line || on.google)) return;
+    const a = document.createElement('a'), n = S.user ? S.profile.nick || 'สมาชิก' : 'เข้าสู่ระบบ'; a.className = 'tct-mem' + (S.user ? ' on' : ''); a.href = 'member.html'; a.setAttribute('aria-label', S.user ? 'หน้าสมาชิก' : 'เข้าสู่ระบบ');
+    a.innerHTML = ICON.user + '<span>' + esc(n) + '</span>'; if (S.user && S.profile.nick) a.lastChild.setAttribute('data-no-tr', '');
+    // จอมือถือแถวบนเต็มแล้ว จึงวางไอคอนไว้หน้าแถวเมนู
+    const nav = document.querySelector('header nav'), small = matchMedia('(max-width:760px)');
+    const place = () => { if (small.matches && nav) nav.insertBefore(a, nav.firstChild); else go.parentNode.insertBefore(a, go); };
+    place(); small.onchange = place;
+  }
+
+  const cfg = !/^https:/.test(base) ? Promise.resolve() : fetch(base + '/rest/v1/site_settings?select=value&key=eq.login', { headers: H }).then(r => r.ok ? r.json() : []).then(r => {
+    const v = r[0] && JSON.parse(r[0].value) || {}, t = /[?&]login=test\b/.test(location.search) || get('tct-member-test'); if (/[?&]login=test\b/.test(location.search)) put('tct-member-test', 1);
+    on = { line: !!v.line || !!t, google: !!v.google || !!t };
+  }).catch(() => {});
+  let result = '';
+  const has = !!get(KEY);
+  const ready = Promise.all([cfg, (onPage ? finish() : Promise.resolve('')).then(r => { result = r; if (has || r === 'in') return loadMe().then(() => { if (S.user && r === 'in') return claim().catch(() => {}); }); }).catch(() => { result = result === 'in' ? 'fail' : result; })]).then(() => {
+    const n = get(NEXT); if (result === 'in' && n && Date.now() - n.at < HOUR && /^\/(?!\/)/.test(n.to || '')) { put(NEXT, null); location.replace(n.to); return new Promise(() => {}); }
+    if (result) put(NEXT, null); header(); return S.user ? S : null;
+  });
+  const uuid = () => { const h = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join(''); return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join('-'); };
+  return { S, ready, auth, save, rpc, lib, login, logout, pending, buttons, box, hi, ageNow, uuid, esc, result: () => result, on: () => on, inApp, NAME, PROV };
+})();

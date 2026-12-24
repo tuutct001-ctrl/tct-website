@@ -1,0 +1,72 @@
+/* หน้าสมาชิก: เข้าระบบ ข้อมูลของฉัน ที่อยู่ ประวัติเรียน และคำสั่งซื้อ */
+(function () {
+  const M = window.TCT_MEMBER, S = M.S, esc = M.esc, el = document.getElementById('pg'), $ = i => document.getElementById(i);
+  const TM = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  const F = [['nick', 'ชื่อเล่น', 60], ['age', 'อายุ', 2, 'inputmode="numeric"'], ['name', 'ชื่อ-นามสกุล (ภาษาไทย)', 120, '', 1], ['eng', 'ชื่อ-นามสกุล ภาษาอังกฤษตัวพิมพ์ใหญ่', 120, 'autocapitalize="characters"', 1], ['phone', 'เบอร์โทรศัพท์', 30, 'type="tel"'], ['line', 'LINE ID', 60, 'autocapitalize="none"'], ['email', 'อีเมล', 120, 'type="email"', 1], ['addr', 'ที่อยู่ (มีรหัสไปรษณีย์)', 400, '', 2], ['own', 'รถมอเตอร์ไซค์ที่ใช้อยู่', 120, '', 1]];
+  const A = [['n', 'ชื่อเรียก เช่น บ้าน ที่ทำงาน', 40, '', 1], ['name', 'ชื่อผู้รับ', 120], ['phone', 'เบอร์โทร', 30, 'type="tel"'], ['addr', 'ที่อยู่', 400, '', 2], ['zip', 'รหัสไปรษณีย์', 5, 'inputmode="numeric"']];
+  let hist = { apps: [], orders: [] }, histErr = false, ids = [], claimed = null, edit = false, adr = -2, msg = '', good = false, busy = false;
+  const form = (L, v, k) => '<div class="g">' + L.map(f => `<div class="f${f[4] ? ' w' : ''}"><label for="${k}${f[0]}">${f[1]}</label>${f[4] === 2 ? `<textarea id="${k}${f[0]}" maxlength="${f[2]}" rows="2">${esc(v[f[0]])}</textarea>` : `<input id="${k}${f[0]}" maxlength="${f[2]}" ${f[3] || ''} value="${esc(v[f[0]])}">`}</div>`).join('') + '</div>';
+  const read = (L, k) => Object.fromEntries(L.map(f => [f[0], $(k + f[0]).value.trim()]));
+  const day = s => { const p = String(s || '').slice(0, 10).split('-').map(Number); return p[2] ? p[2] + ' ' + TM[p[1] - 1] + ' ' + p[0] : ''; };
+  const span = a => !a.start ? day(a.date) : a.end && a.end !== a.start ? (a.start.slice(0, 7) === a.end.slice(0, 7) ? +a.start.slice(8, 10) + '–' : day(a.start).replace(/ \d+$/, '') + ' – ') + day(a.end) : day(a.start);
+  const st = a => a.status === 'ใหม่' ? [a.slip ? 'รอตรวจสลิป' : 'รอทีมงานติดต่อ', ''] : a.status === 'ชำระเงินแล้ว' ? [a.status, 'ok'] : a.status === 'ยกเลิก' ? [a.status, 'no'] : [a.status, ''];
+  const note = () => msg ? `<p class="msg${good ? ' good' : ''}" role="alert">${msg}</p>` : '';
+
+  function out() {
+    const b = M.buttons();
+    el.innerHTML = `<div class="one"><h1 tabindex="-1">เข้าสู่ระบบสมาชิก</h1><p class="mu">ไม่ต้องตั้งรหัสผ่าน ใช้บัญชีที่มีอยู่แล้ว เข้าครั้งแรกระบบสมัครสมาชิกให้เอง</p>${note()}<div class="card">${b || (M.on().google && M.inApp ? '<p>เปิดหน้านี้ใน Safari หรือ Chrome เพื่อเข้าระบบ</p>' : '<p>ระบบสมาชิกกำลังจะเปิดเร็ว ๆ นี้</p>')}</div><p class="mu">ไม่อยากเป็นสมาชิก ก็ยัง<a href="register.html">สมัครเรียน</a>และ<a href="shop.html">ซื้อสินค้า</a>ได้ตามปกติ</p><p class="mu" style="margin-top:10px"><a href="privacy.html">นโยบายความเป็นส่วนตัว</a></p></div>`;
+  }
+  function draw() {
+    if (!S.user) return out();
+    const p = Object.assign({}, S.profile, { age: M.ageNow(S.profile) }), any = p.name || p.eng, mail = S.user.email || '';
+    const way = k => { const i = ids.some(x => x.provider === M.PROV[k]), ok = M.on()[k] && !(k === 'google' && M.inApp); return i || ok ? `<div class="row"><b>${M.NAME[k]}</b>${i ? '<span class="tag ok">เชื่อมแล้ว</span>' : `<button type="button" class="btn" data-login="${k}" data-link>เชื่อมเพิ่ม</button>`}</div>` : ''; };
+    el.innerHTML = `<h1 tabindex="-1"><span>หน้าสมาชิก</span>${p.nick ? ` <span data-no-tr>${esc(p.nick)}</span>` : ''}</h1>${note()}<div class="two"><div class="stack">
+<section class="card"><div class="top"><h2>ข้อมูลของฉัน</h2>${edit ? '' : `<button type="button" class="btn" data-a="edit">${any ? 'แก้ไข' : 'เพิ่มข้อมูล'}</button>`}</div>${edit ? form(F, p.email ? p : Object.assign({}, p, { email: mail }), 'p-') + `<p class="err" id="em" role="alert"></p><div class="acts"><button type="button" class="btn pri" data-a="save">บันทึก</button><button type="button" class="btn" data-a="cancel">ยกเลิก</button></div>` : any ? '<dl>' + F.map(f => `<dt>${f[1]}</dt><dd data-no-tr>${esc(p[f[0]]) || '–'}</dd>`).join('') + '</dl>' : '<p class="mu">ยังไม่มีข้อมูล เพิ่มเองตอนนี้ หรือสมัครเรียนครั้งแรกแล้วระบบจะจำไว้ให้</p>'}</section>
+<section class="card"><div class="top"><h2>ที่อยู่จัดส่ง</h2></div>${S.addresses.map((a, i) => adr === i ? aForm(a) : `<div class="row"><div><b data-no-tr>${esc(a.n || 'ที่อยู่')}</b>${i ? '' : '<span class="tag">ที่อยู่หลัก</span>'}<br><span class="mu" data-no-tr>${esc(a.name)} · ${esc(a.phone)}<br>${esc(a.addr)} ${esc(a.zip)}</span>${a.zip ? '' : '<br><span class="err">ยังไม่มีรหัสไปรษณีย์</span>'}</div><div style="flex:none;text-align:right"><button type="button" class="lnk" data-a="aedit" data-i="${i}">แก้ไข</button>${i ? `<br><button type="button" class="lnk" data-a="main" data-i="${i}">ตั้งเป็นหลัก</button>` : ''}</div></div>`).join('')}${adr === -1 ? aForm({}) : S.addresses.length < 10 ? '<button type="button" class="btn" style="margin-top:12px" data-a="aadd">เพิ่มที่อยู่</button>' : ''}</section>
+<section class="card"><h2>วิธีเข้าระบบ</h2><p class="mu" style="margin-bottom:10px">เชื่อมไว้มากกว่าหนึ่งแบบ เผื่อเปลี่ยนเครื่องหรือเปลี่ยนบัญชี</p>${way('line')}${way('google')}</section></div>
+<div class="stack"><section class="card"><h2 style="margin-bottom:10px">ประวัติเรียน</h2>${histErr ? '<p class="err">โหลดประวัติไม่ได้ ลองรีเฟรชหน้านี้</p>' : hist.apps.length ? hist.apps.map(a => { const s = st(a); return `<div class="row"><div><b>${esc(a.course)}</b><br><span class="mu"><span>${a.cohort ? 'รุ่นที่ ' + a.cohort + ' · ' : ''}${esc(span(a))}</span>${a.name && a.name !== p.name && a.name !== p.eng ? ` · <span data-no-tr>${esc(a.name)}</span>` : ''}${a.code ? ` · <span data-no-tr>${esc(a.code)}</span>` : ''}</span></div><span class="tag ${s[1]}">${esc(s[0])}</span></div>`; }).join('') : '<p class="mu">ยังไม่มีประวัติเรียนในบัญชีนี้</p>'}<div class="acts"><a class="btn btn-gold" href="register.html">${hist.apps.length ? 'ลงเรียนเพิ่ม' : 'สมัครเรียน'}</a></div></section>
+<section class="card"><h2 style="margin-bottom:10px">คำสั่งซื้อ</h2>${histErr ? '' : hist.orders.length ? hist.orders.map(o => `<div class="row"><div><b data-no-tr>${esc(o.code)}</b> · ${esc(day(o.at))}<br><span class="mu">${(o.items || []).map(i => `<span>${esc(i.n)}</span> ${esc([i.c, i.z].filter(Boolean).join(' '))} × ${+i.q}`).join('<br>')}${o.tracking ? `<br><span>เลขพัสดุ</span> <span data-no-tr>${esc(o.tracking)}</span>` : ''}</span></div><span class="tag${o.status === 'ส่งแล้ว' ? ' ok' : o.status === 'ยกเลิก' ? ' no' : ''}">${esc(o.status)}</span></div>`).join('') : '<p class="mu">ยังไม่มีคำสั่งซื้อในบัญชีนี้</p>'}<div class="acts"><a class="btn btn-line" href="shop.html">ดูสินค้า</a></div></section>
+<section class="card"><h2>เคยเรียนหรือซื้อของกับ TCT มาก่อน</h2>${claimed === 'รอตรวจ' ? '<p class="mu">ส่งคำขอแล้ว ทีมงานจะตรวจและเชื่อมประวัติเดิมให้</p>' : `<p class="mu" style="margin:4px 0 14px">${claimed === 'ไม่อนุมัติ' ? 'คำขอก่อนหน้ายังเชื่อมไม่ได้ ตรวจเบอร์แล้วส่งใหม่ หรือทักแอดมิน' : 'ใส่เบอร์ที่เคยใช้สมัคร ทีมงานจะตรวจก่อนเชื่อมประวัติเดิมให้ เพื่อไม่ให้คนอื่นเห็นข้อมูลของคุณ'}</p><div class="f"><label for="cph">เบอร์ที่เคยใช้สมัคร</label><input id="cph" type="tel" maxlength="30"></div><p class="err" id="cm" role="alert"></p><button type="button" class="btn" style="margin-top:10px" data-a="claim">ขอเชื่อมประวัติเดิม</button>`}</section></div></div>
+<div class="acts"><button type="button" class="btn" data-a="out">ออกจากระบบ</button><button type="button" class="lnk" data-a="del">ลบบัญชีสมาชิก</button><a class="lnk" href="privacy.html" style="display:inline-flex;align-items:center">นโยบายความเป็นส่วนตัว</a></div>
+<div class="msg" id="delBox" hidden><p>ลบบัญชีแล้วกู้คืนไม่ได้ ข้อมูลสมาชิกและที่อยู่ที่บันทึกไว้จะหายไป ส่วนใบสมัครและคำสั่งซื้อที่ส่งแล้วยังอยู่กับ TCT</p><p class="err" id="dm" role="alert"></p><div class="acts"><button type="button" class="btn pri" data-a="delyes">ลบบัญชีถาวร</button><button type="button" class="btn" data-a="delno">ไม่ลบ</button></div></div>`;
+  }
+  const aForm = a => `<div style="padding:16px 0;border-top:1px solid var(--line)">${form(A, a, 'a-')}<p class="err" id="am" role="alert"></p><div class="acts"><button type="button" class="btn pri" data-a="asave">บันทึกที่อยู่</button><button type="button" class="btn" data-a="cancel">ยกเลิก</button>${adr >= 0 ? '<button type="button" class="lnk" data-a="adel">ลบที่อยู่นี้</button>' : ''}</div></div>`;
+  function put(job, where) {
+    if (busy) return; busy = true; const w = $(where);
+    job().then(() => { edit = false; adr = -2; msg = 'บันทึกแล้ว'; good = true; busy = false; draw(); }).catch(() => { busy = false; const t = 'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'; if (w) w.textContent = t; else { msg = t; good = false; draw(); } });
+  }
+  const DO = {
+    edit() { edit = true; adr = -2; msg = ''; draw(); $('p-nick').focus(); },
+    cancel() { edit = false; adr = -2; msg = ''; draw(); },
+    save() {
+      const v = read(F, 'p-'); v.eng = v.eng.toUpperCase();
+      const e = !v.nick ? ['nick', 'กรอกชื่อเล่น'] : v.age && !/^[1-9]\d$/.test(v.age) ? ['age', 'กรอกอายุเป็นตัวเลข'] : v.phone.replace(/\D/g, '').length < 9 ? ['phone', 'กรอกเบอร์โทรให้ครบ'] : v.email && !/^\S+@\S+\.\S+$/.test(v.email) ? ['email', 'กรอกอีเมลให้ถูกต้อง'] : null;
+      if (e) { $('em').textContent = e[1]; $('p-' + e[0]).focus(); return; } put(() => M.save(v), 'em');
+    },
+    aadd() { adr = -1; edit = false; msg = ''; draw(); $('a-n').focus(); },
+    aedit(i) { adr = +i; edit = false; msg = ''; draw(); $('a-n').focus(); },
+    asave() {
+      const v = read(A, 'a-'), e = !v.name ? ['name', 'กรอกชื่อผู้รับ'] : v.phone.replace(/\D/g, '').length < 9 ? ['phone', 'กรอกเบอร์โทรให้ครบ'] : v.addr.length < 5 ? ['addr', 'กรอกที่อยู่'] : !/^\d{5}$/.test(v.zip) ? ['zip', 'ใส่ตัวเลข 5 หลัก'] : null;
+      if (e) { $('am').textContent = e[1]; $('a-' + e[0]).focus(); return; } v.n = v.n || 'ที่อยู่';
+      const L = S.addresses.slice(); if (adr < 0) L.push(v); else L[adr] = v; put(() => M.save(null, L), 'am');
+    },
+    adel() { const L = S.addresses.slice(); L.splice(adr, 1); put(() => M.save(null, L), 'am'); },
+    main(i) { const L = S.addresses.slice(); L.unshift(L.splice(+i, 1)[0]); put(() => M.save(null, L)); },
+    claim(_, b) {
+      const v = $('cph').value.replace(/\D/g, ''); if (v.length < 9) { $('cm').textContent = 'กรอกเบอร์โทรให้ครบ'; $('cph').focus(); return; }
+      b.disabled = true; M.rpc('request_claim', { name: S.profile.name || S.profile.eng || S.profile.nick || (S.user.user_metadata || {}).name || 'สมาชิก', phone: v }).then(() => { claimed = 'รอตรวจ'; draw(); }).catch(() => { b.disabled = false; $('cm').textContent = 'ส่งคำขอไม่สำเร็จ ลองใหม่อีกครั้ง'; });
+    },
+    out() { M.logout().then(() => location.reload()); },
+    del() { $('delBox').hidden = false; $('delBox').scrollIntoView({ block: 'center' }); }, delno() { $('delBox').hidden = true; },
+    delyes(_, b) { b.disabled = true; M.rpc('delete_me').then(() => M.logout()).then(() => location.reload()).catch(() => { b.disabled = false; $('dm').textContent = 'ลบไม่สำเร็จ ลองใหม่อีกครั้ง'; }); }
+  };
+  el.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) DO[b.dataset.a](b.dataset.i, b); });
+  M.ready.then(me => {
+    const r = M.result(); msg = { fail: 'เข้าระบบไม่สำเร็จ ลองใหม่อีกครั้ง', cancel: 'ยกเลิกการเข้าระบบแล้ว', used: 'บัญชีนี้ถูกใช้กับสมาชิกคนอื่นแล้ว' }[r] || '';
+    if (!me) return draw();
+    ids = me.user.identities || [];
+    return Promise.all([M.rpc('my_history').then(h => { hist = h || hist; }).catch(() => { histErr = true; }),
+      M.lib().then(c => c.auth.getUserIdentities()).then(x => { if (x.data) ids = x.data.identities; }).catch(() => {}),
+      M.lib().then(c => c.from('member_claims').select('status').eq('user_id', me.user.id).order('id', { ascending: false }).limit(1)).then(x => { claimed = x.data && x.data[0] ? x.data[0].status : null; }).catch(() => {})]).then(draw);
+  }).catch(() => { msg = 'โหลดหน้านี้ไม่สำเร็จ ลองรีเฟรชอีกครั้ง'; out(); });
+})();
