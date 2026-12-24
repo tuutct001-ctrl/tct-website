@@ -14,6 +14,9 @@
   const live = s => !!(s && s.open && s.bank_no);
   const buyable = p => !!p && p.price > 0 && !p.price_note && !p.url && p.status !== 'สินค้าหมด' && live(SH(p.shop_id));
   const okLine = i => { const p = P(i.id); return buyable(p) && (!p.sizes || list(p.sizes).includes(i.z)) && (!p.colors || list(p.colors).includes(i.c)) && i.q > 0 && i.q < 100; };
+  // ราคาโปรโมชัน: ฐานข้อมูลบอกราคาที่ใช้ตอนนี้ (now_price) ราคาปกติเก็บไว้ใน full
+  const thDay = d => { const [, m, n] = d.split('-').map(Number); return n + ' ' + ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][m - 1]; };
+  const off = p => { const n = Math.floor((p.full - p.price) / p.full * 100); return n ? 'ลด ' + n + '%' : 'ลด ' + B(p.full - p.price); };
   const count = () => cart.reduce((n, i) => n + i.q, 0), sum = L => L.reduce((n, i) => n + P(i.id).price * i.q, 0);
   const save = () => write(localStorage, KEY, cart);
   const variant = i => [i.c ? 'สี' + i.c : '', i.z ? 'ไซส์ ' + i.z : ''].filter(Boolean).join(' · ');
@@ -23,13 +26,14 @@
   function photo(p) {
     const im = [p.img, p.img2].map(safe).filter(Boolean);
     if (!im.length) return '<div class="im"><img src="logo.png" alt="" style="object-fit:contain;padding:22%;opacity:.5"></div>';
-    return `<div class="im"><div class="sl">${im.map((u, n) => `<button type="button" class="zoom" data-a="zoom" data-id="${esc(p.id)}" aria-label="ดูรูปใหญ่"><img src="${esc(u)}" alt="${esc(p.name)}${n ? ' รูปที่ 2' : ''}" loading="lazy"></button>`).join('')}</div>${im.length > 1 ? '<div class="dots"><button type="button" data-a="dot" data-n="0" aria-label="รูปที่ 1" aria-current="true"></button><button type="button" data-a="dot" data-n="1" aria-label="รูปที่ 2"></button></div>' : ''}${p.status ? `<span class="tag">${esc(p.status)}</span>` : ''}</div>`;
+    return `<div class="im"><div class="sl">${im.map((u, n) => `<button type="button" class="zoom" data-a="zoom" data-id="${esc(p.id)}" aria-label="ดูรูปใหญ่"><img src="${esc(u)}" alt="${esc(p.name)}${n ? ' รูปที่ 2' : ''}" loading="lazy"></button>`).join('')}</div>${im.length > 1 ? '<div class="dots"><button type="button" data-a="dot" data-n="0" aria-label="รูปที่ 1" aria-current="true"></button><button type="button" data-a="dot" data-n="1" aria-label="รูปที่ 2"></button></div>' : ''}${p.status ? `<span class="tag">${esc(p.status)}</span>` : ''}${p.sale ? `<span class="tag dc">${off(p)}</span>` : ''}</div>`;
   }
   function card(p) {
     const id = esc(p.id), can = buyable(p), out = p.status === 'สินค้าหมด', url = safe(p.url) || line, ext = !!safe(p.url), Z = list(p.sizes), Cl = list(p.colors);
     const price = p.price > 0 ? (p.price_note ? esc(p.price_note) + ' ' : '') + B(p.price) : p.price_note ? esc(p.price_note) : 'สอบถามราคา';
     const long = p.descr.length > 110 || p.descr.split('\n').length > 3;
-    return `<article class="prod">${photo(p)}<div class="bd">${p.brand ? `<p class="by">พาร์ทเนอร์${p.brand !== 'พาร์ทเนอร์' ? ' · ' + esc(p.brand) : ''}</p>` : ''}<h3>${esc(p.name)}</h3><p class="pr">${price}</p>` +
+    return `<article class="prod">${photo(p)}<div class="bd">${p.brand ? `<p class="by">พาร์ทเนอร์${p.brand !== 'พาร์ทเนอร์' ? ' · ' + esc(p.brand) : ''}</p>` : ''}<h3>${esc(p.name)}</h3>${p.sale ? `<p class="was"><span>ราคาปกติ</span> <s>${B(p.full)}</s></p>` : ''}<p class="pr">${price}</p>` +
+      (p.sale ? `<p class="till">${p.sale_to ? 'ราคาพิเศษถึง ' + thDay(p.sale_to) : 'ราคาพิเศษช่วงนี้'}</p>` : '') +
       (can && p.ship_incl ? '<p class="st">ราคานี้รวมค่าส่งแล้ว</p>' : '') +
       (p.descr ? `<p class="ds${long ? ' cut' : ''}">${esc(p.descr).replace(/\n/g, '<br>')}</p>${long ? '<button type="button" class="more" data-a="more">อ่านเพิ่ม</button>' : ''}` : '') +
       (p.student ? `<p class="st">นักเรียน TCT: ${esc(p.student)}</p>` : '') +
@@ -65,7 +69,7 @@
     const G = groups(), el = $('cart');
     if (!G.length) { el.innerHTML = `<h1 tabindex="-1">ตะกร้าว่างอยู่</h1><p class="muted">${msg || 'เลือกสินค้าที่อยากได้ก่อน แล้วกลับมาชำระเงินตรงนี้'}</p><p><a class="btn btn-gold" href="#shop">เลือกสินค้า</a></p>`; return; }
     el.innerHTML = `<p><a class="btn btn-line" href="#shop">← เลือกสินค้าต่อ</a></p><h1 tabindex="-1">ตะกร้าและชำระเงิน</h1>${msg ? `<p class="err" role="alert">${msg}</p>` : ''}${ME ? '' : M.box('เป็นสมาชิกแล้วใช่ไหม', 'เข้าระบบเพื่อใช้ที่อยู่ที่บันทึกไว้ หรือซื้อต่อโดยไม่เป็นสมาชิกก็ได้')}<div class="ccols"><div>` +
-      G.map(g => `<div class="box"><h2>${esc(g.s.name)}</h2>${g.L.map(i => { const p = P(i.id), n = cart.indexOf(i); return `<div class="li"><img src="${esc(safe(p.img) || 'logo.png')}" alt=""><div><b>${esc(p.name)}</b><p class="muted">${esc(variant(i))}${variant(i) ? ' · ' : ''}${B(p.price)}</p></div><div class="qty"><button type="button" data-a="q" data-n="${n}" data-d="-1" aria-label="ลดจำนวน">−</button><b>${i.q}</b><button type="button" data-a="q" data-n="${n}" data-d="1" aria-label="เพิ่มจำนวน">+</button></div></div>`; }).join('')}</div>`).join('') +
+      G.map(g => `<div class="box"><h2>${esc(g.s.name)}</h2>${g.L.map(i => { const p = P(i.id), n = cart.indexOf(i); return `<div class="li"><img src="${esc(safe(p.img) || 'logo.png')}" alt=""><div><b>${esc(p.name)}</b><p class="muted">${esc(variant(i))}${variant(i) ? ' · ' : ''}${B(p.price)}${p.sale ? ` <s>${B(p.full)}</s>` : ''}</p></div><div class="qty"><button type="button" data-a="q" data-n="${n}" data-d="-1" aria-label="ลดจำนวน">−</button><b>${i.q}</b><button type="button" data-a="q" data-n="${n}" data-d="1" aria-label="เพิ่มจำนวน">+</button></div></div>`; }).join('')}</div>`).join('') +
       `<div class="box"><h2>ส่งไปที่ไหน</h2>${addrs()}<div${pick >= 0 ? ' hidden' : ''}><div class="two">${fld('name', 'ชื่อผู้รับ', 'autocomplete="name" maxlength="120"')}${fld('phone', 'เบอร์โทร', 'type="tel" autocomplete="tel" maxlength="30"')}</div><label class="f"><span>ที่อยู่</span><textarea id="f-address" data-f="address" rows="3" maxlength="400" autocomplete="street-address" placeholder="บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด"${errs.address ? ' aria-invalid="true"' : ''}>${esc(form.address)}</textarea>${errs.address ? `<span class="err">${errs.address}</span>` : ''}</label><div class="two">${fld('zip', 'รหัสไปรษณีย์', 'inputmode="numeric" maxlength="5" autocomplete="postal-code"')}${fld('line_id', 'LINE ID (ถ้ามี)', 'maxlength="60"')}</div>${keepBox()}</div></div></div><div>` +
       G.map(g => { const s = slips[g.s.id], id = esc(g.s.id); return `<div class="box"><h2><span>โอนเงินให้</span> ${esc(g.s.name)}</h2><p class="kv"><span>ค่าสินค้า</span><b>${B(g.sub)}</b></p><p class="kv"><span>ค่าส่ง</span><b>${g.ship ? B(g.ship) : g.L.every(i => P(i.id).ship_incl) ? 'รวมในราคาแล้ว' : 'ฟรี'}</b></p><p class="kv tt"><span>ยอดโอน</span><b>${B(g.total)}</b></p><div class="bank"><p class="muted">${esc(g.s.bank)}</p><p class="no">${esc(g.s.bank_no)}</p><p data-no-tr>${esc(g.s.bank_owner)}</p><button type="button" class="btn btn-line sm" data-a="copy" data-id="${id}">คัดลอกเลขบัญชี</button></div><label class="drop"${errs['s_' + g.s.id] ? ' aria-invalid="true"' : ''}><input type="file" accept="image/*,application/pdf" data-slip="${id}">${s ? `${s.url ? `<img src="${s.url}" alt="">` : ''}<span><b>แนบสลิปแล้ว</b><br><span class="muted">กดเพื่อเปลี่ยน</span></span>` : '<b>แนบสลิปโอนเงิน</b>'}</label>${s && s.total !== g.total ? '<p class="err">ยอดเปลี่ยนหลังแนบสลิป ตรวจว่าโอนครบแล้ว</p>' : ''}${errs['s_' + g.s.id] ? `<p class="err">${errs['s_' + g.s.id]}</p>` : ''}</div>`; }).join('') +
       `<button type="button" class="btn btn-gold send" data-a="send"${busy ? ' disabled' : ''}>${busy ? 'กำลังส่ง...' : 'ส่งคำสั่งซื้อ'}</button><p class="err" role="alert" id="cmsg">${Object.keys(errs).length ? '<span>ยังกรอกไม่ครบ</span>' : ''}</p><p class="muted">ชื่อ เบอร์โทร และที่อยู่ จะส่งให้ร้านที่ขายสินค้าเพื่อจัดส่งเท่านั้น</p></div></div>`;
@@ -129,8 +133,8 @@
   // ---------- โหลดและสลับหน้า ----------
   function load() {
     const get = q => fetch(base + '/rest/v1/' + q, { headers: H, cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('net'); return r.json(); });
-    return Promise.all([get('shops?select=id,name,img,open,sort,ship,bank,bank_no,bank_owner&order=sort,id'), get('products?select=*&show=eq.true&order=sort,id')]).then(([s, p]) => {
-      shops = s; prods = p; const n = cart.length; cart = cart.filter(okLine); if (n !== cart.length) { msg = 'สินค้าบางรายการในตะกร้าไม่มีขายแล้ว จึงเอาออกให้'; save(); }
+    return Promise.all([get('shops?select=id,name,img,open,sort,ship,bank,bank_no,bank_owner&order=sort,id'), get('products?select=*,now_price&show=eq.true&order=sort,id')]).then(([s, p]) => {
+      shops = s; prods = p.map(x => Object.assign(x, { full: x.price, price: x.now_price, sale: x.now_price < x.price })); const n = cart.length; cart = cart.filter(okLine); if (n !== cart.length) { msg = 'สินค้าบางรายการในตะกร้าไม่มีขายแล้ว จึงเอาออกให้'; save(); }
     });
   }
   function route() {
