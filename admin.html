@@ -144,7 +144,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     <section style="flex:1 1 640px;min-width:0">
       <div id="stats" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px;margin-bottom:20px"></div>
       <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px">
-        <input id="q" type="search" placeholder="ค้นหาชื่อ เบอร์โทร LINE หรือรหัสนักเรียน" style="flex:1 1 180px">
+        <input id="q" type="search" placeholder="ค้นหาชื่อ เบอร์โทร LINE เลขใบสมัคร หรือรหัสนักเรียน" style="flex:1 1 180px">
         <select id="fRound" aria-label="รุ่น" style="flex:1 1 200px"><option value="">ทุกรุ่น</option></select>
         <select id="fCourse" style="flex:1 1 130px"><option value="">ทุกคอร์ส</option></select>
         <button id="addStu" class="btn pri" style="flex:0 0 auto">+ เพิ่มนักเรียน</button>
@@ -155,7 +155,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
       <div style="background:var(--s1);border:1px solid var(--line);border-radius:18px;overflow:hidden">
         <div style="overflow-x:auto">
           <table style="width:100%;border-collapse:collapse;min-width:640px">
-            <thead><tr style="color:var(--mu);font-size:13px"><th>วันที่สมัคร</th><th>ชื่อ</th><th>คอร์ส</th><th>วันเรียน</th><th>สถานะ</th></tr></thead>
+            <thead><tr style="color:var(--mu);font-size:13px"><th>เลขใบสมัคร</th><th>ชื่อ</th><th>คอร์ส</th><th>วันเรียน</th><th>สถานะ</th></tr></thead>
             <tbody id="rows"></tbody>
           </table>
         </div>
@@ -474,9 +474,9 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     var ch='<option value="">ทุกคอร์ส</option>'+COURSE_GROUPS.concat(more.length?[['อื่น ๆ',more]]:[]).map(function(g){return '<optgroup label="'+g[0]+'">'+g[1].map(function(c){return '<option>'+esc(c)+'</option>'}).join('')+'</optgroup>'}).join('');
     if(fc._h!==ch){fc._h=ch;fc.innerHTML=ch;fc.value=cur;if(fc.selectedIndex<0)fc.value=''}
     var q=$('q').value.trim().toLowerCase();
-    var rows=inR.filter(function(r){return(filter==='ทั้งหมด'||r.status===filter)&&(!fc.value||r.course===fc.value)&&(!q||[r.full_name,r.phone,r.line_id,r.student_code].join(' ').toLowerCase().indexOf(q)>-1)});
+    var rows=inR.filter(function(r){return(filter==='ทั้งหมด'||r.status===filter)&&(!fc.value||r.course===fc.value)&&(!q||q.replace('#','')===String(r.id)||[r.full_name,r.phone,r.line_id,r.student_code].join(' ').toLowerCase().indexOf(q)>-1)});
     $('empty').classList.toggle('hide',rows.length>0);
-    $('rows').innerHTML=rows.map(function(r){var sel=current&&current.id===r.id,rd=rounds.find(function(x){return x.id===r.round_id});return '<tr data-id="'+r.id+'" tabindex="0" style="cursor:pointer;border-top:1px solid var(--line);background:'+(sel?'rgba(227,197,101,.07)':'transparent')+'"><td style="white-space:nowrap;color:var(--mu);font-size:14px">'+(r.seen?'':'<span aria-label="ยังไม่เปิดดู" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-right:8px"></span>')+dt(r.created_at,true)+'</td><td style="font-weight:'+(r.seen?'400':'600')+'"><div style="display:flex;align-items:center;gap:12px">'+pfAv(r)+'<div style="min-width:0">'+esc(r.full_name)+'<div style="font-size:13px;font-weight:400;color:var(--mu)">'+esc(r.phone)+(r.details&&r.details.shirt?' <span style="white-space:nowrap">· <span style="color:var(--tx)">ไซส์ '+esc(r.details.shirt)+'</span></span>':'')+'</div></div></div></td><td>'+esc(r.course)+'<div style="font-size:13px;color:var(--mu)">'+esc(r.bike_option||'')+(r.total!=null?' · ฿'+Number(r.total).toLocaleString('en-US'):'')+(r.slip_path?' · มีสลิป':'')+(r.mailed?' · <span style="color:#9FD4A8;white-space:nowrap">ส่งอีเมลแล้ว</span>':'')+'</div></td><td style="white-space:nowrap">'+(rd?esc(range(rd.start_date,rd.end_date))+'<div style="font-size:13px;color:var(--ac)">'+(rd.cohort?'รุ่นที่ '+rd.cohort:'รอบคลาสกลุ่ม')+'</div>':dt(r.preferred_date))+'</td><td>'+pill(r.status)+'</td></tr>'}).join('');pfLoad();
+    $('rows').innerHTML=rows.map(function(r){var sel=current&&current.id===r.id,rd=rounds.find(function(x){return x.id===r.round_id});return '<tr data-id="'+r.id+'" tabindex="0" style="cursor:pointer;border-top:1px solid var(--line);background:'+(sel?'rgba(227,197,101,.07)':'transparent')+'"><td style="white-space:nowrap;color:var(--mu);font-size:14px">'+(r.seen?'':'<span aria-label="ยังไม่เปิดดู" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-right:8px"></span>')+'<b class="mono" style="color:var(--ac);font-size:15px">#'+r.id+'</b><div style="font-size:13px">'+dt(r.created_at,true)+'</div></td><td style="font-weight:'+(r.seen?'400':'600')+'"><div style="display:flex;align-items:center;gap:12px">'+pfAv(r)+'<div style="min-width:0">'+esc(r.full_name)+'<div style="font-size:13px;font-weight:400;color:var(--mu)">'+esc(r.phone)+(r.details&&r.details.shirt?' <span style="white-space:nowrap">· <span style="color:var(--tx)">ไซส์ '+esc(r.details.shirt)+'</span></span>':'')+'</div></div></div></td><td>'+esc(r.course)+'<div style="font-size:13px;color:var(--mu)">'+esc(r.bike_option||'')+(r.total!=null?' · ฿'+Number(r.total).toLocaleString('en-US'):'')+(r.slip_path?' · มีสลิป':'')+(r.mailed?' · <span style="color:#9FD4A8;white-space:nowrap">ส่งอีเมลแล้ว</span>':'')+'</div></td><td style="white-space:nowrap">'+(rd?esc(range(rd.start_date,rd.end_date))+'<div style="font-size:13px;color:var(--ac)">'+(rd.cohort?'รุ่นที่ '+rd.cohort:'รอบคลาสกลุ่ม')+'</div>':dt(r.preferred_date))+'</td><td>'+pill(r.status)+'</td></tr>'}).join('');pfLoad();
   }
   // ---------- เลือกรุ่น + พิมพ์ใบลงทะเบียน ----------
   var cohort=null,TMF=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
