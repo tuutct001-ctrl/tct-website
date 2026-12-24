@@ -183,8 +183,11 @@
   // ---------- โหลดและสลับหน้า ----------
   function load() {
     const get = q => fetch(base + '/rest/v1/' + q, { headers: H, cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('net'); return r.json(); });
-    return Promise.all([get('shops?select=id,prefix,name,img,open,sort,ship,bank,bank_no,bank_owner&order=sort,id'), get('products?select=*,now_price&show=eq.true&order=sort,id')]).then(([s, p]) => {
-      loadedAt = Date.now(); shops = s; prods = p.map(x => Object.assign(x, { full: x.price, price: x.now_price, sale: x.now_price < x.price })); const n = cart.length; cart = cart.filter(okLine); const cut = fit(); if (n !== cart.length || cut) msg = cut ? 'สินค้าบางรายการเหลือไม่พอ จึงปรับจำนวนในตะกร้าให้' : 'สินค้าบางรายการในตะกร้าไม่มีขายแล้ว จึงเอาออกให้'; save();
+    return Promise.all([get('shops?select=id,prefix,name,img,open,sort,ship,bank,bank_no,bank_owner&order=sort,id'), get('products?select=*,now_price&show=eq.true&order=sort,id'), get('site_settings?select=value&key=eq.shops.order').catch(() => [])]).then(([s, p, o]) => {
+      // ลำดับร้านที่ตั้งจากหลังบ้าน (รายชื่อ id) ร้านที่ไม่อยู่ในรายชื่อต่อท้าย
+      let ord = []; try { ord = JSON.parse(o[0].value); } catch (e) {} if (!Array.isArray(ord)) ord = [];
+      const at = x => { const i = ord.indexOf(x.id); return i < 0 ? 1e6 : i; };
+      loadedAt = Date.now(); shops = s.sort((a, b) => at(a) - at(b)); prods = p.map(x => Object.assign(x, { full: x.price, price: x.now_price, sale: x.now_price < x.price })); const n = cart.length; cart = cart.filter(okLine); const cut = fit(); if (n !== cart.length || cut) msg = cut ? 'สินค้าบางรายการเหลือไม่พอ จึงปรับจำนวนในตะกร้าให้' : 'สินค้าบางรายการในตะกร้าไม่มีขายแล้ว จึงเอาออกให้'; save();
     });
   }
   function route() {
