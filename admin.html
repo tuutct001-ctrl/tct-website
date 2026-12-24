@@ -362,6 +362,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
             <button id="invCopy" type="button" class="btn pri">คัดลอกลิงก์</button>
             <a id="invLine" class="btn" target="_blank" rel="noopener" style="text-decoration:none;color:var(--tx)">ส่งทาง LINE</a>
           </div>
+          <p id="invHow" role="status" style="margin:12px 0 0;color:var(--ac);font-weight:500"></p>
           <p style="margin:10px 0 0;font-size:13px;color:var(--mu)">ลิงก์ใช้ได้ครั้งเดียวและหมดอายุใน 1 ชั่วโมง ถ้าหมดอายุ กด "สร้างลิงก์ใหม่" ที่การ์ดของคนนั้น</p>
         </div>
       </div>
@@ -1390,8 +1391,14 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
   function showLink(link,who,isNew){$('invOut').classList.remove('hide');$('invLink').value=link;
     $('invOutTitle').textContent=(isNew?'เพิ่ม '+who+' แล้ว · ':'ลิงก์ใหม่ของ '+who+' · ')+'ส่งลิงก์นี้ให้เขาได้เลย';
     var msg='เชิญเข้าทีมหลังบ้าน TCT Adventure\nกดลิงก์นี้แล้วตั้งรหัสผ่านของคุณเอง (ใช้ได้ภายใน 1 ชั่วโมง)\n'+link;
-    $('invLine').href='https://line.me/R/share?text='+encodeURIComponent(msg);$('invOut').scrollIntoView({behavior:'smooth',block:'center'})}
-  $('invCopy').onclick=function(){var t=$('invLink');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(function(){note('คัดลอกลิงก์แล้ว')}).catch(function(){document.execCommand('copy');note('คัดลอกลิงก์แล้ว')})};
+    // ลิงก์แชร์ของ LINE ใช้ได้เฉพาะมือถือ บนคอมจะเด้งไปหน้าแรกของ line.me จึงคัดลอกข้อความให้ไปวางในแอป LINE แทน
+    var phone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1),a=$('invLine');$('invHow').textContent='';
+    a.textContent=phone?'ส่งทาง LINE':'คัดลอกข้อความไปวางใน LINE';a.href=phone?'https://line.me/R/share?text='+encodeURIComponent(msg):'#';
+    a.onclick=phone?null:function(e){e.preventDefault();copyText(msg).then(function(){$('invHow').textContent='คัดลอกแล้ว เปิดแอป LINE เลือกแชทของ '+who+' แล้วกดวาง ('+(/Mac/.test(navigator.userAgent)?'⌘':'Ctrl')+' + V)'},function(){$('invHow').textContent='คัดลอกไม่สำเร็จ เลือกลิงก์ในช่องด้านบนแล้วคัดลอกเอง'})};
+    $('invOut').scrollIntoView({behavior:'smooth',block:'center'})}
+  function copyText(t){function old(){var x=document.createElement('textarea');x.value=t;x.style.cssText='position:fixed;opacity:0';document.body.appendChild(x);x.select();var ok=document.execCommand('copy');x.remove();if(!ok)throw new Error('copy')}
+    return navigator.clipboard?navigator.clipboard.writeText(t).catch(old):Promise.resolve().then(old)}
+  $('invCopy').onclick=function(){copyText($('invLink').value).then(function(){note('คัดลอกลิงก์แล้ว')},function(){$('invLink').select();note('คัดลอกไม่สำเร็จ เลือกลิงก์แล้วคัดลอกเอง')})};
   $('invForm').onsubmit=function(e){e.preventDefault();var email=$('invEmail').value.trim(),name=$('invName').value.trim(),role=$('invRole').value;$('invMsg').textContent='กำลังสร้างลิงก์…';
     invite({email:email,display_name:name,role:role,shop_id:role==='partner'?$('invShop').value:undefined}).then(function(r){$('invMsg').textContent='';$('invShopBox').classList.add('hide');$('invEmail').value=$('invName').value='';$('invRole').value='editor';
       if(DEMO)team.push({user_id:'demo-'+Date.now(),role:role,email:email,display_name:name,nickname:'',created_at:new Date().toISOString(),last_sign_in_at:null});
