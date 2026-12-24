@@ -67,6 +67,6 @@
     ids = me.user.identities || [];
     return Promise.all([M.rpc('my_history').then(h => { hist = h || hist; }).catch(() => { histErr = true; }),
       M.lib().then(c => c.auth.getUserIdentities()).then(x => { if (x.data) ids = x.data.identities; }).catch(() => {}),
-      M.lib().then(c => c.from('member_claims').select('status').eq('user_id', me.user.id).order('id', { ascending: false }).limit(1)).then(x => { claimed = x.data && x.data[0] ? x.data[0].status : null; }).catch(() => {})]).then(draw);
+      M.lib().then(c => c.from('member_claims').select('status').eq('user_id', me.user.id).order('id', { ascending: false }).limit(1)).then(x => { claimed = x.data && x.data[0] ? x.data[0].status : null; }).catch(() => {})]).then(draw).then(() => { if (ids.some(i => i.provider === M.PROV.line)) { el.insertAdjacentHTML('beforebegin', '<div class="wrap"></div>'); M.askFriend(el.previousSibling, 'beforeend'); } });
   }).catch(() => { msg = 'โหลดหน้านี้ไม่สำเร็จ ลองรีเฟรชอีกครั้ง'; out(); });
 })();

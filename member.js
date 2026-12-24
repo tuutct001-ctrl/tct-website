@@ -17,7 +17,7 @@ window.TCT_MEMBER = (function () {
   };
   const css = document.createElement('style');
   css.textContent = '.tct-mem{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;min-width:36px;padding:0 13px;border-radius:999px;border:1px solid rgba(242,238,230,.35);color:#F2EEE6;font:600 14px/1 "IBM Plex Sans Thai",sans-serif;text-decoration:none;white-space:nowrap;max-width:150px}.tct-mem:hover{border-color:#E3C565;color:#E3C565}.tct-mem svg{width:17px;height:17px;flex:none}.tct-mem span{overflow:hidden;text-overflow:ellipsis;padding:4px 0}.tct-mem.on{border-color:#E3C565;color:#E3C565}.hrow .tct-lang+.tct-mem{margin-left:-6px;margin-right:-6px}.hrow .tct-mem+.hdr-btn{margin-left:0!important}@media(max-width:1180px){.tct-mem{width:36px;padding:0}.tct-mem span{display:none}}header nav .tct-mem{position:sticky;left:0;z-index:2;width:36px;height:36px;padding:0!important;background:#14130F;box-shadow:0 0 0 5px #0E0E0C}header nav .tct-mem span{display:none}' +
-    '.tct-lb{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:10px 22px;border-radius:999px;border:0;font:600 16px/1.2 "IBM Plex Sans Thai",sans-serif;cursor:pointer}.tct-lb svg{width:20px;height:20px;flex:none}.tct-lb.line{background:#06C755;color:#0B1A10}.tct-lb.google{background:#fff;color:#1F1F1F}.tct-lb:disabled{opacity:.6}.tct-lb:focus-visible,.tct-mem:focus-visible{outline:2px solid #E3C565;outline-offset:2px}' +
+    '.tct-lb{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:10px 22px;border-radius:999px;border:0;font:600 16px/1.2 "IBM Plex Sans Thai",sans-serif;cursor:pointer;text-decoration:none}.tct-lb svg{width:20px;height:20px;flex:none}.tct-lb.line{background:#06C755;color:#0B1A10}.tct-lb.google{background:#fff;color:#1F1F1F}.tct-lb:disabled{opacity:.6}.tct-lb:focus-visible,.tct-mem:focus-visible{outline:2px solid #E3C565;outline-offset:2px}' +
     '.tct-lbs{display:flex;flex-wrap:wrap;gap:10px}.tct-lbs p{flex-basis:100%;margin:0;color:#F0A27A;font-size:15px}.tct-lbs p:empty{display:none}.tct-box{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;background:#1B1A17;border:1px solid #E3C565;border-radius:18px;padding:20px 22px;margin:22px 0}.tct-box>div:first-child{flex:1 1 280px}.tct-box h3{font-size:19px;margin:0 0 2px}.tct-box p{margin:0}.tct-box b{color:#F2EEE6}.tct-box .sub{color:#A8A29A;font-size:15px}.tct-hi{background:rgba(159,212,168,.1);border-color:rgba(159,212,168,.45);padding:15px 20px}' +
     '@media(max-width:600px){.tct-lbs{width:100%}.tct-lb{flex:1 1 100%}}';
   document.head.appendChild(css);
@@ -90,6 +90,20 @@ window.TCT_MEMBER = (function () {
     return !L.length ? '' : `<div class="tct-lbs">${L.map(k => `<button type="button" class="tct-lb ${k}" data-login="${k}"${link ? ' data-link' : ''}>${ICON[k]}<span>เข้าด้วย ${NAME[k]}</span></button>`).join('')}<p role="alert"></p></div>`;
   }
   const box = (h, t, id) => { const b = buttons(); return b && !S.user ? `<div class="tct-box"${id ? ` id="${id}"` : ''}><div><h3>${h}</h3><p class="sub">${t}</p></div>${b}</div>` : ''; };
+  // ยังไม่เป็นเพื่อนกับ LINE ของ TCT: ชวนเพิ่มเพื่อน เพราะ LINE ถามตอนล็อกอินแค่ครั้งแรกที่อนุญาต และเราส่งข้อความหาได้เฉพาะเพื่อน
+  const friend = () => auth().then(h => h && fetch(base + '/functions/v1/line-notify', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, h), body: '{"action":"friend"}' })).then(r => r && r.ok ? r.json() : null).then(r => r ? r.friend : null).catch(() => null);
+  function askFriend(at, pos) {
+    return friend().then(f => {
+      if (f !== false || !at || !at.isConnected) return;
+      at.insertAdjacentHTML(pos || 'afterend', `<div class="tct-box" data-friend><div><h3>รับแจ้งเตือนทาง LINE</h3><p class="sub" role="status">เพิ่ม TCT เป็นเพื่อน แล้วเราจะส่งข้อความบอกเมื่อได้รับใบสมัคร</p></div><a class="tct-lb line" href="https://line.me/R/ti/p/@tctadventure" target="_blank" rel="noopener">${ICON.line}<span>เพิ่มเพื่อน</span></a></div>`);
+      const w = document.querySelector('[data-friend]'); let wait = false;
+      const again = () => {
+        if (document.hidden || wait) return; if (!w.isConnected) return document.removeEventListener('visibilitychange', again);
+        wait = true; friend().then(k => { wait = false; if (k !== true) return; document.removeEventListener('visibilitychange', again); w.classList.add('tct-hi'); w.querySelector('p').textContent = 'เพิ่มเพื่อนแล้ว เราจะแจ้งทาง LINE เมื่อได้รับใบสมัคร'; w.querySelector('a').remove(); });
+      };
+      document.addEventListener('visibilitychange', again);
+    });
+  }
   const hi = t => `<div class="tct-box tct-hi"><div><p><b><span>สวัสดีครับ</span> <span data-no-tr>${esc(S.profile.nick || S.profile.name || (S.user.user_metadata || {}).name || '')}</span></b></p><p class="sub">${t}</p></div></div>`;
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-login]'); if (!b) return; const w = b.closest('.tct-lbs'), m = w && w.querySelector('p'); b.disabled = true; if (m) m.textContent = '';
@@ -118,5 +132,5 @@ window.TCT_MEMBER = (function () {
     if (result) put(NEXT, null); header(); return S.user ? S : null;
   });
   const uuid = () => { const h = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join(''); return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join('-'); };
-  return { S, ready, auth, save, rpc, lib, login, logout, pending, buttons, box, hi, ageNow, uuid, esc, result: () => result, on: () => on, inApp, NAME, PROV };
+  return { S, ready, auth, save, rpc, lib, login, logout, pending, buttons, box, askFriend, hi, ageNow, uuid, esc, result: () => result, on: () => on, inApp, NAME, PROV };
 })();
