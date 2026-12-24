@@ -92,11 +92,11 @@
       im.onerror = () => { URL.revokeObjectURL(u); bad(new Error('file')); }; im.src = u;
     });
   }
-  function upload(s) {
+  function upload(s, id) {
     if (s.path) return Promise.resolve(s.path);
     return shrink(s.file).then(([b, ext, type]) => {
-      const h = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join(''), d = new Date();
-      const path = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '-' + [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join('-') + '.' + ext;
+      const d = new Date();
+      const path = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0') + '-' + id + '.' + ext;
       return fetch(base + '/storage/v1/object/slips/' + path, { method: 'POST', headers: Object.assign({ 'Content-Type': type }, H), body: b }).then(r => { if (!r.ok) throw new Error('net'); return s.path = path; });
     });
   }
@@ -112,7 +112,7 @@
     busy = true; drawCart(); let asMember = false;
     const body = { name: v('name'), phone: v('phone'), address: v('address'), zip: v('zip'), line_id: v('line_id'), items: cart.map(i => ({ id: i.id, z: i.z, c: i.c, q: i.q })), slips: {}, expect: {} };
     G.forEach(g => { body.expect[g.s.id] = g.total; });
-    Promise.all(G.map(g => upload(slips[g.s.id]).then(p => { body.slips[g.s.id] = p; })))
+    window.TCT_GUARD.open(Math.min(20, G.length), M.uuid).then(t => Promise.all(G.map((g, i) => upload(slips[g.s.id], t[i] || M.uuid()).then(p => { body.slips[g.s.id] = p; }))))
       .then(() => ME ? M.auth() : null)
       .then(mh => { asMember = !!mh; return fetch(base + '/rest/v1/rpc/place_order', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, mh || H), body: JSON.stringify({ p: body }) }); })
       .then(r => r.json().then(j => { if (!r.ok) throw new Error(j.message || 'net'); return j; }))
@@ -123,7 +123,7 @@
         busy = false; cart = []; save(); slips = {}; form = {}; write(sessionStorage, FKEY, form); done(res, asMember); if (saved()) useAddr(0); })
       .catch(e => {
         busy = false; const back = ' หรือทัก LINE kn81114 / โทร 096-225-3346';
-        const T = { file: 'เปิดไฟล์สลิปไม่ได้ ใช้ไฟล์ JPG, PNG หรือ PDF ไม่เกิน 5 MB', changed: 'ราคาหรือสินค้าเพิ่งเปลี่ยน ตรวจตะกร้าอีกครั้ง ถ้าโอนเงินไปแล้วทัก LINE kn81114', closed: 'ร้านนี้ปิดรับคำสั่งซื้อชั่วคราว ถ้าโอนเงินไปแล้วทัก LINE kn81114' };
+        const T = { busy: 'ตอนนี้มีคนส่งเข้ามามากผิดปกติ รอสักครู่แล้วลองใหม่ ถ้าโอนเงินแล้วทัก LINE kn81114 ได้เลย', file: 'เปิดไฟล์สลิปไม่ได้ ใช้ไฟล์ JPG, PNG หรือ PDF ไม่เกิน 5 MB', changed: 'ราคาหรือสินค้าเพิ่งเปลี่ยน ตรวจตะกร้าอีกครั้ง ถ้าโอนเงินไปแล้วทัก LINE kn81114', closed: 'ร้านนี้ปิดรับคำสั่งซื้อชั่วคราว ถ้าโอนเงินไปแล้วทัก LINE kn81114' };
         const t = T[e.message] || 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง' + back;
         if (e.message === 'changed' || e.message === 'closed') return load().then(() => { msg = t; drawShop(); drawCart(); scrollTo(0, 0); }).catch(() => { drawCart(); $('cmsg').textContent = t; });
         drawCart(); $('cmsg').textContent = t;
@@ -139,7 +139,7 @@
   }
   function route() {
     const c = location.hash === '#cart'; $('shopView').hidden = c; $('cart').hidden = !c;
-    if (c) { drawCart(); scrollTo(0, 0); } else { msg = ''; errs = {}; if (location.hash === '#shop') $('shop').scrollIntoView(); }
+    if (c) { drawCart(); scrollTo(0, 0); window.TCT_GUARD.mount($('cart')); } else { msg = ''; errs = {}; if (location.hash === '#shop') $('shop').scrollIntoView(); }
     drawBar();
   }
   window.TCT_renderShop = function (m) {

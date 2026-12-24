@@ -1,6 +1,6 @@
 /* หน้ารับสมัคร: คำนวณยอดรวม แนบสลิป และส่งเข้า Supabase */
 (function () {
-  const $ = i => document.getElementById(i), C = window.TCT_CONFIG || {}, R = window.TCT_RENTAL, T = window.TCT_COURSES;
+  const $ = i => document.getElementById(i), C = window.TCT_CONFIG || {}, R = window.TCT_RENTAL, T = window.TCT_COURSES, G = window.TCT_GUARD;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const base = (C.SUPABASE_URL || '').replace(/\/$/, ''), H = { apikey: C.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + C.SUPABASE_ANON_KEY };
   const TM = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
@@ -209,23 +209,20 @@
       im.onerror = () => { URL.revokeObjectURL(u); bad(new Error('slip')); }; im.src = u;
     });
   }
-  function uuid() {
-    const b = crypto.getRandomValues(new Uint8Array(16)), h = [...b].map(x => x.toString(16).padStart(2, '0')).join('');
-    return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join('-');
-  }
+  let TK = []; // บัตรคิวของการส่งครั้งนี้: ใบสมัคร, สลิป, รูป (guard.js)
   function upload() {
     if (!payNow() || !slip) return Promise.resolve(null);
     if (sentSlip) return Promise.resolve(sentSlip);
-    return shrink(slip).then(o => put('slips', o)).then(p => sentSlip = p);
+    return shrink(slip).then(o => put('slips', o, TK[1])).then(p => sentSlip = p);
   }
-  function put(bucket, [b, ext, type]) {
-    const path = day(0).replace(/-/g, '') + '-' + uuid() + '.' + ext;
+  function put(bucket, [b, ext, type], id) {
+    const path = day(0).replace(/-/g, '') + '-' + (id || M.uuid()) + '.' + ext;
     return fetch(base + '/storage/v1/object/' + bucket + '/' + path, { method: 'POST', headers: Object.assign({ 'Content-Type': type }, H), body: b })
       .then(r => { if (!r.ok) throw new Error('upload'); return path; });
   }
   function uploadPic() {
     // รูปถ่ายไม่บังคับ: ถ้าอัปโหลดไม่ผ่านให้ส่งใบสมัครต่อ แล้วแจ้งในหน้าสุดท้าย
-    return picWait.then(() => !pic || !wantPic(course()) ? null : sentPic || put('photos', pic).then(p => sentPic = p)).catch(() => null);
+    return picWait.then(() => !pic || !wantPic(course()) ? null : sentPic || put('photos', pic, TK[2]).then(p => sentPic = p)).catch(() => null);
   }
 
   function submit(e) {
@@ -243,20 +240,20 @@
     };
     busy = true; btn.disabled = true; btn.textContent = 'กำลังส่ง...';
     // เช็กจำนวนรถล่าสุดก่อนส่ง ส่วนฐานข้อมูลกันซ้ำอีกชั้นถ้าส่งพร้อมกัน
-    (b && r ? loadUsed() : Promise.resolve()).then(() => { if (b && r && left(b) === 0) throw new Error('bike_full'); return Promise.all([upload(), uploadPic()]); }).then(([path, photo]) => {
+    (b && r ? loadUsed() : Promise.resolve()).then(() => { if (b && r && left(b) === 0) throw new Error('bike_full'); return G.open(3, M.uuid); }).then(t => { TK = t; return Promise.all([upload(), uploadPic()]); }).then(([path, photo]) => {
       data.slip_path = path; data.photo_path = photo;
       return ME ? M.auth() : null;
     }).then(mh => {
-      if (mh) { data.member_id = ME.user.id; delete data.claim_token; } else data.claim_token = M.uuid();
+      if (mh) { data.member_id = ME.user.id; delete data.claim_token; } else data.claim_token = TK[0];
       return fetch(base + '/rest/v1/applications', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }, mh || H), body: JSON.stringify(data) });
-    }).then(res => { if (!res.ok) return res.text().then(t => { throw new Error(/bike_full/.test(t) ? 'bike_full' : 'save'); }); try { sessionStorage.removeItem(KEY); } catch (x) {} if (data.claim_token) M.pending({ token: data.claim_token }); else if (mine()) remember(); done(data, o); })
+    }).then(res => { if (!res.ok) return res.text().then(t => { throw new Error((/bike_full|busy/.exec(t) || ['save'])[0]); }); try { sessionStorage.removeItem(KEY); } catch (x) {} if (data.claim_token) M.pending({ token: data.claim_token }); else if (mine()) remember(); done(data, o); })
       .catch(err => {
         if (err.message === 'bike_full') {
           (USED[r.id] = USED[r.id] || {})[b.id] = Math.max(b.q || 0, (USED[r.id] || {})[b.id] || 0); if (b.q == null) b.q = USED[r.id][b.id];
           draw(); $('bikes').scrollIntoView({ block: 'center' });
           $('fmsg').textContent = 'รถที่เลือกเพิ่งเต็ม ยังไม่ได้ส่งใบสมัคร เลือกรถใหม่แล้วส่งอีกครั้ง ถ้าโอนเงินแล้วทัก LINE kn81114 ครับ'; $('bikeMsg').textContent = $('fmsg').textContent; return;
         }
-        $('fmsg').textContent = err.message === 'slip' ? 'เปิดไฟล์สลิปไม่ได้ ใช้ไฟล์ JPG, PNG หรือ PDF ไม่เกิน 5 MB' : 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง หรือทัก LINE kn81114 / โทร 096-225-3346 ครับ'; })
+        $('fmsg').textContent = err.message === 'busy' ? 'ตอนนี้มีคนส่งเข้ามามากผิดปกติ รอสักครู่แล้วลองใหม่ ถ้าโอนเงินแล้วทัก LINE kn81114 ได้เลย' : err.message === 'slip' ? 'เปิดไฟล์สลิปไม่ได้ ใช้ไฟล์ JPG, PNG หรือ PDF ไม่เกิน 5 MB' : 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง หรือทัก LINE kn81114 / โทร 096-225-3346 ครับ'; })
       .then(() => { busy = false; btn.disabled = false; btn.textContent = 'ส่งใบสมัคร'; });
   }
   function done(d, o) {
@@ -298,6 +295,7 @@
   $('f-date').min = day(1);
   loadDraft();
   M.ready.then(startMe).catch(() => {});
+  G.mount($('fmsg'));
   const q = new URLSearchParams(location.search), qc = R.OLD[q.get('course')] || q.get('course');
   if (qc && COURSES.some(c => c.n === qc)) { if ($('f-course').value !== qc) $('f-need').checked = false; $('f-course').value = qc; }
   draw();
