@@ -13,7 +13,7 @@
 <script src="rental.js?v=4"></script>
 <script src="courses.js?v=1"></script>
 <script src="avengers-data.js"></script>
-<script src="mail.js?v=1"></script>
+<script src="mail.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#0E0E0C;--s1:#151412;--s2:#1B1A17;--line:rgba(242,238,230,.09);--tx:#F2EEE6;--mu:#A8A29A;--ac:#E3C565}
@@ -557,7 +557,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
       '<fieldset style="border:0;margin:0;padding:0"><legend class="lbl" style="padding:0">นักเรียนชำระเงินแบบไหน *</legend><div style="display:flex;flex-wrap:wrap;gap:4px 22px">'+radio('full','ชำระครบแล้ว')+radio('deposit','ชำระมัดจำแล้ว')+'</div></fieldset>'+
       '<div class="grid2"><label class="lbl">ยอดรวม (บาท)<input id="mlTotal" inputmode="numeric" placeholder="เว้นว่างได้" value="'+(total==null?'':total)+'"></label><label class="lbl" id="mlPaidW">มัดจำที่ได้รับ (บาท) *<input id="mlPaid" inputmode="numeric" value="'+(m.kind==='deposit'&&m.paid!=null?m.paid:'')+'"></label></div>'+
       '<label class="lbl">หัวข้ออีเมล<input id="mlS" maxlength="200" value="'+esc(T.subject)+'"></label>'+area('mlO','ข้อความเปิด',T.open,6)+area('mlP','สิ่งที่ต้องเตรียม (บรรทัดละ 1 อย่าง)',T.prep,4)+area('mlC','ข้อความปิดท้าย',T.close,6)+
-      '<p style="margin:0;font-size:13px;color:var(--mu)">{คอร์ส} และ {ชื่อ} จะเปลี่ยนเป็นข้อมูลของนักเรียนแต่ละคนให้เอง</p>'+
+      '<p style="margin:0;font-size:13px;color:var(--mu)">{คอร์ส} และ {ชื่อ} จะเปลี่ยนเป็นข้อมูลของนักเรียนแต่ละคนให้เอง ถ้าเลือกชำระมัดจำ คำว่า "ได้รับการชำระเงิน" จะเปลี่ยนเป็น "ได้รับเงินมัดจำ" ให้ด้วย</p>'+
       '<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" id="mlSave" class="btn">ใช้ข้อความนี้กับทุกคน</button><button type="button" id="mlDef" class="btn">คืนข้อความเดิม</button></div>'+
       '<div class="ft"><p id="mlMsg" role="status" style="margin:0;font-size:14px"></p><div style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn pri" id="mlGo" style="flex:1 1 180px;padding:12px">'+(r.mailed?'ส่งอีกครั้งให้นักเรียน':'ส่งให้นักเรียน')+'</button><button type="button" id="mlTest" class="btn">ส่งทดสอบให้ฉัน</button></div></div>';
     var msg=function(x,bad){$('mlMsg').textContent=x;$('mlMsg').style.color=bad?'#F0A27A':'var(--mu)'},num=function(id){var x=$(id).value.replace(/[,\s]/g,'');return x===''?null:/^\d+(\.\d{1,2})?$/.test(x)?+x:NaN},

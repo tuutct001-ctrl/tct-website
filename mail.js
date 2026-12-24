@@ -18,7 +18,9 @@ window.TCT_MAIL = (function () {
   /* o = { r: ใบสมัคร, when: วันเรียน, cohort, time, place, map, contact: [[ชื่อ, ค่า]], text: ข้อความ, pay: { kind: 'full'|'deposit', paid, total } } */
   function build(o) {
     var r = o.r, d = r.details || {}, p = o.pay, rent = r.bike_option === 'เช่ารถ TCT';
-    function fill(s) { return String(s || '').replace(/\{ชื่อ\}/g, r.full_name || '').replace(/\{คอร์ส\}/g, r.course || ''); }
+    // จ่ายแค่มัดจำ: ข้อความเดียวกันต้องไม่บอกว่าชำระเงินครบ (ใช้ได้ทั้งข้อความเริ่มต้นและข้อความที่แอดมินบันทึกไว้)
+    function paidText(s) { return p.kind === 'deposit' ? s.replace(/ได้รับการชำระเงินและ/g, 'ได้รับเงินมัดจำแล้ว และ').replace(/ได้รับการชำระเงิน/g, 'ได้รับเงินมัดจำ') : s; }
+    function fill(s) { return paidText(String(s || '')).replace(/\{ชื่อ\}/g, r.full_name || '').replace(/\{คอร์ส\}/g, r.course || ''); }
     var course = [['คอร์ส', r.course], ['รุ่น', o.cohort], ['วันเรียน', o.when || 'ทีมงานจะแจ้งยืนยันอีกครั้ง'], ['เวลาลงทะเบียน', o.time], ['สถานที่', o.place],
       ['รถที่ใช้เรียน', rent ? 'เช่ารถ TCT' + (r.bike_model ? ' · ' + r.bike_model : '') : r.bike_option === 'ใช้รถตัวเอง' ? 'ใช้รถตัวเอง' + (d.own || r.bike_model ? ' · ' + (d.own || r.bike_model) : '') : '']];
     // รายการเช่าอุปกรณ์อยู่ใน lines (หน้าเว็บและหลังบ้านขึ้นต้นด้วย "เช่า")
