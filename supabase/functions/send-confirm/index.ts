@@ -1,9 +1,20 @@
-// Supabase Edge Function "send-confirm": ส่งอีเมลยืนยันนักเรียนจาก Gmail ของ TCT
-// รหัส: Edge Functions > Secrets > GMAIL_APP_PASSWORD (App password 16 ตัวของ tacticalcampthailand@gmail.com)
+// Supabase Edge Function "send-confirm": ส่งอีเมลยืนยันนักเรียนจาก info@tctadventure.com (ผ่าน Resend)
+// รหัส: Edge Functions > Secrets > RESEND_API_KEY (API key ของ Resend)
+// ถ้ายังไม่ได้ตั้ง RESEND_API_KEY จะส่งจาก Gmail ของ TCT (GMAIL_APP_PASSWORD) แทนชั่วคราว
 import { createClient } from "npm:@supabase/supabase-js@2";
 import nodemailer from "npm:nodemailer@6.9.16";
 
 const USER = "tacticalcampthailand@gmail.com";
+const FROM = { name: "TCT Adventure Park Thailand", address: "info@tctadventure.com" };
+const T = { connectionTimeout: 15000, greetingTimeout: 15000, socketTimeout: 30000 };
+// ใช้ Resend (โดเมนของเราเอง) ถ้ามี RESEND_API_KEY ไม่งั้นใช้ Gmail ของ TCT
+function sender() {
+  const key = (Deno.env.get("RESEND_API_KEY") || "").trim();
+  if (key) return { via: "resend", from: FROM, mail: nodemailer.createTransport({ host: "smtp.resend.com", port: 465, secure: true, auth: { user: "resend", pass: key }, ...T }) };
+  const pass = (Deno.env.get("GMAIL_APP_PASSWORD") || "").replace(/\s/g, "");
+  if (!pass) return null;
+  return { via: "gmail", from: { name: FROM.name, address: USER }, mail: nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: USER, pass }, ...T }) };
+}
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -23,8 +34,8 @@ Deno.serve(async (req) => {
     const { data: admin } = await db.from("admins").select("role").eq("user_id", who.user.id).maybeSingle();
     if (!admin || !["owner", "manager"].includes(admin.role)) return reply({ error: "ส่งอีเมลได้เฉพาะเจ้าของและแอดมิน" }, 403);
 
-    const pass = (Deno.env.get("GMAIL_APP_PASSWORD") || "").replace(/\s/g, "");
-    if (!pass) return reply({ error: "ยังไม่ได้ตั้งรหัสสำหรับส่งอีเมล แจ้งเจ้าของเว็บ" }, 503);
+    const s = sender();
+    if (!s) return reply({ error: "ยังไม่ได้ตั้งรหัสสำหรับส่งอีเมล แจ้งเจ้าของเว็บ" }, 503);
 
     const b = await req.json().catch(() => ({}));
     const subject = String(b.subject || "").trim(), html = String(b.html || ""), text = String(b.text || "");
@@ -42,21 +53,20 @@ Deno.serve(async (req) => {
     }
     if (!okMail(to)) return reply({ error: "อีเมลผู้รับไม่ถูกต้อง" }, 400);
 
-    const mail = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: USER, pass }, connectionTimeout: 15000, greetingTimeout: 15000, socketTimeout: 30000 });
     try {
-      await mail.sendMail({ from: { name: "TCT Adventure Park Thailand", address: USER }, to: { name: "", address: to }, subject: (b.test ? "[ทดสอบ] " : "") + subject, html, text });
+      await s.mail.sendMail({ from: s.from, to: { name: "", address: to }, subject: (b.test ? "[ทดสอบ] " : "") + subject, html, text });
     } catch (e) {
       const err = e as { code?: string; message?: string };
-      console.error("smtp", err.code, err.message);
-      return reply({ error: err.code === "EAUTH" ? "Gmail ไม่รับรหัสที่ตั้งไว้ ให้เจ้าของสร้างรหัสใหม่" : "Gmail ส่งไม่สำเร็จ ลองใหม่อีกครั้ง (" + (err.code || "ไม่ทราบสาเหตุ") + ")" }, 502);
+      console.error("smtp", s.via, err.code, err.message);
+      return reply({ error: err.code === "EAUTH" ? (s.via === "resend" ? "Resend ไม่รับ API key ที่ตั้งไว้ ให้เจ้าของสร้างคีย์ใหม่" : "Gmail ไม่รับรหัสที่ตั้งไว้ ให้เจ้าของสร้างรหัสใหม่") : (s.via === "resend" ? "Resend" : "Gmail") + " ส่งไม่สำเร็จ ลองใหม่อีกครั้ง (" + (err.code || "ไม่ทราบสาเหตุ") + ")" }, 502);
     }
-    if (b.test) return reply({ ok: true, to });
+    if (b.test) return reply({ ok: true, to, via: s.via });
 
     const p = b.pay || {}, num = (v: unknown) => (typeof v === "number" && isFinite(v) ? v : null);
     const mailed = { at: new Date().toISOString(), to, by: who.user.email, kind: p.kind === "deposit" ? "deposit" : "full", paid: num(p.paid), total: num(p.total) };
     const { error: e2 } = await db.from("applications").update({ mailed }).eq("id", b.id);
     if (e2) console.error("log", e2.message);
-    return reply({ ok: true, to, mailed, logged: !e2 });
+    return reply({ ok: true, to, mailed, logged: !e2, via: s.via });
   } catch (e) {
     console.error(e);
     return reply({ error: "ระบบส่งอีเมลขัดข้อง ลองใหม่อีกครั้ง" }, 500);
