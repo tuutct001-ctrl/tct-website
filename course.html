@@ -7,7 +7,7 @@
 <meta name="description" content="รายละเอียดคอร์สเรียนส่วนตัว Private Training ของ TCT Adventure เรียน 1 วัน เลือกวันเองได้ ที่สนาม TCT ขอนแก่น">
 <link rel="icon" href="logo.png">
 <script src="config.js"></script>
-<script src="i18n.js?v=11"></script>
+<script src="i18n.js?v=13"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&amp;family=IBM+Plex+Sans+Thai:wght@400;500;600&amp;family=Chakra+Petch:wght@500;600&amp;display=swap" rel="stylesheet">
 <style>
@@ -44,12 +44,15 @@ h1,h2{line-height:1.25}.mu{color:var(--mu)}
 .two{display:grid;grid-template-columns:1.15fr 1fr;gap:48px;padding:8px 0 96px;align-items:start}
 .two h2{font-size:24px;margin-bottom:14px}.two section+section{margin-top:40px}
 .li{list-style:none;padding:0;margin:0}.li li{padding:13px 0;border-top:1px solid var(--line)}
+.bt{display:flex;gap:16px;padding:24px;border-radius:20px;background:linear-gradient(120deg,#2A251A,#1B1A17 70%);border:1px solid rgba(227,197,101,.35)}.bt svg{flex:none}.bt h2{font-size:21px;margin-bottom:8px}.bt p{color:#D8D3CA}.bt .in{margin-top:8px;font-weight:600;color:var(--ac)}.bt dl{margin:14px 0 0}.bt dt{font-weight:600;margin-top:10px}.bt dd{margin:0;color:var(--mu)}
 .box{background:#1B1A17;border:1px solid var(--line);border-radius:20px;padding:28px}
 .box dl{margin:0 0 20px;display:grid;grid-template-columns:auto 1fr;gap:12px 20px}.box dt{color:var(--mu)}.box dd{margin:0;text-align:right}
 .rule{margin-bottom:20px;padding-top:18px;border-top:1px solid var(--line)}.rule b{display:block;font-weight:600}
 .box .btn{display:flex;min-height:52px}.next{margin-top:12px;font-size:15px;color:var(--mu);text-align:center}
 @media(max-width:900px){.hero,.two{grid-template-columns:minmax(0,1fr);gap:28px}.hero{padding-top:8px}.hero img{order:-1}}
 @media(max-width:480px){.box{padding:22px}}
+@media(max-width:760px){.hrow{flex-wrap:wrap;gap:6px;padding-top:10px;padding-bottom:6px}.hdr-btn{margin-left:auto}nav.main{width:100%;order:3;margin-left:0}}
+@media(max-width:480px){.wrap{padding:0 18px}.brand b{font-size:13px}.brand small{font-size:10px;letter-spacing:.1em}.brand img{width:36px;height:36px}.hdr-btn{padding:9px 16px!important;font-size:14px!important}}
 </style>
 </head>
 <body>
@@ -64,8 +67,9 @@ h1,h2{line-height:1.25}.mu{color:var(--mu)}
 <div class="two">
  <div>
   <section><h2>สิ่งที่จะได้ฝึก</h2><ul class="li" id="L"></ul></section>
+  <section class="bt"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#E3C565" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13.5" width="4.5" height="6.5" rx="2"/><rect x="17" y="13.5" width="4.5" height="6.5" rx="2"/><path d="M19 20c0 1.5-2 2-5 2"/></svg><div><h2>ครูคุยกับคุณได้ตลอดการฝึก ผ่านบลูทูธในหมวก</h2><p>ทุกคอร์สส่วนตัว ครู ผู้เรียน และทีมงานผู้ช่วยใช้อุปกรณ์สื่อสารบลูทูธในหมวกกันน็อก คุยกันแบบตัวต่อตัวระหว่างฝึก ครูจึงบอกจังหวะและแก้ท่าให้ได้ทันทีขณะที่คุณขี่</p><p class="in">ค่าอุปกรณ์สื่อสารรวมอยู่ในราคาแพ็กเกจแล้ว</p><dl><dt>ใช้หมวกของตัวเอง</dt><dd>ทีมงานติดตั้งอุปกรณ์ของ TCT ให้ที่สนาม</dd><dt>เช่าหมวกของ TCT</dt><dd>มีอุปกรณ์ติดตั้งไว้ให้แล้ว ใส่แล้วเริ่มเรียนได้เลย</dd></dl></div></section>
   <section><h2>เหมาะกับใคร</h2><p class="mu" id="who"></p></section>
-  <section><h2>รวมในหลักสูตร</h2><ul class="li mu"><li>อาหารกลางวันและเครื่องดื่ม</li><li>ใบประกาศนียบัตร</li><li>เสื้อ TCT Jersey 1 ตัว</li></ul></section>
+  <section><h2>รวมในหลักสูตร</h2><ul class="li mu"><li>อุปกรณ์สื่อสารบลูทูธในหมวกกันน็อก</li><li>อาหารกลางวันและเครื่องดื่ม</li><li>ใบประกาศนียบัตร</li><li>เสื้อ TCT Jersey 1 ตัว</li></ul></section>
  </div>
  <aside class="box"><dl><dt>เวลาเรียน</dt><dd><span>1 วัน</span> <span>เริ่ม 09:00 น.</span></dd><dt>วันเรียน</dt><dd>เลือกเองได้</dd><dt>สถานที่</dt><dd>สนาม TCT ขอนแก่น</dd><dt>รถ</dt><dd>รถตัวเอง หรือเช่าของ TCT</dd></dl>
   <p class="rule"><b>เงื่อนไข</b><span class="mu" id="cond"></span></p>

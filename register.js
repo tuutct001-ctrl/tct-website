@@ -47,6 +47,7 @@
     else if (!b) L.push({ n: 'ใช้รถตัวเอง', p: 0, t: '—' });
     else L.push({ a: 'เช่ารถ', n: b.n, s: c.g ? 'ราคาคลาสกลุ่ม 2 วัน' : '', p: c.g ? b.p : null });
     CFG.gear.filter(g => g.on && S.gear[g.id]).forEach(g => L.push({ a: 'เช่า', n: g.n, z: S.gear[g.id].s, p: g.p }));
+    if (c.p) L.push({ n: 'อุปกรณ์สื่อสารบลูทูธในหมวก', p: 0, t: 'รวมแล้ว' });
     if (free(c)) L.push({ n: 'เสื้อ TCT Jersey 1 ตัว', z: $('f-shirt').value, p: 0 });
     if (S.x) L.push({ a: 'เสื้อซื้อเพิ่ม ×', n: String(S.x), z: extraSizes(), p: CFG.jp == null ? null : CFG.jp * S.x });
     return { L, total: L.reduce((a, x) => a + (x.p || 0), 0), ask: L.some(x => x.p == null) };
@@ -79,7 +80,7 @@
       : c.g ? 'ราคาเช่ารถด้านล่างเป็นราคาเหมา 2 วัน สำหรับคลาสเรียนกลุ่มเท่านั้น ไม่ใช่ราคาสำหรับคอร์สเรียนส่วนตัว'
         : 'ใช้รถของคุณเอง หรือเลือกรุ่นที่อยากเช่า ทีมงานจะแจ้งค่าเช่าให้ทราบ';
     const own = `<label class="opt"><input type="radio" name="bike" value="own"${S.bike === 'own' ? ' checked' : ''}><b>ใช้รถตัวเอง</b>${c.p ? `<span class="num">${esc(show(c.p[0]))}</span>` : ''}</label>`, fleet = CFG.bikes.filter(b => b.on && b.pv);
-    $('fleet').hidden = !c.p;
+    $('fleet').hidden = !c.p; $('btNote').hidden = !c.p;
     $('fleetL').innerHTML = fleet.map(b => `<li>${sp(b.n)}</li>`).join('');
     $('bikes').innerHTML = own + (c.p ? `<label class="opt"><input type="radio" name="bike" value="tct"${S.bike === 'tct' ? ' checked' : ''}><b>${sp('ราคารวมเช่ารถ TCT')}<small>${sp('ครูเลือกรุ่นที่เหมาะให้ในวันเรียน')}</small></b><span class="num">${esc(show(c.p[1]))}</span></label>` :
       CFG.bikes.filter(b => b.on).map(b => { const n = left(b); return `<label class="opt${n === 0 ? ' full' : ''}"><input type="radio" name="bike" value="${esc(b.id)}"${S.bike === b.id ? ' checked' : ''}${n === 0 ? ' disabled' : ''}><b>${sp('เช่า')} ${sp(b.n)}${n ? `<small>${sp('เหลือ ' + n + ' คัน')}</small>` : ''}</b><span class="num">${n === 0 ? 'เต็มแล้ว' : !c.g ? 'สอบถามราคา' : esc(show(b.p)) + (b.p ? ' <small>/ 2 วัน</small>' : '')}</span></label>`; }).join(''));

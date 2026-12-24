@@ -726,6 +726,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
       if(!rent)L.push({n:$('sBike').value||'รถที่ใช้เรียน',p:0,t:$('sBike').value?'—':'ยังไม่ระบุ'});
       else L.push({n:'เช่ารถ '+(model||(pc?'TCT':'(ยังไม่ระบุรุ่น)')),s:pc?'รวมในราคาคอร์สแล้ว':g?'ราคาคลาสกลุ่ม 2 วัน':'',p:pc?0:g&&b?b.p:null,t:pc?'รวมแล้ว':''});
       gear.forEach(function(x){if(!el.querySelector('[data-ag="'+x.id+'"]').checked)return;var z=el.querySelector('[data-az="'+x.id+'"]');L.push({n:'เช่า'+x.n,s:z&&z.value?'ขนาด '+z.value:'',p:x.p})});
+      if(pc)L.push({n:'อุปกรณ์สื่อสารบลูทูธในหมวก',s:'',p:0,t:'รวมแล้ว'});
       if(g||pc)L.push({n:'เสื้อ TCT Jersey 1 ตัว',s:$('sShirt').value?'ขนาด '+$('sShirt').value:'',p:0});
       var n=+$('sExtra').value,z=joinSizes(Array.prototype.map.call(document.querySelectorAll('[data-xs]'),function(e){return e.value}));if(n)L.push({n:'เสื้อซื้อเพิ่ม × '+n,s:z?'ขนาด '+z:'',p:cfg.jp==null?null:cfg.jp*n});
       L.forEach(function(x){if(x.p===undefined)x.p=null;x.s=x.s||'';x.t=x.t||''});
