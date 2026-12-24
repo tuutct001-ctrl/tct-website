@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Chakra+Petch:wght@500;600&display=swap" rel="stylesheet">
 <script src="config.js"></script>
 <script src="stages.js?v=7"></script>
-<script src="rental.js?v=3"></script>
+<script src="rental.js?v=4"></script>
 <script src="courses.js?v=1"></script>
 <script src="avengers-data.js"></script>
 <script src="mail.js?v=1"></script>
@@ -225,7 +225,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     <h2 style="font-size:22px">ค่าเช่าและหน้ารับสมัคร</h2>
     <p style="margin:4px 0 20px;color:var(--mu);font-size:14px">แก้แล้วกดบันทึก หน้ารับสมัครจะใช้ข้อมูลใหม่ทันที ช่องราคาที่เว้นว่างจะแสดงคำว่า "สอบถามราคา" · <a href="register.html" target="_blank" rel="noopener">เปิดหน้ารับสมัคร ↗</a></p>
     <form id="rentForm" style="display:flex;flex-direction:column;gap:20px">
-      <section class="tcard"><h3 style="font-size:19px">รถให้เช่า</h3><p style="margin:0;color:var(--mu);font-size:14px">ราคาเหมา 2 วัน สำหรับคลาสเรียนกลุ่มเท่านั้น คอร์สเรียนส่วนตัวใช้ "ราคารวมเช่ารถ TCT" ในแท็บรูปและราคา</p><p style="margin:0;color:var(--mu);font-size:14px">จำนวน = รถรุ่นนั้นที่มีให้เช่าในแต่ละรุ่นเรียน เมื่อมีคนเช่าครบ หน้ารับสมัครจะปิดรถคันนั้นเฉพาะรุ่นเรียนนั้นให้เอง ใบสมัครที่ยกเลิกจะคืนรถให้</p><div id="rtB"></div><div><button type="button" class="btn" id="rtAddB">+ เพิ่มรถ</button></div></section>
+      <section class="tcard"><h3 style="font-size:19px">รถให้เช่า</h3><p style="margin:0;color:var(--mu);font-size:14px">ราคาเหมา 2 วัน สำหรับคลาสเรียนกลุ่มเท่านั้น คอร์สเรียนส่วนตัวใช้ "ราคารวมเช่ารถ TCT" ในแท็บรูปและราคา และนักเรียนไม่ได้เลือกรุ่นเอง รถที่ติ๊ก "โชว์ในคอร์สส่วนตัว" จะขึ้นเป็นรายชื่อให้ดูเท่านั้น</p><p style="margin:0;color:var(--mu);font-size:14px">จำนวน = รถรุ่นนั้นที่มีให้เช่าในแต่ละรุ่นเรียน เมื่อมีคนเช่าครบ หน้ารับสมัครจะปิดรถคันนั้นเฉพาะรุ่นเรียนนั้นให้เอง ใบสมัครที่ยกเลิกจะคืนรถให้</p><div id="rtB"></div><div><button type="button" class="btn" id="rtAddB">+ เพิ่มรถ</button></div></section>
       <section class="tcard"><h3 style="font-size:19px">รถที่ถูกเช่าแล้วในแต่ละรุ่นเรียน</h3><div id="rtUse"></div></section>
       <section class="tcard"><h3 style="font-size:19px">อุปกรณ์ให้เช่า</h3><p style="margin:0;color:var(--mu);font-size:14px">ราคาต่อคอร์ส ช่องขนาดให้คั่นด้วยเครื่องหมาย , ถ้าไม่มีขนาดให้เว้นว่าง</p><div id="rtG"></div><div><button type="button" class="btn" id="rtAddG">+ เพิ่มอุปกรณ์</button></div></section>
       <section class="tcard"><h3 style="font-size:19px">เสื้อนักเรียน</h3><p style="margin:0;color:var(--mu);font-size:14px">รูปที่ขึ้นในหน้ารับสมัคร แนะนำรูปแนวนอน เห็นด้านหน้าและด้านหลัง ระบบย่อขนาดให้เอง</p>
@@ -523,7 +523,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     el.innerHTML='<p class="mono" style="margin:0 0 6px;font-size:12px;letter-spacing:.16em;color:var(--ac)">ใบสมัคร #'+r.id+'</p>'+
       '<div style="display:flex;align-items:center;gap:18px;margin:4px 0 18px"><a id="pfA" target="_blank" rel="noopener" style="flex:0 0 auto;color:inherit;text-decoration:none">'+pfAv(r,'big')+'</a><div style="min-width:0"><h2 style="font-size:26px;margin-bottom:4px;overflow-wrap:anywhere">'+esc(r.full_name)+'</h2><p style="margin:0 0 8px;color:var(--mu);font-size:14px">สมัครเมื่อ '+dt(r.created_at,true)+'</p><label class="btn" id="pfL" style="display:inline-block;cursor:pointer;padding:6px 14px;font-size:14px"><span id="pfT">'+(r.photo_path?'เปลี่ยนรูปถ่าย':'เพิ่มรูปถ่าย')+'</span><input id="pfF" type="file" accept="image/*" style="position:absolute;width:1px;height:1px;opacity:0;padding:0;border:0"></label></div></div>'+
       '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px"><a class="btn pri" style="text-decoration:none" href="tel:'+esc(tel)+'">โทร '+esc(r.phone)+'</a>'+(r.line_id?'<a class="btn" style="text-decoration:none;color:var(--tx)" href="https://line.me/ti/p/~'+encodeURIComponent(r.line_id)+'" target="_blank" rel="noopener">LINE '+esc(r.line_id)+'</a>':'')+'</div>'+
-      row('คอร์ส',esc(r.course))+(rd?row('รอบเรียน',esc(roundName(rd))+(rd.start_time?' · '+(rd.type==='คลาสเรียน'?'ลงทะเบียน ':'')+esc(rd.start_time)+' น.':'')):row('วันเรียน',dt(r.preferred_date)))+row('รถที่ใช้เรียน',esc(r.bike_option||'-'))+row('รุ่นรถ',esc(r.bike_model||'-'))+
+      row('คอร์ส',esc(r.course))+(rd?row('รอบเรียน',esc(roundName(rd))+(rd.start_time?' · '+(rd.type==='คลาสเรียน'?'ลงทะเบียน ':'')+esc(rd.start_time)+' น.':'')):row('วันเรียน',dt(r.preferred_date)))+row('รถที่ใช้เรียน',esc(r.bike_option||'-'))+row('รุ่นรถ',esc(r.bike_model||(r.bike_option==='เช่ารถ TCT'?'ยังไม่ระบุ (เลือกได้ในแก้ไขข้อมูลผู้เรียน)':'-')))+
       appExtra(r,row)+stuForm(r)+
       row('รหัสนักเรียน',r.student_code?'<b class="mono" style="color:var(--ac);font-size:17px">'+esc(r.student_code)+'</b>':'<span style="color:var(--mu)">ยังไม่มี</span>')+
       '<div style="padding-top:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:12px">'+
@@ -724,7 +724,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
       function cp(i){var x=site&&site['price.'+pc[0]+'.'+['own','rent'][i]];if(x==null)return pc[2+i];var d=String(x).replace(/[^\d]/g,'');return d?+d:null}
       L.push({n:name,s:r?(r.cohort?'รุ่นที่ '+r.cohort+' · ':'')+range(r.start_date,r.end_date):pc&&rent?'ราคารวมเช่ารถ TCT':'',p:g?(r?r.price:null):pc?cp(rent?1:0):null});
       if(!rent)L.push({n:$('sBike').value||'รถที่ใช้เรียน',p:0,t:$('sBike').value?'—':'ยังไม่ระบุ'});
-      else L.push({n:'เช่ารถ '+(model||'(ยังไม่ระบุรุ่น)'),s:pc?'รวมในราคาคอร์สแล้ว':g?'ราคาคลาสกลุ่ม 2 วัน':'',p:pc?0:g&&b?b.p:null,t:pc?'รวมแล้ว':''});
+      else L.push({n:'เช่ารถ '+(model||(pc?'TCT':'(ยังไม่ระบุรุ่น)')),s:pc?'รวมในราคาคอร์สแล้ว':g?'ราคาคลาสกลุ่ม 2 วัน':'',p:pc?0:g&&b?b.p:null,t:pc?'รวมแล้ว':''});
       gear.forEach(function(x){if(!el.querySelector('[data-ag="'+x.id+'"]').checked)return;var z=el.querySelector('[data-az="'+x.id+'"]');L.push({n:'เช่า'+x.n,s:z&&z.value?'ขนาด '+z.value:'',p:x.p})});
       if(g||pc)L.push({n:'เสื้อ TCT Jersey 1 ตัว',s:$('sShirt').value?'ขนาด '+$('sShirt').value:'',p:0});
       var n=+$('sExtra').value,z=joinSizes(Array.prototype.map.call(document.querySelectorAll('[data-xs]'),function(e){return e.value}));if(n)L.push({n:'เสื้อซื้อเพิ่ม × '+n,s:z?'ขนาด '+z:'',p:cfg.jp==null?null:cfg.jp*n});
@@ -833,11 +833,11 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
   function rentRow(k,o,i,n){var bk=k==='bikes';
     return '<div class="rrow'+(bk?' bk':'')+'" data-k="'+k+'" data-i="'+i+'"><label class="lbl'+(bk?'':' fw')+'">'+(bk?'รุ่นรถ':'อุปกรณ์')+'<input data-f="n" maxlength="60" value="'+esc(o.n)+'"></label><label class="lbl">ราคา (บาท)<input data-f="p" inputmode="numeric" placeholder="สอบถามราคา" value="'+(o.p==null?'':esc(o.p))+'"></label>'
       +(bk?'<label class="lbl">จำนวน (คัน)<input data-f="q" inputmode="numeric" placeholder="ไม่จำกัด" value="'+(o.q==null?'':esc(o.q))+'"></label>':'<label class="lbl">ขนาดที่มี<input data-f="s" maxlength="120" value="'+esc(o.s)+'"></label>')
-      +'<label class="rsw"><input type="checkbox" data-f="on"'+(o.on?' checked':'')+'>เปิดให้เช่า</label><button type="button" class="btn" data-up aria-label="เลื่อนขึ้น"'+(i?'':' disabled')+'>↑</button><button type="button" class="btn danger" data-del>ลบ</button></div>'}
+      +(bk?'<div class="rsw" style="display:block">':'')+'<label class="rsw"><input type="checkbox" data-f="on"'+(o.on?' checked':'')+'>เปิดให้เช่า</label>'+(bk?'<label class="rsw"><input type="checkbox" data-f="pv"'+(o.pv?' checked':'')+'>โชว์ในคอร์สส่วนตัว</label></div>':'')+'<button type="button" class="btn" data-up aria-label="เลื่อนขึ้น"'+(i?'':' disabled')+'>↑</button><button type="button" class="btn danger" data-del>ลบ</button></div>'}
   function drawRent(){['bikes','gear'].forEach(function(k){$(k==='bikes'?'rtB':'rtG').innerHTML=rent[k].map(function(o,i){return rentRow(k,o,i)}).join('')});
     $('rtImg').src=rentImg?rentImg.url:(rent.img||TCT_RENTAL.JERSEY);$('rtImgReset').classList.toggle('hide',!rentImg&&!rent.img)}
   function readRent(){Array.prototype.forEach.call($('rentForm').querySelectorAll('.rrow'),function(el){var o=rent[el.getAttribute('data-k')][+el.getAttribute('data-i')];
-      Array.prototype.forEach.call(el.querySelectorAll('[data-f]'),function(x){var f=x.getAttribute('data-f');o[f]=f==='on'?x.checked:x.value.trim()})})}
+      Array.prototype.forEach.call(el.querySelectorAll('[data-f]'),function(x){var f=x.getAttribute('data-f');o[f]=x.type==='checkbox'?x.checked:x.value.trim()})})}
   function renderRent(){rent=TCT_RENTAL.parse(site.rental);rentImg=null;var p=TCT_RENTAL.parsePay(site.pay);drawRent();
     $('rtJp').value=rent.jp==null?'':rent.jp;$('rtNote').value=rent.note||'';$('rtBank').value=p.bank;$('rtNo').value=p.no;$('rtOwner').value=p.owner;$('rtPay').classList.toggle('hide',!canApps());$('rtMsg').textContent='';renderUse()}
   // ---------- จำนวนรถเช่าแยกตามรุ่นเรียน ----------
@@ -860,7 +860,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
   $('rentForm').addEventListener('input',function(){rentDirty()});
   $('rentForm').addEventListener('click',function(e){var b=e.target.closest('[data-up],[data-del]');if(!b)return;readRent();var el=b.closest('.rrow'),L=rent[el.getAttribute('data-k')],i=+el.getAttribute('data-i');
     if(b.hasAttribute('data-del'))L.splice(i,1);else L.splice(i-1,0,L.splice(i,1)[0]);drawRent();rentDirty()});
-  function rentAdd(k){readRent();rent[k].push({id:k.charAt(0)+(++rentSeq),n:'',p:null,s:'',on:true});drawRent();var r=$('rentForm').querySelectorAll('[data-k="'+k+'"]');r[r.length-1].querySelector('input').focus();rentDirty()}
+  function rentAdd(k){readRent();rent[k].push({id:k.charAt(0)+(++rentSeq),n:'',p:null,s:'',on:true,pv:true});drawRent();var r=$('rentForm').querySelectorAll('[data-k="'+k+'"]');r[r.length-1].querySelector('input').focus();rentDirty()}
   $('rtAddB').onclick=function(){rentAdd('bikes')};$('rtAddG').onclick=function(){rentAdd('gear')};
   $('rtFile').onchange=function(e){var f=e.target.files[0];e.target.value='';if(!f)return;rentDirty('กำลังย่อรูป…');shrink(f,1200).then(function(b){readRent();rentImg={blob:b,url:URL.createObjectURL(b)};drawRent();rentDirty('เปลี่ยนรูปแล้ว กดบันทึกเพื่อใช้บนเว็บ')}).catch(function(err){rentDirty(err.message||String(err))})};
   $('rtImgReset').onclick=function(){readRent();rentImg=null;rent.img='';drawRent();rentDirty('กลับไปใช้รูปเดิม กดบันทึกเพื่อยืนยัน')};

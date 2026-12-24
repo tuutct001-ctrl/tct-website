@@ -25,7 +25,8 @@ window.TCT_RENTAL = (function () {
       var k = function (x) { return String(x == null ? '' : x).trim().toLowerCase(); }, n = k(name); if (!n) return null;
       return bikes.find(function (b) { return k(b.n) === n; }) || bikes.find(function (b) { return (b.al || []).some(function (a) { return k(a) === n; }); }) || null;
     },
-    parse: function (raw) { return read(raw, DEF); },
+    // pv = โชว์ในคอร์สส่วนตัว (R1250GS ให้เช่าเฉพาะคลาสกลุ่ม จนกว่าแอดมินจะติ๊กเอง)
+    parse: function (raw) { var d = read(raw, DEF); d.bikes.forEach(function (b) { if (b.pv === undefined) b.pv = !/1250/.test(b.n || ''); }); return d; },
     parsePay: function (raw) { return read(raw, PAY); },
     // คอร์สส่วนตัว [key, ชื่อที่บันทึกในใบสมัคร, ราคาใช้รถตัวเอง, ราคารวมเช่ารถ TCT] ราคาใช้เมื่อหลังบ้านยังไม่เคยตั้ง price.*
     COURSES: [['beginner', 'Beginner Training', 8000, 15000], ['basic', 'Basic Training', 8000, 15000], ['lv1', 'Private Level 1', 8000, 15000], ['lv2', 'Private Level 2', 8000, 15000], ['lv3', 'Private Level 3', 8000, 15000], ['special', 'Special Technique', 8000, 18000]],
