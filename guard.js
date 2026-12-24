@@ -25,7 +25,7 @@ window.TCT_GUARD = (function () {
     return post('/rest/v1/rpc/open_form', { n }).then(t => {
       if (!Array.isArray(t) || t.length !== n) throw 0;
       if (!api) return t; // ยังไม่ได้เปิดด่านตรวจ
-      return limit(api, 8000).then(() => limit(human(), 20000)).then(k => { token = ''; return post('/functions/v1/human-check', { token: k, ticket: t[0] }); })
+      return limit(api, 8000).then(() => limit(human(), 12000)).then(k => { token = ''; return post('/functions/v1/human-check', { token: k, ticket: t[0] }); })
         .catch(() => {}).then(() => { try { if (wid !== null) window.turnstile.reset(wid); } catch (e) {} return t; });
     }).catch(() => Array.from({ length: n }, uuid));
   }
