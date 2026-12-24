@@ -7,45 +7,94 @@
   const safe = u => /^(https:\/\/|tel:|mailto:)/i.test(String(u || '').trim()) ? String(u).trim() : '';
   const B = n => '฿' + Number(n).toLocaleString('en-US'), list = s => String(s || '').split(',').map(x => x.trim()).filter(Boolean);
   const read = (st, k, d) => { try { return JSON.parse(st.getItem(k)) || d; } catch (e) { return d; } }, write = (st, k, v) => { try { st.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  let shops = [], prods = [], cart = read(localStorage, KEY, []), form = read(sessionStorage, FKEY, {}), slips = {}, errs = {}, line = 'https://line.me/ti/p/~kn81114', busy = false, msg = '';
+  let shops = [], prods = [], cart = read(localStorage, KEY, []), form = read(sessionStorage, FKEY, {}), slips = {}, errs = {}, line = 'https://line.me/ti/p/~kn81114', busy = false, msg = '', loadedAt = 0;
   if (!Array.isArray(cart)) cart = [];
 
   const P = id => prods.find(p => p.id === id), SH = id => shops.find(s => s.id === id);
   const live = s => !!(s && s.open && s.bank_no);
-  const buyable = p => !!p && p.price > 0 && !p.price_note && !p.url && p.status !== 'สินค้าหมด' && live(SH(p.shop_id));
+  // สต็อก: null = ไม่นับ, {"": 5} = นับรวม, {"ดำ|XL": 3} = แยกตาม สี|ไซส์ ต้องคิดเหมือน place_order ในฐานข้อมูล
+  const skey = (p, c, z) => '' in p.stock ? '' : (list(p.colors).length ? c : '') + '|' + (list(p.sizes).length ? z : '');
+  const left = (p, c, z) => p.stock ? p.stock[skey(p, c, z)] || 0 : Infinity;
+  const or1 = s => { const L = list(s); return L.length ? L : ['']; };
+  const total = p => '' in p.stock ? p.stock[''] : or1(p.colors).reduce((n, c) => n + or1(p.sizes).reduce((m, z) => m + left(p, c, z), 0), 0);
+  // ok = พร้อมส่ง, pre = รับพรีออเดอร์, out = หมด
+  const vst = (p, c, z) => p.stock && left(p, c, z) > 0 ? 'ok' : p.preorder ? 'pre' : p.stock ? 'out' : 'ok';
+  const pst = p => p.stock && total(p) > 0 ? 'ok' : p.preorder ? 'pre' : p.stock ? 'out' : 'ok';
+  const isOut = p => p.status === 'สินค้าหมด' || pst(p) === 'out';
+  const buyable = p => !!p && p.price > 0 && !p.price_note && !p.url && !isOut(p) && live(SH(p.shop_id));
   const okLine = i => { const p = P(i.id); return buyable(p) && (!p.sizes || list(p.sizes).includes(i.z)) && (!p.colors || list(p.colors).includes(i.c)) && i.q > 0 && i.q < 100; };
   // ราคาโปรโมชัน: ฐานข้อมูลบอกราคาที่ใช้ตอนนี้ (now_price) ราคาปกติเก็บไว้ใน full
   const thDay = d => { const [, m, n] = d.split('-').map(Number); return n + ' ' + ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'][m - 1]; };
   const off = p => { const n = Math.floor((p.full - p.price) / p.full * 100); return n ? 'ลด ' + n + '%' : 'ลด ' + B(p.full - p.price); };
+  // จัดตะกร้าให้พอดีกับสต็อก: บอกว่ารายการไหนเป็นพรีออเดอร์ และลดจำนวนที่เกินของที่มี คืน true ถ้าต้องลด
+  function fit() {
+    const used = {}; let cut = false;
+    cart = cart.filter(i => {
+      const p = P(i.id); i.pre = !!p.preorder; if (!p.stock) return true;
+      const k = p.id + '\n' + skey(p, i.c, i.z), a = Math.max(0, left(p, i.c, i.z) - (used[k] || 0));
+      if (a >= i.q) i.pre = false; else if (!p.preorder) { i.q = a; cut = true; }
+      if (!i.pre) used[k] = (used[k] || 0) + i.q;
+      return i.q > 0;
+    });
+    return cut;
+  }
   const count = () => cart.reduce((n, i) => n + i.q, 0), sum = L => L.reduce((n, i) => n + P(i.id).price * i.q, 0);
   const save = () => write(localStorage, KEY, cart);
   const variant = i => [i.c ? 'สี' + i.c : '', i.z ? 'ไซส์ ' + i.z : ''].filter(Boolean).join(' · ');
   const groups = () => shops.map(s => { const L = cart.filter(i => P(i.id).shop_id === s.id), sub = L.length ? sum(L) : 0, ship = L.some(i => !P(i.id).ship_incl) ? s.ship : 0; return { s, L, sub, ship, total: sub + ship }; }).filter(g => g.L.length);
 
   // ---------- หน้าร้าน ----------
+  // ลิงก์แยก: shop.html?shop=kp (ตัวย่อร้าน) เปิดเฉพาะร้านนั้น, shop.html?p=รหัสสินค้า เปิดสินค้านั้นก่อน แล้วตามด้วยของอื่นในร้านเดียวกัน
+  const Q = new URLSearchParams(location.search), wantP = Q.get('p') || '', wantS = (Q.get('shop') || '').toLowerCase();
+  if (wantP || wantS) $('hero').hidden = true;
+  const tag = p => p.brand || p.url ? p.status : isOut(p) ? 'สินค้าหมด' : pst(p) === 'pre' ? 'พรีออเดอร์' : p.status;
+  const pre = p => 'พรีออเดอร์' + (p.pre_note ? ' · ' + esc(p.pre_note) : '');
   function photo(p) {
     const im = [p.img, p.img2].map(safe).filter(Boolean);
     if (!im.length) return '<div class="im"><img src="logo.png" alt="" style="object-fit:contain;padding:22%;opacity:.5"></div>';
-    return `<div class="im"><div class="sl">${im.map((u, n) => `<button type="button" class="zoom" data-a="zoom" data-id="${esc(p.id)}" aria-label="ดูรูปใหญ่"><img src="${esc(u)}" alt="${esc(p.name)}${n ? ' รูปที่ 2' : ''}" loading="lazy"></button>`).join('')}</div>${im.length > 1 ? '<div class="dots"><button type="button" data-a="dot" data-n="0" aria-label="รูปที่ 1" aria-current="true"></button><button type="button" data-a="dot" data-n="1" aria-label="รูปที่ 2"></button></div>' : ''}${p.status ? `<span class="tag">${esc(p.status)}</span>` : ''}${p.sale ? `<span class="tag dc">${off(p)}</span>` : ''}</div>`;
+    return `<div class="im"><div class="sl">${im.map((u, n) => `<button type="button" class="zoom" data-a="zoom" data-id="${esc(p.id)}" aria-label="ดูรูปใหญ่"><img src="${esc(u)}" alt="${esc(p.name)}${n ? ' รูปที่ 2' : ''}" loading="lazy"></button>`).join('')}</div>${im.length > 1 ? '<div class="dots"><button type="button" data-a="dot" data-n="0" aria-label="รูปที่ 1" aria-current="true"></button><button type="button" data-a="dot" data-n="1" aria-label="รูปที่ 2"></button></div>' : ''}${tag(p) ? `<span class="tag">${esc(tag(p))}</span>` : ''}${p.sale ? `<span class="tag dc">${off(p)}</span>` : ''}</div>`;
   }
-  function card(p) {
-    const id = esc(p.id), can = buyable(p), out = p.status === 'สินค้าหมด', url = safe(p.url) || line, ext = !!safe(p.url), Z = list(p.sizes), Cl = list(p.colors);
+  function card(p, solo) {
+    const id = esc(p.id), can = buyable(p), out = isOut(p) && !p.brand && !p.url || p.status === 'สินค้าหมด', url = safe(p.url) || line, ext = !!safe(p.url), Z = list(p.sizes), Cl = list(p.colors);
     const price = p.price > 0 ? (p.price_note ? esc(p.price_note) + ' ' : '') + B(p.price) : p.price_note ? esc(p.price_note) : 'สอบถามราคา';
-    const long = p.descr.length > 110 || p.descr.split('\n').length > 3;
-    return `<article class="prod">${photo(p)}<div class="bd">${p.brand ? `<p class="by">พาร์ทเนอร์${p.brand !== 'พาร์ทเนอร์' ? ' · ' + esc(p.brand) : ''}</p>` : ''}<h3>${esc(p.name)}</h3>${p.sale ? `<p class="was"><span>ราคาปกติ</span> <s>${B(p.full)}</s></p>` : ''}<p class="pr">${price}</p>` +
+    const long = !solo && p.descr.length > 110 || !solo && p.descr.split('\n').length > 3;
+    return `<article class="prod${solo ? ' solo' : ''}" data-p="${id}">${photo(p)}<div class="bd">${p.brand ? `<p class="by">พาร์ทเนอร์${p.brand !== 'พาร์ทเนอร์' ? ' · ' + esc(p.brand) : ''}</p>` : ''}<h3>${solo ? esc(p.name) : `<a href="?p=${encodeURIComponent(p.id)}">${esc(p.name)}</a>`}</h3>${p.sale ? `<p class="was"><span>ราคาปกติ</span> <s>${B(p.full)}</s></p>` : ''}<p class="pr">${price}</p>` +
       (p.sale ? `<p class="till">${p.sale_to ? 'ราคาพิเศษถึง ' + thDay(p.sale_to) : 'ราคาพิเศษช่วงนี้'}</p>` : '') +
       (can && p.ship_incl ? '<p class="st">ราคานี้รวมค่าส่งแล้ว</p>' : '') +
       (p.descr ? `<p class="ds${long ? ' cut' : ''}">${esc(p.descr).replace(/\n/g, '<br>')}</p>${long ? '<button type="button" class="more" data-a="more">อ่านเพิ่ม</button>' : ''}` : '') +
       (p.student ? `<p class="st">นักเรียน TCT: ${esc(p.student)}</p>` : '') +
-      (can ? `<div class="sel">${Cl.length ? `<select data-c aria-label="เลือกสี">${Cl.length > 1 ? '<option value="">เลือกสี</option>' : ''}${Cl.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select>` : ''}${Z.length ? `<select data-z aria-label="เลือกไซส์">${Z.length > 1 ? '<option value="">เลือกไซส์</option>' : ''}${Z.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select>` : ''}</div><p class="err" role="alert" hidden></p><button type="button" class="btn btn-gold" data-a="add" data-id="${id}">ใส่ตะกร้า</button>`
+      (can ? `<div class="sel">${Cl.length ? `<select data-c aria-label="เลือกสี">${Cl.length > 1 ? '<option value="">เลือกสี</option>' : ''}${Cl.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select>` : ''}${Z.length ? `<select data-z aria-label="เลือกไซส์">${Z.length > 1 ? '<option value="">เลือกไซส์</option>' : ''}${Z.map(x => `<option value="${esc(x)}">${esc(x)}</option>`).join('')}</select>` : ''}</div><p class="st left" role="status"></p><p class="err" role="alert" hidden></p><button type="button" class="btn btn-gold" data-a="add" data-id="${id}">ใส่ตะกร้า</button>`
         : out ? '<span class="btn btn-line off">สินค้าหมด</span>'
         : `<a class="btn btn-line" href="${esc(url)}" target="_blank" rel="noopener">${ext ? 'ไปที่ร้านพาร์ทเนอร์' : /line\.me|lin\.ee/i.test(url) ? 'สั่งซื้อทาง LINE' : 'สั่งซื้อ / สอบถาม'}</a>`) + '</div></article>';
   }
+  // ปรับตัวเลือกไซส์ สี จำนวนที่เหลือ และปุ่ม ตามสต็อกของแบบที่เลือก
+  function sync(k) {
+    const p = P(k.dataset.p), b = k.querySelector('[data-a=add]'); if (!b) return;
+    const C1 = k.querySelector('[data-c]'), Z1 = k.querySelector('[data-z]'), Cs = or1(p.colors), Zs = or1(p.sizes);
+    const best = L => L.includes('ok') ? 'ok' : L.includes('pre') ? 'pre' : 'out', mark = { ok: '', pre: p.stock ? ' (พรีออเดอร์)' : '', out: ' (หมด)' };
+    const paint = (sel, f) => { if (!sel) return; [...sel.options].forEach(o => { if (!o.value) return; const t = f(o.value); o.textContent = o.value + mark[t]; o.disabled = t === 'out'; }); if (sel.selectedOptions[0] && sel.selectedOptions[0].disabled) { const n = [...sel.options].find(o => !o.value || !o.disabled); sel.value = n ? n.value : ''; } };
+    paint(C1, c => best(Zs.map(z => vst(p, c, z)))); const c = C1 ? C1.value : '';
+    paint(Z1, z => best((c || !C1 ? [c] : Cs).map(x => vst(p, x, z)))); const z = Z1 ? Z1.value : '';
+    const full = (!C1 || c) && (!Z1 || z), t = full ? vst(p, c, z) : pst(p), n = p.stock ? full ? left(p, c, z) : total(p) : 0;
+    k.querySelector('.left').innerHTML = t === 'pre' ? pre(p) : p.stock ? `เหลือ ${n} ชิ้น` : '';
+    b.dataset.t = b.textContent = t === 'pre' ? 'สั่งพรีออเดอร์' : 'ใส่ตะกร้า';
+  }
+  const sub = s => s.id === 'tct' ? 'ขายและส่งโดยทีม TCT' : 'ร้านพาร์ทเนอร์ ขายและส่งโดยร้านโดยตรง', logo = s => safe(s.img) || (s.id === 'tct' ? 'logo.png' : '');
+  const byLink = () => { const p = P(wantP); return p ? SH(p.shop_id) : wantS ? shops.find(s => s.id === wantS || String(s.prefix).toLowerCase() === wantS) : null; };
   function drawShop() {
-    const sec = (n, sub, img, L) => L.length ? `<section class="store"><div class="hd">${img ? `<img src="${esc(img)}" alt="">` : ''}<div><h2>${esc(n)}</h2><p class="muted">${sub}</p></div></div><div class="pgrid">${L.map(card).join('')}</div></section>` : '';
-    const html = shops.map(s => sec(s.name, s.id === 'tct' ? 'ขายและส่งโดยทีม TCT' : 'ร้านพาร์ทเนอร์ ขายและส่งโดยร้านโดยตรง', safe(s.img) || (s.id === 'tct' ? 'logo.png' : ''), prods.filter(p => p.shop_id === s.id && !p.brand))).join('') +
+    const one = byLink(), hot = one && P(wantP), grid = L => `<div class="pgrid">${L.map(p => card(p)).join('')}</div>`;
+    const sec = (n, su, img, L, u) => L.length ? `<section class="store"><div class="hd">${img ? `<img src="${esc(img)}" alt="">` : ''}<div><h2>${u ? `<a href="?shop=${esc(u)}">${esc(n)}</a>` : esc(n)}</h2><p class="muted">${su}</p></div></div>${grid(L)}</section>` : '';
+    $('hero').hidden = !!one; $('stuNote').hidden = !!one && one.id !== 'tct';
+    let html;
+    if (one) {
+      const L = prods.filter(p => p.shop_id === one.id && !p.brand && p !== hot), im = logo(one); document.title = (hot ? hot.name + ' | ' : '') + one.name;
+      html = `<div class="shead">${im ? `<img src="${esc(im)}" alt="">` : ''}<div><h1>${hot ? `<a href="?shop=${esc(String(one.prefix).toLowerCase())}">${esc(one.name)}</a>` : esc(one.name)}</h1><p class="muted">${sub(one)}</p></div></div>` +
+        (wantP && !hot ? '<p class="empty" style="margin:0 0 24px">สินค้านี้ยังไม่เปิดขายตอนนี้</p>' : '') +
+        (hot ? card(hot, true) + (L.length ? `<h2 class="more2">สินค้าอื่นของร้านนี้</h2>${grid(L)}` : '') : L.length ? grid(L) : '<p class="empty">ร้านนี้กำลังเตรียมสินค้า</p>') + '<p class="allp"><a class="btn btn-line" href="shop.html">ดูสินค้าทุกร้าน</a></p>';
+    } else html = shops.map(s => sec(s.name, sub(s), logo(s), prods.filter(p => p.shop_id === s.id && !p.brand), String(s.prefix).toLowerCase())).join('') +
       sec('แบรนด์พาร์ทเนอร์', 'ซื้อหรือสอบถามกับแบรนด์โดยตรง', '', prods.filter(p => p.brand));
     $('shop').innerHTML = html || '<p class="empty">กำลังเตรียมสินค้า ติดตามได้ที่เพจ TCT Thailand หรือทัก LINE สอบถามได้เลย</p>';
+    document.querySelectorAll('.prod').forEach(sync);
     document.querySelectorAll('.sl').forEach(s => s.addEventListener('scroll', () => { const n = Math.round(s.scrollLeft / s.clientWidth); s.parentNode.querySelectorAll('.dots button').forEach((b, i) => b.toggleAttribute('aria-current', i === n)); }, { passive: true }));
   }
   function drawBar() {
@@ -65,11 +114,12 @@
   }
   const keepBox = () => ME && pick < 0 && ME.addresses.length < 10 ? `<label class="keep"><input type="checkbox" data-keep${keepA ? ' checked' : ''}><span>จำที่อยู่นี้ไว้ในสมาชิก</span></label>` : '';
   const fld = (k, l, x) => `<label class="f"><span>${l}</span><input id="f-${k}" data-f="${k}" value="${esc(form[k])}" ${x || ''}${errs[k] ? ' aria-invalid="true"' : ''}>${errs[k] ? `<span class="err">${errs[k]}</span>` : ''}</label>`;
+  const full = i => { const p = P(i.id); return i.q > 98 || !!p.stock && !p.preorder && cart.filter(x => x.id === i.id && skey(p, x.c, x.z) === skey(p, i.c, i.z)).reduce((n, x) => n + x.q, 0) >= left(p, i.c, i.z); };
   function drawCart() {
     const G = groups(), el = $('cart');
     if (!G.length) { el.innerHTML = `<h1 tabindex="-1">ตะกร้าว่างอยู่</h1><p class="muted">${msg || 'เลือกสินค้าที่อยากได้ก่อน แล้วกลับมาชำระเงินตรงนี้'}</p><p><a class="btn btn-gold" href="#shop">เลือกสินค้า</a></p>`; return; }
     el.innerHTML = `<p><a class="btn btn-line" href="#shop">← เลือกสินค้าต่อ</a></p><h1 tabindex="-1">ตะกร้าและชำระเงิน</h1>${msg ? `<p class="err" role="alert">${msg}</p>` : ''}${ME ? '' : M.box('เป็นสมาชิกแล้วใช่ไหม', 'เข้าระบบเพื่อใช้ที่อยู่ที่บันทึกไว้ หรือซื้อต่อโดยไม่เป็นสมาชิกก็ได้')}<div class="ccols"><div>` +
-      G.map(g => `<div class="box"><h2>${esc(g.s.name)}</h2>${g.L.map(i => { const p = P(i.id), n = cart.indexOf(i); return `<div class="li"><img src="${esc(safe(p.img) || 'logo.png')}" alt=""><div><b>${esc(p.name)}</b><p class="muted">${esc(variant(i))}${variant(i) ? ' · ' : ''}${B(p.price)}${p.sale ? ` <s>${B(p.full)}</s>` : ''}</p></div><div class="qty"><button type="button" data-a="q" data-n="${n}" data-d="-1" aria-label="ลดจำนวน">−</button><b>${i.q}</b><button type="button" data-a="q" data-n="${n}" data-d="1" aria-label="เพิ่มจำนวน">+</button></div></div>`; }).join('')}</div>`).join('') +
+      G.map(g => `<div class="box"><h2>${esc(g.s.name)}</h2>${g.L.map(i => { const p = P(i.id), n = cart.indexOf(i); return `<div class="li"><img src="${esc(safe(p.img) || 'logo.png')}" alt=""><div><b>${esc(p.name)}</b><p class="muted">${esc(variant(i))}${variant(i) ? ' · ' : ''}${B(p.price)}${p.sale ? ` <s>${B(p.full)}</s>` : ''}</p>${i.pre ? `<p class="prel">${pre(p)}</p>${p.stock && left(p, i.c, i.z) > 0 ? `<p class="muted">มีของพร้อมส่ง ${left(p, i.c, i.z)} ชิ้น สั่งเกินนี้จะเป็นพรีออเดอร์ทั้งรายการ</p>` : ''}` : ''}</div><div class="qty"><button type="button" data-a="q" data-n="${n}" data-d="-1" aria-label="ลดจำนวน">−</button><b>${i.q}</b><button type="button" data-a="q" data-n="${n}" data-d="1" aria-label="เพิ่มจำนวน"${full(i) ? ' disabled' : ''}>+</button></div></div>`; }).join('')}</div>`).join('') +
       `<div class="box"><h2>ส่งไปที่ไหน</h2>${addrs()}<div${pick >= 0 ? ' hidden' : ''}><div class="two">${fld('name', 'ชื่อผู้รับ', 'autocomplete="name" maxlength="120"')}${fld('phone', 'เบอร์โทร', 'type="tel" autocomplete="tel" maxlength="30"')}</div><label class="f"><span>ที่อยู่</span><textarea id="f-address" data-f="address" rows="3" maxlength="400" autocomplete="street-address" placeholder="บ้านเลขที่ ถนน ตำบล อำเภอ จังหวัด"${errs.address ? ' aria-invalid="true"' : ''}>${esc(form.address)}</textarea>${errs.address ? `<span class="err">${errs.address}</span>` : ''}</label><div class="two">${fld('zip', 'รหัสไปรษณีย์', 'inputmode="numeric" maxlength="5" autocomplete="postal-code"')}${fld('line_id', 'LINE ID (ถ้ามี)', 'maxlength="60"')}</div>${keepBox()}</div></div></div><div>` +
       G.map(g => { const s = slips[g.s.id], id = esc(g.s.id); return `<div class="box"><h2><span>โอนเงินให้</span> ${esc(g.s.name)}</h2><p class="kv"><span>ค่าสินค้า</span><b>${B(g.sub)}</b></p><p class="kv"><span>ค่าส่ง</span><b>${g.ship ? B(g.ship) : g.L.every(i => P(i.id).ship_incl) ? 'รวมในราคาแล้ว' : 'ฟรี'}</b></p><p class="kv tt"><span>ยอดโอน</span><b>${B(g.total)}</b></p><div class="bank"><p class="muted">${esc(g.s.bank)}</p><p class="no">${esc(g.s.bank_no)}</p><p data-no-tr>${esc(g.s.bank_owner)}</p><button type="button" class="btn btn-line sm" data-a="copy" data-id="${id}">คัดลอกเลขบัญชี</button></div><label class="drop"${errs['s_' + g.s.id] ? ' aria-invalid="true"' : ''}><input type="file" accept="image/*,application/pdf" data-slip="${id}">${s ? `${s.url ? `<img src="${s.url}" alt="">` : ''}<span><b>แนบสลิปแล้ว</b><br><span class="muted">กดเพื่อเปลี่ยน</span></span>` : '<b>แนบสลิปโอนเงิน</b>'}</label>${s && s.total !== g.total ? '<p class="err">ยอดเปลี่ยนหลังแนบสลิป ตรวจว่าโอนครบแล้ว</p>' : ''}${errs['s_' + g.s.id] ? `<p class="err">${errs['s_' + g.s.id]}</p>` : ''}</div>`; }).join('') +
       `<button type="button" class="btn btn-gold send" data-a="send"${busy ? ' disabled' : ''}>${busy ? 'กำลังส่ง...' : 'ส่งคำสั่งซื้อ'}</button><p class="err" role="alert" id="cmsg">${Object.keys(errs).length ? '<span>ยังกรอกไม่ครบ</span>' : ''}</p><p class="muted">ชื่อ เบอร์โทร และที่อยู่ จะส่งให้ร้านที่ขายสินค้าเพื่อจัดส่งเท่านั้น</p></div></div>`;
@@ -110,7 +160,7 @@
     if (errs.name || errs.phone || errs.address || errs.zip) pick = -1; // ที่อยู่ที่บันทึกไว้ไม่ครบ เปิดช่องให้แก้
     if (Object.keys(errs).length) { drawCart(); const b = document.querySelector('#cart [aria-invalid]'); b.scrollIntoView({ block: 'center' }); (b.matches('label') ? b.querySelector('input') : b).focus({ preventScroll: true }); return; }
     busy = true; drawCart(); let asMember = false;
-    const body = { name: v('name'), phone: v('phone'), address: v('address'), zip: v('zip'), line_id: v('line_id'), items: cart.map(i => ({ id: i.id, z: i.z, c: i.c, q: i.q })), slips: {}, expect: {} };
+    const body = { name: v('name'), phone: v('phone'), address: v('address'), zip: v('zip'), line_id: v('line_id'), items: cart.map(i => ({ id: i.id, z: i.z, c: i.c, q: i.q, pre: !!i.pre })), slips: {}, expect: {} };
     G.forEach(g => { body.expect[g.s.id] = g.total; });
     window.TCT_GUARD.open(Math.min(20, G.length), M.uuid).then(t => Promise.all(G.map((g, i) => upload(slips[g.s.id], t[i] || M.uuid()).then(p => { body.slips[g.s.id] = p; }))))
       .then(() => ME ? M.auth() : null)
@@ -123,9 +173,9 @@
         busy = false; cart = []; save(); slips = {}; form = {}; write(sessionStorage, FKEY, form); done(res, asMember); if (saved()) useAddr(0); })
       .catch(e => {
         busy = false; const back = ' หรือทัก LINE kn81114 / โทร 096-225-3346';
-        const T = { busy: 'ตอนนี้มีคนส่งเข้ามามากผิดปกติ รอสักครู่แล้วลองใหม่ ถ้าโอนเงินแล้วทัก LINE kn81114 ได้เลย', file: 'เปิดไฟล์สลิปไม่ได้ ใช้ไฟล์ JPG, PNG หรือ PDF ไม่เกิน 5 MB', changed: 'ราคาหรือสินค้าเพิ่งเปลี่ยน ตรวจตะกร้าอีกครั้ง ถ้าโอนเงินไปแล้วทัก LINE kn81114', closed: 'ร้านนี้ปิดรับคำสั่งซื้อชั่วคราว ถ้าโอนเงินไปแล้วทัก LINE kn81114' };
+        const T = { busy: 'ตอนนี้มีคนส่งเข้ามามากผิดปกติ รอสักครู่แล้วลองใหม่ ถ้าโอนเงินแล้วทัก LINE kn81114 ได้เลย', file: 'เปิดไฟล์สลิปไม่ได้ ใช้ไฟล์ JPG, PNG หรือ PDF ไม่เกิน 5 MB', stock: 'สินค้าบางรายการเพิ่งหมดหรือเหลือไม่พอ ตรวจตะกร้าอีกครั้ง ถ้าโอนเงินไปแล้วทัก LINE kn81114', changed: 'ราคาหรือสินค้าเพิ่งเปลี่ยน ตรวจตะกร้าอีกครั้ง ถ้าโอนเงินไปแล้วทัก LINE kn81114', closed: 'ร้านนี้ปิดรับคำสั่งซื้อชั่วคราว ถ้าโอนเงินไปแล้วทัก LINE kn81114' };
         const t = T[e.message] || 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง' + back;
-        if (e.message === 'changed' || e.message === 'closed') return load().then(() => { msg = t; drawShop(); drawCart(); scrollTo(0, 0); }).catch(() => { drawCart(); $('cmsg').textContent = t; });
+        if (e.message === 'stock' || e.message === 'changed' || e.message === 'closed') return load().then(() => { msg = t; drawShop(); drawCart(); scrollTo(0, 0); }).catch(() => { drawCart(); $('cmsg').textContent = t; });
         drawCart(); $('cmsg').textContent = t;
       });
   }
@@ -133,13 +183,17 @@
   // ---------- โหลดและสลับหน้า ----------
   function load() {
     const get = q => fetch(base + '/rest/v1/' + q, { headers: H, cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('net'); return r.json(); });
-    return Promise.all([get('shops?select=id,name,img,open,sort,ship,bank,bank_no,bank_owner&order=sort,id'), get('products?select=*,now_price&show=eq.true&order=sort,id')]).then(([s, p]) => {
-      shops = s; prods = p.map(x => Object.assign(x, { full: x.price, price: x.now_price, sale: x.now_price < x.price })); const n = cart.length; cart = cart.filter(okLine); if (n !== cart.length) { msg = 'สินค้าบางรายการในตะกร้าไม่มีขายแล้ว จึงเอาออกให้'; save(); }
+    return Promise.all([get('shops?select=id,prefix,name,img,open,sort,ship,bank,bank_no,bank_owner&order=sort,id'), get('products?select=*,now_price&show=eq.true&order=sort,id')]).then(([s, p]) => {
+      loadedAt = Date.now(); shops = s; prods = p.map(x => Object.assign(x, { full: x.price, price: x.now_price, sale: x.now_price < x.price })); const n = cart.length; cart = cart.filter(okLine); const cut = fit(); if (n !== cart.length || cut) msg = cut ? 'สินค้าบางรายการเหลือไม่พอ จึงปรับจำนวนในตะกร้าให้' : 'สินค้าบางรายการในตะกร้าไม่มีขายแล้ว จึงเอาออกให้'; save();
     });
   }
   function route() {
     const c = location.hash === '#cart'; $('shopView').hidden = c; $('cart').hidden = !c;
-    if (c) { drawCart(); scrollTo(0, 0); window.TCT_GUARD.mount($('cart')); } else { msg = ''; errs = {}; if (location.hash === '#shop') $('shop').scrollIntoView(); }
+    if (c) {
+      drawCart(); scrollTo(0, 0); window.TCT_GUARD.mount($('cart'));
+      // เช็กสต็อกและราคาล่าสุดก่อนลูกค้าโอนเงิน
+      if (cart.length && Date.now() - loadedAt > 15000) { const old = JSON.stringify([shops, prods]); load().then(() => { if (JSON.stringify([shops, prods]) === old || busy) return; drawShop(); if (location.hash === '#cart') drawCart(); }).catch(() => {}); }
+    } else { msg = ''; errs = {}; if (location.hash === '#shop') byLink() ? scrollTo(0, 0) : $('shop').scrollIntoView(); }
     drawBar();
   }
   window.TCT_renderShop = function (m) {
@@ -151,8 +205,9 @@
       const k = b.closest('.prod'), z = k.querySelector('[data-z]'), c = k.querySelector('[data-c]'), er = k.querySelector('.err'), bad = [c, z].find(x => x && !x.value);
       if (bad) { er.textContent = bad === c ? 'เลือกสีก่อน' : 'เลือกไซส์ก่อน'; er.hidden = false; bad.focus(); return; }
       const i = { id: b.dataset.id, z: z ? z.value : '', c: c ? c.value : '', q: 1 }, x = cart.find(y => y.id === i.id && y.z === i.z && y.c === i.c);
-      if (x) x.q = Math.min(99, x.q + 1); else cart.push(i); save(); drawBar(); b.textContent = 'ใส่ตะกร้าแล้ว'; setTimeout(() => { b.textContent = 'ใส่ตะกร้า'; }, 1500);
-    } else if (a === 'q') { const i = cart[+b.dataset.n], n = b.dataset.n, d = b.dataset.d; i.q = Math.min(99, i.q + +d); if (i.q < 1) cart.splice(+n, 1); save(); msg = ''; drawCart(); const x = document.querySelector(`[data-a=q][data-n="${n}"][data-d="${d}"]`); if (x) x.focus({ preventScroll: true }); }
+      if (full(Object.assign({}, x || i, x ? {} : { q: 0 }))) { er.textContent = 'ใส่ตะกร้าครบจำนวนที่เหลือแล้ว'; er.hidden = false; return; }
+      if (x) x.q++; else cart.push(i); fit(); save(); drawBar(); b.textContent = 'ใส่ตะกร้าแล้ว'; setTimeout(() => { b.textContent = b.dataset.t; }, 1500);
+    } else if (a === 'q') { const i = cart[+b.dataset.n], n = b.dataset.n, d = b.dataset.d; i.q = Math.min(99, i.q + +d); if (i.q < 1) cart.splice(+n, 1); fit(); save(); msg = ''; drawCart(); const x = document.querySelector(`[data-a=q][data-n="${n}"][data-d="${d}"]`); if (x) x.focus({ preventScroll: true }); }
     else if (a === 'send') send();
     else if (a === 'copy') Promise.resolve().then(() => navigator.clipboard.writeText(SH(b.dataset.id).bank_no.replace(/\D/g, ''))).then(() => { b.textContent = 'คัดลอกแล้ว'; }, () => { b.textContent = 'กดค้างที่เลขเพื่อคัดลอก'; });
     else if (a === 'more') { const o = b.previousElementSibling.classList.toggle('cut'); b.textContent = o ? 'อ่านเพิ่ม' : 'ย่อ'; }
@@ -162,7 +217,7 @@
   });
   $('zoom').addEventListener('click', e => { if (e.target === $('zoom')) $('zoom').close(); });
   document.addEventListener('input', e => {
-    const t = e.target, k = t.dataset.f; if (t.matches('[data-z],[data-c]')) t.closest('.prod').querySelector('.err').hidden = true;
+    const t = e.target, k = t.dataset.f; if (t.matches('[data-z],[data-c]')) { const k = t.closest('.prod'); k.querySelector('.err').hidden = true; sync(k); }
     if (!k) return; form[k] = t.value; write(sessionStorage, FKEY, form); if (errs[k]) { delete errs[k]; t.removeAttribute('aria-invalid'); const x = t.parentNode.querySelector('.err'); if (x) x.remove(); }
   });
   document.addEventListener('change', e => {
