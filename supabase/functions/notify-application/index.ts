@@ -5,6 +5,16 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import nodemailer from "npm:nodemailer@6.9.16";
 
 const USER = "tacticalcampthailand@gmail.com";
+// ส่งจาก info@tctadventure.com ผ่าน Resend (Secrets > RESEND_API_KEY) ถ้ายังไม่ตั้ง จะส่งจาก Gmail ของ TCT แทนชั่วคราว
+const FROM = { name: "TCT Adventure Park Thailand", address: "info@tctadventure.com" };
+const T = { connectionTimeout: 15000, greetingTimeout: 15000, socketTimeout: 30000 };
+function sender() {
+  const key = (Deno.env.get("RESEND_API_KEY") || "").trim();
+  if (key) return { via: "resend", from: FROM, mail: nodemailer.createTransport({ host: "smtp.resend.com", port: 465, secure: true, auth: { user: "resend", pass: key }, ...T }) };
+  const pass = (Deno.env.get("GMAIL_APP_PASSWORD") || "").replace(/\s/g, "");
+  if (!pass) throw new Error("no mail credentials");
+  return { via: "gmail", from: { name: FROM.name, address: USER }, mail: nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: USER, pass }, ...T }) };
+}
 const reply = (body: unknown, status = 200) => Response.json(body, { status });
 
 /* build:start */
@@ -64,9 +74,11 @@ Deno.serve(async (req) => {
     const to: string[] = [];
     for (const a of team || []) { const { data: u } = await db.auth.admin.getUserById(a.user_id); if (u?.user?.email) to.push(u.user.email); }
     if (!to.length) throw new Error("no recipients");
-    const pass = (Deno.env.get("GMAIL_APP_PASSWORD") || "").replace(/\s/g, "");
-    const mail = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: USER, pass }, connectionTimeout: 15000, greetingTimeout: 15000, socketTimeout: 30000 });
-    const info = await mail.sendMail({ from: { name: "TCT Adventure Park Thailand", address: USER }, to, ...build(r, rd) });
+    const s = sender();
+    // กดตอบกลับในอีเมลแจ้งเตือน = ตอบถึงผู้สมัครโดยตรง
+    const rt = String(r.details?.email || "").trim();
+    const replyTo = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(rt) ? rt : undefined;
+    const info = await s.mail.sendMail({ from: s.from, to, replyTo, ...build(r, rd) });
     await done({ status: "sent", sent_to: info.accepted.length });
     return reply({ ok: true });
   } catch (e) {
