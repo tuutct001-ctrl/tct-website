@@ -1280,7 +1280,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
         [].forEach.call(g.querySelectorAll('.ep b'),function(b){for(z=F?19:14.5;ep.scrollWidth>ep.clientWidth&&z>7;)b.style.fontSize=(z-=.5)+'pt';if(z<=7)b.style.whiteSpace='normal'});
         for(n=eco;;n+=eco){g.style.setProperty('--n',n);
           for(z=F?11.25:9.75;z===(F?11.25:9.75)||(over(it)&&z>(n<8?(F?7.5:6.25):4));)it.style.fontSize=(z-=.25)+'pt';
-          for(m=1.05;m===1.05||(over(to)&&m>(n<8?.7:.4));){m-=.05;A('.nm').style.fontSize=w[0]*m+'pt';A('.ad').style.fontSize=w[1]*m+'pt';A('.zip').style.fontSize=Math.max(F?18:13,w[2]*m)+'pt'}
+          for(m=1.05;m===1.05||(over(to)&&m>(n<8?(F?.55:.7):.4));){m-=.05;A('.nm').style.fontSize=w[0]*m+'pt';A('.ad').style.fontSize=w[1]*m+'pt';A('.zip').style.fontSize=Math.max(F?18:13,w[2]*m)+'pt'}
           if(n>=8||!(over(it)||over(to)))break}
         if(used+n>8){pg=document.createElement('div');pg.className='ec';s.appendChild(pg);used=0}pg.appendChild(g);used+=n})}
       Array.prototype.forEach.call(s.querySelectorAll('.pg,.sk'),function(g){var D=[].slice.call(g.querySelectorAll('.dc')),n=g.querySelector('.rn'),x=n&&n.textContent,to=g.querySelector('.to'),k7=k==='7',b=g.querySelector('.ph'),w=k7?[16,12,22,19]:k?[25,18,42,27]:[21,14.5,27,20],f=g.querySelector('.fr'),z,m;
