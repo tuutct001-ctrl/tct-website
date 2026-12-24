@@ -1,6 +1,6 @@
 // Supabase Edge Function "line-notify": แจ้งสมาชิกทาง LINE ว่า "ได้รับใบสมัครแล้ว" จากบัญชี LINE ของ TCT
 // 1) ฐานข้อมูลเรียกเอง { id } (supabase/sql/line-notify.sql) ส่งได้ครั้งเดียวต่อใบสมัคร เพราะต้องมีแถว pending ใน line_notices
-// 2) หน้าเว็บเรียก { action: "friend" } ในนามสมาชิก: ตอบว่าเป็นเพื่อนกับ TCT หรือยัง และส่งข้อความที่ค้างเพราะยังไม่เป็นเพื่อน
+// 2) หน้าเว็บเรียก { action: "friend", token: รหัสล็อกอินของสมาชิก }: ตอบว่าเป็นเพื่อนกับ TCT หรือยัง และส่งข้อความที่ค้างเพราะยังไม่เป็นเพื่อน
 // รหัส: Edge Functions > Secrets > LINE_CHANNEL_SECRET (Channel secret ของ Messaging API) ห้ามใส่ในโค้ด
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
   try {
     if (b.action === "friend") {
-      const { data: who } = await db.auth.getUser((req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, ""));
+      const { data: who } = await db.auth.getUser(String(b.token || ""));
       if (!who?.user) return reply({ error: "login" }, 401);
       const { data: u } = await db.auth.admin.getUserById(who.user.id);
       const uid = lineId(u?.user);

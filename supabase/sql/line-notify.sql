@@ -27,7 +27,7 @@ begin
     perform net.http_post(
       url := 'https://uejccfcnmutrghswmiho.supabase.co/functions/v1/line-notify',
       body := jsonb_build_object('id', new.id),
-      headers := jsonb_build_object('Content-Type', 'application/json'),
+      headers := jsonb_build_object('Content-Type', 'application/json', 'Authorization', 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVlamNjZmNubXV0cmdoc3dtaWhvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1ODU5MjgsImV4cCI6MjExMzE2MTkyOH0.7rvGHKxHAZzJfyd_Wii4U39gI1qf925s0B7gjISnltY'),
       timeout_milliseconds := 60000);
   end if;
   return null;

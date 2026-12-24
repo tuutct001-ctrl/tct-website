@@ -91,7 +91,7 @@ window.TCT_MEMBER = (function () {
   }
   const box = (h, t, id) => { const b = buttons(); return b && !S.user ? `<div class="tct-box"${id ? ` id="${id}"` : ''}><div><h3>${h}</h3><p class="sub">${t}</p></div>${b}</div>` : ''; };
   // ยังไม่เป็นเพื่อนกับ LINE ของ TCT: ชวนเพิ่มเพื่อน เพราะ LINE ถามตอนล็อกอินแค่ครั้งแรกที่อนุญาต และเราส่งข้อความหาได้เฉพาะเพื่อน
-  const friend = () => auth().then(h => h && fetch(base + '/functions/v1/line-notify', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, h), body: '{"action":"friend"}' })).then(r => r && r.ok ? r.json() : null).then(r => r ? r.friend : null).catch(() => null);
+  const friend = () => auth().then(h => h && fetch(base + '/functions/v1/line-notify', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: JSON.stringify({ action: 'friend', token: h.Authorization.slice(7) }) })).then(r => r && r.ok ? r.json() : null).then(r => r ? r.friend : null).catch(() => null);
   function askFriend(at, pos) {
     return friend().then(f => {
       if (f !== false || !at || !at.isConnected) return;
