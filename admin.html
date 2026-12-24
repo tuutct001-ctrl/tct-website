@@ -46,6 +46,20 @@ a{color:var(--ac)}
 .pf{flex:0 0 auto;width:38px;height:38px;border-radius:50%;overflow:hidden;background:var(--s2);border:1px solid var(--line);display:grid;place-items:center;color:var(--mu);font-size:15px}
 .pf img{width:100%;height:100%;object-fit:cover;object-position:50% 25%;display:block}.pf.big{width:92px;height:92px;font-size:32px}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+/* ยอดขายและลูกค้า */
+.sx{max-width:1400px;margin:0 auto;padding:24px}.sx .bx,#costBox{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:22px}.sx .hd{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}.sx .chs{display:flex;flex-wrap:wrap;gap:8px}.sx .chs .btn{min-height:44px}.sx .chs [aria-pressed=true]{border-color:var(--ac);color:var(--ac)}
+.sx .two{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:18px}.sx .cst{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px;align-items:start}.sx p{margin:0}.sx .mu,#costBox .mu{color:var(--mu);font-size:14px}.sx .bad,#costBox .bad{color:#F0A27A}.sx .mono,#costBox .mono{font-weight:600;font-variant-numeric:tabular-nums}
+.sx .leg{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;margin:16px 0}.sx .leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+.sx .plot{position:relative;height:240px;margin:0 0 32px 50px}.sx .gl{position:absolute;left:0;right:0;border-top:1px solid var(--line)}.sx .gl span{position:absolute;right:100%;top:-11px;padding-right:8px;font-size:13px;color:var(--mu)}.sx .bars{position:absolute;inset:0;display:flex}.sx .bar{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;background:none;border:0;padding:0;position:relative;cursor:default}.sx .bar:hover,.sx .bar:focus-visible{background:rgba(242,238,230,.06)}.sx .bar i{display:block;width:62%;max-width:24px}.sx .bar em{position:absolute;top:100%;margin-top:6px;font:13px/1.3 'IBM Plex Sans Thai',sans-serif;color:var(--mu);white-space:nowrap}
+.sx .tip{position:absolute;top:0;z-index:3;background:#2A2822;border-radius:10px;padding:9px 13px;font-size:14px;pointer-events:none;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.sx .pl div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.sx .pl div:first-child{border:0}.sx .pl .sum{font-size:21px;font-weight:600;border-top:2px solid var(--ac)}
+.sx .wrn{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:rgba(240,162,122,.12);border-radius:14px;padding:12px 18px;margin-bottom:18px}
+.sx table{width:100%;border-collapse:collapse;margin-top:8px}.sx th,.sx td{text-align:right;padding:11px 10px}.sx td{border-top:1px solid var(--line)}.sx th{color:var(--mu);font-size:14px}.sx th:first-child,.sx td:first-child{text-align:left;padding-left:0}
+.sx .cl{display:grid;gap:8px;margin-top:12px}.sx .cl button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;text-align:left;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:13px 16px}.sx .cl button[aria-pressed=true]{border-color:var(--ac)}.sx .cl span:nth-child(even){text-align:right}
+.sx .fc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}.sx .fc .mono{font-size:23px;display:block;line-height:1.3}.sx .od{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:14px 0}.sx .od:hover{background:rgba(242,238,230,.04)}.sx .od>span{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px}.sx .od>span>span:first-child{flex:1 1 60%;min-width:0}
+#costBox{margin-bottom:18px}#costBox .cr{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,.7fr) minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:center;border-top:1px solid var(--line);padding:10px 0}#costBox .cr>:last-child{text-align:right}
+@media(max-width:900px){.sx .two,.sx .cst{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.sx{padding:18px 16px}.sx .bx,#costBox{padding:17px}.sx .stk thead{display:none}.sx .stk tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;padding:12px 0;border-top:1px solid var(--line)}.sx .stk td{border:0;padding:2px 0;display:flex;justify-content:space-between;gap:8px}.sx .stk td:first-child{grid-column:1/-1;font-weight:600}.sx .stk td:not(:first-child)::before{content:attr(data-l);color:var(--mu);font-size:14px}.sx .fc .mono{font-size:19px}#costBox .cr{grid-template-columns:1fr 1fr}#costBox .cr>:first-child{grid-column:1/-1}#costBox .cr>:last-child{grid-column:1/-1;text-align:left}}
 th{padding:12px 16px;font-weight:500;text-align:left}
 td{padding:14px 16px}
 .rrow{display:grid;gap:10px;align-items:end;padding:12px 0;border-top:1px solid var(--line);grid-template-columns:minmax(0,1.3fr) 130px minmax(0,1.2fr) auto auto auto}
@@ -129,6 +143,8 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
       <button class="tab" role="tab" id="tabSite" aria-selected="false">รูปและราคา</button>
       <button class="tab" role="tab" id="tabRent" aria-selected="false">ค่าเช่า &amp; ใบสมัคร</button>
       <button class="tab" role="tab" id="tabOrders" aria-selected="false">คำสั่งซื้อ</button>
+      <button class="tab" role="tab" id="tabSales" aria-selected="false">ยอดขาย</button>
+      <button class="tab" role="tab" id="tabCust" aria-selected="false">ลูกค้า</button>
       <button class="tab" role="tab" id="tabShop" aria-selected="false">สินค้า</button>
       <button class="tab" role="tab" id="tabShops" aria-selected="false">ตั้งค่าร้าน</button>
       <button class="tab" role="tab" id="tabStages" aria-selected="false">สเตจ Trophy</button>
@@ -249,7 +265,23 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
       <div style="background:var(--s1);border:1px solid var(--line);border-radius:18px;overflow:hidden"><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:600px"><thead><tr style="color:var(--mu);font-size:13px"><th></th><th>เลขที่</th><th>ลูกค้า / สินค้า</th><th>ยอดโอน</th><th>สถานะ</th></tr></thead><tbody id="oRows"></tbody></table></div>
         <p id="oEmpty" class="hide" style="margin:0;padding:32px;text-align:center;color:var(--mu)">ยังไม่มีคำสั่งซื้อ</p></div>
     </section>
-    <aside id="oDetail" style="flex:1 1 360px;max-width:520px;min-width:0;background:var(--s2);border:1px solid var(--line);border-radius:20px;padding:24px;scroll-margin-top:130px"><p style="margin:0;color:var(--mu)">เลือกคำสั่งซื้อทางซ้ายเพื่อดูรายละเอียด</p></aside>
+    <aside id="oDetail" style="flex:1 1 360px;max-width:520px;min-width:0;background:var(--s2);border:1px solid var(--line);border-radius:20px;padding:24px;scroll-margin-top:170px"><p style="margin:0;color:var(--mu)">เลือกคำสั่งซื้อทางซ้ายเพื่อดูรายละเอียด</p></aside>
+  </div>
+  <!-- SALES VIEW: ยอดขายและกำไร (คิดจากตาราง orders + product_costs) -->
+  <div id="viewSales" class="hide sx">
+    <div class="hd"><div><h2 style="font-size:22px">ยอดขายและกำไร</h2><p class="mu" id="sRange">กำลังโหลด…</p></div><div class="chs"><select id="sShop" aria-label="เลือกร้าน" style="width:auto;min-height:44px"></select><span id="sPer" class="chs"></span></div></div>
+    <div id="sWarn" class="wrn hide"></div>
+    <div class="two"><div class="bx"><p class="mu">ยอดขายสินค้า</p><p class="mono" id="sTot" style="font-size:42px;line-height:1.2">-</p><p class="mu" id="sDl"></p>
+      <div class="leg"><span><i style="background:#B8892A"></i>กำไรจากสินค้า</span><span><i style="background:#3F87C9"></i>ต้นทุนสินค้า</span><span id="sLu"><i style="background:#6E6A62"></i>ยังไม่ใส่ต้นทุน</span></div><div class="plot" id="sPlot"></div>
+      <details><summary style="cursor:pointer;color:var(--ac);min-height:32px">ดูเป็นตาราง</summary><table id="sDt"></table></details></div>
+      <div class="bx"><h3 style="font-size:19px">กำไรขาดทุน</h3><div class="pl" id="sPl"></div><p class="mu" id="sNote" style="margin-top:14px"></p></div></div>
+    <div class="bx" style="margin-top:18px"><h3 style="font-size:19px">สินค้าตัวไหนทำกำไร</h3><table class="stk" id="sPt"></table></div>
+    <div class="bx hide" id="sAll" style="margin-top:18px"><h3 style="font-size:19px">ทุกร้าน</h3><p class="mu">ส่วนนี้เห็นเฉพาะเจ้าของและแอดมิน ร้านพาร์ทเนอร์เห็นแค่ร้านตัวเอง</p><table class="stk" id="sSt"></table></div>
+  </div>
+  <!-- CUSTOMERS VIEW: ประวัติสั่งซื้อของลูกค้าแต่ละคน (รวมจากเบอร์โทร) -->
+  <div id="viewCust" class="hide sx">
+    <div class="hd"><div><h2 style="font-size:22px">ลูกค้าและประวัติสั่งซื้อ</h2><p class="mu">รวมคำสั่งซื้อของลูกค้าคนเดียวกันจากเบอร์โทร</p></div><select id="cShop" aria-label="เลือกร้าน" style="width:auto;min-height:44px"></select></div>
+    <div class="cst"><div><input id="cq" type="search" placeholder="ค้นหาชื่อ หรือเบอร์โทร" aria-label="ค้นหาลูกค้า"><div class="chs" id="cSort" style="margin-top:10px"></div><div class="cl" id="cList"></div></div><div class="bx" id="cDet" style="scroll-margin-top:170px"></div></div>
   </div>
   <!-- SHOP SETTINGS VIEW (ตาราง shops) -->
   <div id="viewShops" class="hide" style="max-width:1400px;margin:0 auto;padding:24px">
@@ -264,8 +296,10 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
         <span style="flex:1"></span>
         <button id="pCopyShop" type="button" class="btn hide">คัดลอกลิงก์ร้าน</button>
         <a id="pSee" href="shop.html" target="_blank" rel="noopener" class="btn" style="text-decoration:none;color:var(--tx)">ดูหน้าสินค้า ↗</a>
+        <button id="pCostBtn" type="button" class="btn">ใส่ต้นทุน</button>
         <button id="addProd" class="btn pri">+ เพิ่มสินค้า</button>
       </div>
+      <form id="costBox" class="hide" style="scroll-margin-top:170px"></form>
       <div style="background:var(--s1);border:1px solid var(--line);border-radius:18px;overflow:hidden">
         <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;min-width:620px">
           <thead><tr style="color:var(--mu);font-size:13px"><th></th><th>สินค้า</th><th>ขายโดย</th><th>ราคา</th><th>บนเว็บ</th><th>ลำดับ</th></tr></thead>
@@ -461,8 +495,8 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     $('dlg').classList.remove('hide');(code?inp:$('dlgNo')).focus();function done(v){$('dlg').classList.add('hide');$('dlgYes').onclick=$('dlgNo').onclick=null;res(v)}$('dlgYes').onclick=function(){done(true)};$('dlgNo').onclick=function(){done(false)}})}
 
   // ---------- tabs ----------
-  function showTab(t){[['apps','tabApps','viewApps'],['rounds','tabRounds','viewRounds'],['site','tabSite','viewSite'],['rent','tabRent','viewRent'],['orders','tabOrders','viewOrders'],['shop','tabShop','viewShop'],['shops','tabShops','viewShops'],['contact','tabContact','viewContact'],['stages','tabStages','viewStages'],['avengers','tabAv','viewAv'],['team','tabTeam','viewTeam']].forEach(function(x){var on=x[0]===t;$(x[1]).setAttribute('aria-selected',on);$(x[2]).classList.toggle('hide',!on)});if(t==='rounds')renderRounds();if(t==='site')loadSite();if(t==='rent')loadSite(renderRent);if(t==='shop'){if(isPartner())loadProds();else loadSite(function(){loadProds()})}if(t==='orders')loadOrders().catch(function(e){note('โหลดคำสั่งซื้อไม่ได้: '+(e.message||e))});if(t==='shops')loadShopCfg();if(t==='contact')loadSite(renderContact);if(t==='stages')loadSite(renderStg);if(t==='avengers')loadSite(renderAv);if(t==='team')loadTeam()}
-  $('tabApps').onclick=function(){showTab('apps')};$('tabRounds').onclick=function(){showTab('rounds')};$('tabSite').onclick=function(){showTab('site')};$('tabRent').onclick=function(){showTab('rent')};$('tabShop').onclick=function(){showTab('shop')};$('tabOrders').onclick=function(){showTab('orders')};$('tabShops').onclick=function(){showTab('shops')};$('tabContact').onclick=function(){showTab('contact')};$('tabStages').onclick=function(){showTab('stages')};$('tabTeam').onclick=function(){showTab('team')};$('tabAv').onclick=function(){showTab('avengers')};
+  function showTab(t){[['apps','tabApps','viewApps'],['rounds','tabRounds','viewRounds'],['site','tabSite','viewSite'],['rent','tabRent','viewRent'],['orders','tabOrders','viewOrders'],['sales','tabSales','viewSales'],['cust','tabCust','viewCust'],['shop','tabShop','viewShop'],['shops','tabShops','viewShops'],['contact','tabContact','viewContact'],['stages','tabStages','viewStages'],['avengers','tabAv','viewAv'],['team','tabTeam','viewTeam']].forEach(function(x){var on=x[0]===t;$(x[1]).setAttribute('aria-selected',on);$(x[2]).classList.toggle('hide',!on)});if(t==='rounds')renderRounds();if(t==='site')loadSite();if(t==='rent')loadSite(renderRent);if(t==='shop'){if(isPartner())loadProds();else loadSite(function(){loadProds()})}if(t==='orders')loadOrders().catch(function(e){note('โหลดคำสั่งซื้อไม่ได้: '+(e.message||e))});if(t==='sales'||t==='cust')loadSales();if(t==='shops')loadShopCfg();if(t==='contact')loadSite(renderContact);if(t==='stages')loadSite(renderStg);if(t==='avengers')loadSite(renderAv);if(t==='team')loadTeam()}
+  $('tabApps').onclick=function(){showTab('apps')};$('tabRounds').onclick=function(){showTab('rounds')};$('tabSite').onclick=function(){showTab('site')};$('tabRent').onclick=function(){showTab('rent')};$('tabShop').onclick=function(){showTab('shop')};$('tabSales').onclick=function(){showTab('sales')};$('tabCust').onclick=function(){showTab('cust')};$('tabOrders').onclick=function(){showTab('orders')};$('tabShops').onclick=function(){showTab('shops')};$('tabContact').onclick=function(){showTab('contact')};$('tabStages').onclick=function(){showTab('stages')};$('tabTeam').onclick=function(){showTab('team')};$('tabAv').onclick=function(){showTab('avengers')};
 
   // ---------- applications ----------
   function render(){
@@ -990,7 +1024,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
   function limShop(){return isPartner()?ME.shop_id:actShop}
   function quota(id){var s=shops.find(function(x){return x.id===id});return s&&s.max_products!=null?s.max_products:1}
   // เจ้าของและแอดมินเข้าดูแลแทนร้าน: เห็นเหมือนพาร์ทเนอร์ แต่ยังใช้สิทธิ์ของตัวเอง
-  function actAs(id){actShop=oShop=id;oFilter='';oPick={};$('oq').value='';$('oWarn').textContent='';curProd=null;prods=null;openOrd(null);
+  function actAs(id){actShop=oShop=id;oFilter='';oPick={};$('oq').value='';$('oWarn').textContent='';curProd=null;prods=null;sOrders=null;cWho='';$('costBox').classList.add('hide');openOrd(null);
     $('pDetail').innerHTML='<p style="margin:0;color:var(--mu)">เลือกสินค้าทางซ้ายเพื่อแก้ไข หรือกด "+ เพิ่มสินค้า"</p>';
     $('actBar').classList.toggle('hide',!id);$('actName').textContent=id?shopName(id):'';
     ['tabApps','tabRounds','tabSite','tabRent','tabStages','tabAv','tabContact','tabTeam','pOrderForm'].forEach(function(x){$(x).classList.toggle('hide',!!id)});showTab(id?'orders':'shops');scrollTo(0,0)}
@@ -1129,7 +1163,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     var tel=o.phone.replace(/[^\d+]/g,'');
     el.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 class="mono" style="font-size:25px">'+esc(o.code)+'</h2>'+pill(o.status,OSC)+'</div><p style="margin:2px 0 14px;color:var(--mu);font-size:14px">'+esc(shopName(o.shop_id))+' · '+dt(o.created_at,true)+'</p>'
       +(o.status===OST[0]?'<button class="btn pri" id="oOk" style="width:100%;padding:12px;margin-bottom:14px">เงินเข้าแล้ว เตรียมส่งได้</button>':'')
-      +'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px"><a class="btn" style="text-decoration:none;color:var(--tx)" href="tel:'+esc(tel)+'">โทร '+esc(o.phone)+'</a>'+(o.line_id?'<a class="btn" style="text-decoration:none;color:var(--tx)" href="https://line.me/ti/p/~'+encodeURIComponent(o.line_id)+'" target="_blank" rel="noopener">LINE '+esc(o.line_id)+'</a>':'')+'</div>'
+      +'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px"><button type="button" class="btn" id="oHist">ประวัติลูกค้าคนนี้</button><a class="btn" style="text-decoration:none;color:var(--tx)" href="tel:'+esc(tel)+'">โทร '+esc(o.phone)+'</a>'+(o.line_id?'<a class="btn" style="text-decoration:none;color:var(--tx)" href="https://line.me/ti/p/~'+encodeURIComponent(o.line_id)+'" target="_blank" rel="noopener">LINE '+esc(o.line_id)+'</a>':'')+'</div>'
       +row('ผู้รับ',esc(o.name))+row('ที่อยู่',esc(o.address)+' '+esc(o.zip))
       +(o.items||[]).map(function(i){return row(esc(i.n)+'<br>'+esc([i.c?'สี'+i.c:'',i.z?'ไซส์ '+i.z:''].filter(Boolean).join(' · '))+' × '+i.q+(i.pre?'<br><span style="color:#9CC3E6">พรีออเดอร์'+(i.w?' · '+esc(i.w):'')+'</span>':'')+(i.f>i.p?'<br><span style="color:#F0A27A">ราคาโปรโมชัน '+baht(i.p)+' จากปกติ '+baht(i.f)+'</span>':''),baht(i.p*i.q))}).join('')+row('ค่าส่ง',o.ship?baht(o.ship):'รวมแล้ว')+row('<b style="color:var(--tx)">ยอดโอน</b>','<b class="mono" style="color:var(--ac);font-size:20px">'+baht(o.total)+'</b>')
       +'<div style="padding:12px 0;border-top:1px solid var(--line)"><p style="margin:0 0 8px;color:var(--mu)">สลิปโอนเงิน</p><div id="oSlip">กำลังเปิดสลิป…</div></div>'
@@ -1143,6 +1177,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
         orders=orders.filter(function(x){return x.id!==id});delete oPick[id];if(curOrd&&curOrd.id===id)openOrd(null);renderOrders();note('ลบคำสั่งซื้อ '+o.code+' แล้ว');
         return ask(sb.storage.from('slips').remove([o.slip_path])).catch(function(){note('ลบคำสั่งซื้อแล้ว แต่ไฟล์สลิปยังลบไม่สำเร็จ')})})})
       .catch(function(e){if($('oMsg'))$('oMsg').textContent='ลบไม่สำเร็จ: '+(e.message||e)})};
+    $('oHist').onclick=function(){cWho=telKey(o.phone);$('cq').value='';showTab('cust');scrollTo(0,0)};
     $('oOne').onclick=function(){printOrders([curOrd])};if($('oOk'))$('oOk').onclick=function(){saveOrd({status:OST[1]})};
     sb.storage.from('slips').createSignedUrl(o.slip_path,3600).then(function(r){if(!curOrd||curOrd.id!==id||!$('oSlip'))return;if(r.error){$('oSlip').textContent='เปิดสลิปไม่ได้: '+r.error.message;return}
       var u=esc(r.data.signedUrl);$('oSlip').innerHTML='<a href="'+u+'" target="_blank" rel="noopener">'+(/\.pdf$/.test(o.slip_path)?'เปิดสลิป (PDF) ↗':'<img src="'+u+'" alt="สลิปโอนเงิน" style="display:block;max-width:100%;max-height:320px;border-radius:12px">เปิดสลิปเต็มจอ ↗')+'</a>'});
@@ -1173,6 +1208,82 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
   $('oRows').addEventListener('click',function(e){if(e.target.closest('label'))return;var tr=e.target.closest('tr[data-o]');if(tr)openOrd(+tr.getAttribute('data-o'))});
   $('oRows').addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.matches('tr[data-o]'))openOrd(+e.target.getAttribute('data-o'))});
   function orderToast(o){if(orders.some(function(x){return x.id===o.id}))return;orders.unshift(o);renderOrders();beep();note('คำสั่งซื้อใหม่ '+o.code+' · '+shopName(o.shop_id)+' · '+baht(o.total))}
+
+  // ---------- ยอดขาย กำไร และประวัติลูกค้า ----------
+  // ต้นทุนใช้ค่าที่จดไว้ตอนสั่งซื้อ (items[].cost, orders.ship_cost) ถ้าไม่มีจึงใช้ต้นทุนปัจจุบัน นับเฉพาะ เตรียมส่ง และ ส่งแล้ว
+  var sOrders=null,sCost={},sShops=[],sProds=[],sPer='30',sShop='',cWho='',cSort='last',cMax=50,DY=864e5;
+  function telKey(t){return String(t||'').replace(/\D/g,'').replace(/^66(?=\d{8,9}$)/,'0')}
+  function dayNo(t){return Math.floor((t+7*36e5)/DY)}
+  function dayTx(n){var d=new Date(n*DY);return d.getUTCDate()+' '+TM[d.getUTCMonth()]}
+  function money2(n){n=Math.round(n*100)/100;return(n<0?'−':'')+'฿'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})}
+  function isPaid(o){return o.status===OST[1]||o.status===OST[2]}
+  function sLim(){return limShop()||sShop}
+  function sIn(){var l=sLim();return(sOrders||[]).filter(function(o){return !l||o.shop_id===l})}
+  function unitCost(i){return i.cost!=null?+i.cost:sCost[i.id]!=null?+sCost[i.id]:null}
+  function allOrders(from){return ask(sb.from('orders').select('id,code,shop_id,created_at,name,phone,line_id,address,zip,items,ship,ship_cost,total,status,tracking').order('id',{ascending:false}).range(from,from+999)).then(function(d){return d.length<1000?d:allOrders(from+1000).then(function(x){return d.concat(x)})})}
+  function loadCosts(){return Promise.all([ask(sb.from('product_costs').select('product_id,cost')),ask(sb.rpc('my_shops')),ask(sb.from('products').select('id,name,shop_id,price,sale_price,sale_from,sale_to,brand,url,price_note').order('sort').order('id')),loadShops()]).then(function(r){sCost={};r[0].forEach(function(c){sCost[c.product_id]=c.cost});sShops=r[1];sProds=r[2].filter(function(p){return !p.brand&&!p.url})})}
+  function loadSales(){if(DEMO||!canOrders())return;Promise.all([allOrders(0),loadCosts()]).then(function(r){sOrders=r[0];sOrders.forEach(function(o){o._d=dayNo(Date.parse(o.created_at))});renderSales();renderCust()}).catch(function(e){$('sRange').textContent='โหลดไม่สำเร็จ ลองรีเฟรชหน้า';note('โหลดยอดขายไม่ได้: '+(e.message||e))})}
+  function sumUp(L){var r={n:0,sale:0,cost:0,un:0,ship:0,sc:0,noSc:0};L.forEach(function(o){if(!isPaid(o))return;r.n++;r.ship+=o.ship;var h=sShops.find(function(x){return x.id===o.shop_id})||{},c=o.ship_cost!=null?o.ship_cost:h.ship_cost;if(c==null)r.noSc++;else r.sc+=+c;
+      (o.items||[]).forEach(function(i){var u=unitCost(i);r.sale+=i.p*i.q;if(u==null)r.un+=i.p*i.q;else r.cost+=u*i.q})});r.gp=r.sale-r.un-r.cost;r.net=r.gp+r.ship-r.sc;return r}
+  function shopSel(el){var hid=!!limShop()||shops.length<2;el.classList.toggle('hide',hid);el.innerHTML='<option value="">ทุกร้าน</option>'+shops.map(function(s){return '<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>'}).join('');el.value=sShop}
+  function cellLabels(t){Array.prototype.forEach.call(t.querySelectorAll('td'),function(c){c.setAttribute('data-l',t.rows[0].cells[c.cellIndex].textContent)})}
+  function renderSales(){if(!sOrders)return;shopSel($('sShop'));
+    var all=sIn(),now=dayNo(Date.now()),nd=new Date(now*DY),y=nd.getUTCFullYear(),m=nd.getUTCMonth(),U=function(a,b){return Date.UTC(a,b,1)/DY},first=all.reduce(function(a,o){return Math.min(a,o._d)},now);
+    var sp={d:[now,now],7:[now-6,now],30:[now-29,now],m:[U(y,m),now],pm:[U(y,m-1),U(y,m)-1],all:[first,now]}[sPer],a=sp[0],b=sp[1],len=b-a+1,rng=function(x,z){return all.filter(function(o){return o._d>=x&&o._d<=z})},L=rng(a,b),r=sumUp(L);
+    $('sRange').textContent=(a===b?'':dayTx(a)+' ถึง ')+dayTx(b)+' '+new Date(b*DY).getUTCFullYear();
+    $('sPer').innerHTML=[['d','วันนี้'],['7','7 วัน'],['30','30 วัน'],['m','เดือนนี้'],['pm','เดือนก่อน'],['all','ทั้งหมด']].map(function(x){return '<button type="button" class="btn" data-sp="'+x[0]+'" aria-pressed="'+(sPer===x[0])+'">'+x[1]+'</button>'}).join('');
+    var miss={},W=[];L.forEach(function(o){if(isPaid(o))o.items.forEach(function(i){if(unitCost(i)==null)miss[i.id]=i.n})});var mk=Object.keys(miss);
+    if(mk.length)W.push('ยังไม่ได้ใส่ต้นทุน: '+mk.slice(0,4).map(function(k){return miss[k]}).join(', ')+(mk.length>4?' และอีก '+(mk.length-4)+' รายการ':'')+' จึงยังไม่รวมในกำไร');if(r.noSc)W.push('ยังไม่ได้ใส่ค่าส่งและกล่องที่จ่ายจริง');
+    $('sWarn').classList.toggle('hide',!W.length);$('sWarn').innerHTML='<span>'+W.map(esc).join('<br>')+'</span><button type="button" class="btn" data-tocost style="min-height:44px">ใส่ต้นทุน</button>';
+    var pr=sPer==='all'?null:sumUp(rng(a-len,a-1)),pc=pr&&pr.sale?Math.round((r.sale-pr.sale)/pr.sale*100):null;
+    $('sTot').textContent=money2(r.sale);$('sDl').textContent=r.n+' คำสั่งซื้อ'+(pc==null?'':' · '+(pc===0?'เท่ากับ ':(pc>0?'เพิ่มขึ้น ':'ลดลง ')+Math.abs(pc)+'% จาก ')+(len===1?'เมื่อวาน':len+' วันก่อนหน้า'));
+    var G=[],i,d;if(len>31)for(d=new Date(Date.UTC(new Date(a*DY).getUTCFullYear(),new Date(a*DY).getUTCMonth(),1));+d<=b*DY;d=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)))G.push([TM[d.getUTCMonth()]+(len>366?' '+String(d.getUTCFullYear()).slice(2):''),+d/DY,U(d.getUTCFullYear(),d.getUTCMonth()+1)-1]);else for(i=a;i<=b;i++)G.push([dayTx(i),i,i]);
+    var R=G.map(function(g){return[g[0],sumUp(rng(g[1],g[2]))]}),mx=R.reduce(function(t,x){return Math.max(t,x[1].sale)},400),st=Math.pow(10,Math.floor(Math.log10(mx/4)));st*=mx/4/st>5?10:mx/4/st>2?5:mx/4/st>1?2:1;var top=Math.ceil(mx/st)*st,ev=Math.ceil(G.length/(window.innerWidth<600?5:8)),h='';
+    for(i=0;i<=top;i+=st)h+='<div class="gl" style="bottom:'+i/top*100+'%"><span>'+i.toLocaleString('en-US')+'</span></div>';
+    function seg(v,c,rd){return v>0?'<i style="height:'+v/top*100+'%;background:'+c+(rd?';border-radius:4px 4px 0 0':'')+'"></i>':''}
+    $('sPlot').innerHTML=h+'<div class="bars">'+R.map(function(x,n){var z=x[1];return '<button type="button" class="bar" data-b="'+n+'" aria-label="'+x[0]+' ยอดขาย '+money2(z.sale)+' กำไรจากสินค้า '+money2(z.gp)+'">'+seg(z.gp,'#B8892A',1)+seg(z.un,'#6E6A62')+seg(Math.min(z.cost,z.sale-z.un),'#3F87C9')+(n%ev===0?'<em>'+x[0]+'</em>':'')+'</button>'}).join('')+'</div><div class="tip hide"></div>';
+    var tip=$('sPlot').lastChild,show=function(e){var k=e.target.closest('.bar');if(!k){tip.classList.add('hide');return}var x=R[+k.getAttribute('data-b')],z=x[1];tip.innerHTML='<b>'+x[0]+'</b><br>'+z.n+' คำสั่งซื้อ<br>ยอดขาย '+money2(z.sale)+'<br>ต้นทุน '+money2(z.cost)+(z.un?'<br>ยังไม่ใส่ต้นทุน '+money2(z.un):'')+'<br>'+(z.gp<0?'ขาดทุนจากสินค้า ':'กำไรจากสินค้า ')+money2(Math.abs(z.gp));tip.classList.remove('hide');tip.style.left=Math.max(0,Math.min(k.offsetLeft-60,$('sPlot').clientWidth-tip.offsetWidth))+'px'};
+    $('sPlot').onmouseover=$('sPlot').onclick=show;$('sPlot').onmouseleave=function(){tip.classList.add('hide')};Array.prototype.forEach.call($('sPlot').querySelectorAll('.bar'),function(k){k.onfocus=show});
+    $('sLu').classList.toggle('hide',!r.un);
+    $('sDt').innerHTML='<thead><tr><th>วันที่</th><th>ยอดขาย</th><th>ต้นทุน</th><th>กำไร</th></tr></thead><tbody>'+R.filter(function(x){return x[1].n}).map(function(x){return '<tr><td>'+x[0]+'</td><td class="mono">'+money2(x[1].sale)+'</td><td class="mono">'+money2(x[1].cost)+'</td><td class="mono">'+money2(x[1].gp)+'</td></tr>'}).join('')+'</tbody>';
+    $('sPl').innerHTML=[['ยอดขายสินค้า',r.sale],['ค่าส่งที่เก็บจากลูกค้า',r.ship],['ต้นทุนสินค้า',-r.cost],['ค่าส่งและกล่องที่จ่ายจริง',-r.sc]].concat(r.un?[['ยอดของที่ยังไม่ใส่ต้นทุน',-r.un]]:[]).map(function(x){return '<div><span>'+x[0]+'</span><span class="mono">'+money2(x[1])+'</span></div>'}).join('')+'<div class="sum"><span>'+(r.net<0?'ขาดทุน':'กำไร')+'</span><span class="mono" style="color:'+(r.net<0?'#F0A27A':'var(--ac)')+'">'+money2(Math.abs(r.net))+'</span></div>';
+    var w=L.filter(function(o){return o.status===OST[0]}),x=L.filter(function(o){return o.status===OST[3]}).length;
+    $('sNote').innerHTML='นับเฉพาะคำสั่งซื้อที่กด "เงินเข้าแล้ว"'+(w.length?' ยังไม่นับที่<b style="color:var(--ac)">รอตรวจสลิป '+w.length+' รายการ '+baht(w.reduce(function(t,o){return t+o.total},0))+'</b>':'')+(x?' ไม่นับที่ยกเลิก '+x+' รายการ':'');
+    var Q={};L.forEach(function(o){if(isPaid(o))o.items.forEach(function(i){var u=unitCost(i),q=Q[i.id]||(Q[i.id]={n:i.n,s:o.shop_id,q:0,v:0,c:0,cq:0,cv:0});q.q+=i.q;q.v+=i.p*i.q;if(u!=null){q.c+=u*i.q;q.cq+=i.q;q.cv+=i.p*i.q}})});
+    var T=Object.keys(Q).map(function(k){return Q[k]}).sort(function(m,n){return(n.cq?n.cv-n.c:-1e12)-(m.cq?m.cv-m.c:-1e12)||n.v-m.v});
+    $('sPt').innerHTML='<thead><tr><th>สินค้า</th><th>ขายได้</th><th>ยอดขาย</th><th>ต้นทุน</th><th>กำไร</th><th>กำไรต่อชิ้น</th></tr></thead><tbody>'+(T.map(function(q){var g=q.cv-q.c;return '<tr><td>'+esc(q.n)+(sLim()?'':'<div class="mu">'+esc(shopName(q.s))+'</div>')+'</td><td class="mono">'+q.q+' ชิ้น</td><td class="mono">'+money2(q.v)+'</td>'+(q.cq?'<td class="mono">'+money2(q.c)+'</td><td class="mono'+(g<0?' bad':'')+'">'+(g<0?'ขาดทุน ':'')+money2(Math.abs(g))+'</td><td class="mono'+(g<0?' bad':'')+'">'+money2(g/q.cq)+'</td>':'<td class="mu">ยังไม่ใส่</td><td class="mu">-</td><td class="mu">-</td>')+'</tr>'}).join('')||'<tr><td colspan="6" class="mu">ยังไม่มียอดขายในช่วงนี้</td></tr>')+'</tbody>';if(T.length)cellLabels($('sPt'));
+    var big=canApps()&&!actShop&&!sShop;$('sAll').classList.toggle('hide',!big);if(big){$('sSt').innerHTML='<thead><tr><th>ร้าน</th><th>คำสั่งซื้อ</th><th>ยอดขาย</th><th>กำไร</th></tr></thead><tbody>'+shops.map(function(s){return[s,sumUp(L.filter(function(o){return o.shop_id===s.id}))]}).sort(function(m,n){return n[1].sale-m[1].sale}).map(function(z){return '<tr><td>'+esc(z[0].name)+'</td><td class="mono">'+z[1].n+'</td><td class="mono">'+money2(z[1].sale)+'</td><td class="mono'+(z[1].net<0?' bad':'')+'">'+money2(z[1].net)+(z[1].un?'<div class="mu">ต้นทุนยังไม่ครบ</div>':'')+'</td></tr>'}).join('')+'</tbody>';cellLabels($('sSt'))}}
+  function renderCust(){if(!sOrders)return;shopSel($('cShop'));var M={},q=$('cq').value.trim().toLowerCase(),dq=telKey(q);
+    sIn().forEach(function(o){var k=telKey(o.phone),c=M[k]||(M[k]={k:k,o:[],n:0,t:0,f:{},nm:''});c.o.push(o);c.nm+=' '+o.name.toLowerCase();if(isPaid(o)){c.n++;c.t+=o.total;o.items.forEach(function(i){c.f[i.n]=(c.f[i.n]||0)+i.q})}});
+    var A=Object.keys(M).map(function(k){return M[k]}),L=A.filter(function(c){return !q||c.nm.indexOf(q)>-1||dq&&c.k.indexOf(dq)>-1}).sort(function(a,b){return(cSort==='sum'?b.t-a.t:cSort==='n'?b.n-a.n:0)||b.o[0].id-a.o[0].id});
+    $('cSort').innerHTML=[['last','สั่งล่าสุด'],['sum','ยอดซื้อสูงสุด'],['n','ซื้อบ่อยสุด']].map(function(x){return '<button type="button" class="btn" data-cs="'+x[0]+'" aria-pressed="'+(cSort===x[0])+'">'+x[1]+'</button>'}).join('');
+    $('cList').innerHTML=L.slice(0,cMax).map(function(c){return '<button type="button" data-cw="'+esc(c.k)+'" aria-pressed="'+(cWho===c.k)+'"><span style="font-weight:600">'+esc(c.o[0].name)+'</span><span class="mono">'+baht(c.t)+'</span><span class="mu">'+esc(c.o[0].phone)+'</span><span class="mu">'+c.o.length+' คำสั่งซื้อ ล่าสุด '+dayTx(c.o[0]._d)+'</span></button>'}).join('')+(L.length>cMax?'<button type="button" class="btn" data-cmore style="display:block;text-align:center">ดูเพิ่มอีก '+(L.length-cMax)+' คน</button>':'')||'<p class="mu">'+(A.length?'ไม่พบลูกค้าที่ค้นหา':'ยังไม่มีลูกค้าสั่งซื้อ')+'</p>';
+    var c=M[cWho],el=$('cDet');if(!c){el.innerHTML='<p class="mu">เลือกลูกค้าเพื่อดูประวัติสั่งซื้อ</p>';return}
+    var o=c.o[0],fv=Object.keys(c.f).sort(function(a,b){return c.f[b]-c.f[a]})[0];
+    el.innerHTML='<h3 style="font-size:20px">'+esc(o.name)+'</h3><p class="mu">'+esc(o.address)+' '+esc(o.zip)+'</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><a class="btn" style="text-decoration:none;color:var(--tx)" href="tel:'+esc(o.phone.replace(/[^\d+]/g,''))+'">โทร '+esc(o.phone)+'</a>'+(o.line_id?'<a class="btn" style="text-decoration:none;color:var(--tx)" href="https://line.me/ti/p/~'+encodeURIComponent(o.line_id)+'" target="_blank" rel="noopener">LINE '+esc(o.line_id)+'</a>':'')+'</div>'
+      +'<div class="fc"><div><span class="mono">'+c.n+'</span><span class="mu">ครั้งที่ซื้อ (เงินเข้าแล้ว)</span></div><div><span class="mono">'+baht(c.t)+'</span><span class="mu">ยอดซื้อรวม</span></div><div><span class="mono">'+(fv?c.f[fv]+' ชิ้น':'-')+'</span><span class="mu">'+(fv?'ซื้อมากสุด: '+esc(fv):'')+'</span></div></div><h3 style="font-size:17px;margin-bottom:8px">ประวัติสั่งซื้อ</h3>'
+      +c.o.map(function(x){return '<button type="button" class="od" data-co="'+x.id+'"><span><span><b class="mono">'+esc(x.code)+'</b> <span class="mu">'+dt(x.created_at)+(sLim()?'':' · '+esc(shopName(x.shop_id)))+'</span></span>'+pill(x.status,OSC)+'</span><span><span>'+x.items.map(function(i){return esc(oItems({items:[i]}))}).join('<br>')+(x.tracking?'<br><span class="mu">เลขพัสดุ '+esc(x.tracking)+'</span>':'')+'</span><span class="mono">'+baht(x.total)+'</span></span></button>'}).join('')}
+  $('sShop').onchange=$('cShop').onchange=function(){sShop=this.value;renderSales();renderCust()};$('cq').oninput=function(){cMax=50;renderCust()};
+  $('viewSales').addEventListener('click',function(e){var b=e.target.closest('[data-sp]');if(b){sPer=b.getAttribute('data-sp');renderSales()}if(e.target.closest('[data-tocost]')){showTab('shop');openCosts()}});
+  $('viewCust').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var g=function(k){return b.getAttribute(k)};
+    if(g('data-cs')){cSort=g('data-cs');renderCust()}if(b.hasAttribute('data-cmore')){cMax+=100;renderCust()}
+    if(b.hasAttribute('data-cw')){cWho=g('data-cw');renderCust();if(window.innerWidth<901)$('cDet').scrollIntoView({behavior:'smooth',block:'start'})}
+    if(g('data-co')){var id=+g('data-co');showTab('orders');loadOrders().then(function(){if(orders.some(function(o){return o.id===id}))openOrd(id);else note('คำสั่งซื้อนี้เก่ามาก ค้นไม่พบในแท็บคำสั่งซื้อ')}).catch(function(){})}});
+  // ใส่ต้นทุน: บันทึกผ่าน save_costs เฉพาะช่องที่แก้
+  function costNum(v){v=String(v).replace(/[,\s฿]/g,'');return v===''?null:/^\d{1,7}(\.\d{1,2})?$/.test(v)?+v:NaN}
+  function costGain(p,c){if(!p.price)return'';var s=saleState(p)==='on'?p.sale_price:p.price;return c==null?'<span class="mu">ยังไม่ใส่</span>':isNaN(c)?'<span class="bad">ใส่ได้เฉพาะตัวเลข</span>':c>s?'<span class="bad">ขาดทุนชิ้นละ <b class="mono">'+money2(c-s)+'</b></span>':'กำไรชิ้นละ <b class="mono">'+money2(s-c)+'</b>'}
+  function openCosts(){var f=$('costBox');f.classList.remove('hide');f.innerHTML='<p class="mu" style="margin:0">กำลังโหลดต้นทุน…</p>';f.scrollIntoView({behavior:'smooth',block:'start'});
+    loadCosts().then(function(){var l=limShop();f.innerHTML='<h3 style="font-size:19px">ต้นทุนสินค้า</h3><p class="mu" style="margin:2px 0 12px">ลูกค้าไม่เห็นตัวเลขนี้ ใช้คิดกำไรในแท็บยอดขาย</p>'+sShops.filter(function(s){return !l||s.id===l}).map(function(s){var P=sProds.filter(function(p){return p.shop_id===s.id});
+        return(l?'':'<h4 style="margin:20px 0 6px;font-size:17px">'+esc(s.name)+'</h4>')+'<label class="lbl" style="max-width:340px;margin-bottom:12px">ค่าส่งและกล่องที่ร้านจ่ายจริง ต่อคำสั่งซื้อ (บาท)<input data-ck="ship" data-id="'+esc(s.id)+'" data-was="'+(s.ship_cost==null?'':+s.ship_cost)+'" inputmode="decimal" value="'+(s.ship_cost==null?'':+s.ship_cost)+'" placeholder="ยังไม่ใส่"></label>'
+          +P.map(function(p){var c=sCost[p.id]==null?null:+sCost[p.id];return '<div class="cr"><span>'+esc(p.name)+'</span><span class="mu">ขาย '+esc(money(p))+'</span><input data-ck="costs" data-id="'+esc(p.id)+'" data-was="'+(c==null?'':c)+'" inputmode="decimal" value="'+(c==null?'':c)+'" placeholder="ต้นทุนต่อชิ้น" aria-label="ต้นทุนต่อชิ้นของ '+esc(p.name)+'"><span>'+costGain(p,c)+'</span></div>'}).join('')}).join('')
+        +'<label class="rsw" style="white-space:normal;margin-top:14px"><input type="checkbox" id="costOld" style="flex:none">ใช้ตัวเลขที่แก้ครั้งนี้กับคำสั่งซื้อเก่าด้วย</label><p class="mu" style="margin:0 0 14px">ติ๊กเมื่อใส่ผิดแล้วมาแก้ ถ้าต้นทุนเพิ่งขึ้นราคา ไม่ต้องติ๊ก กำไรของคำสั่งซื้อเก่าจะคงเดิม</p><div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button class="btn pri" type="submit">บันทึกต้นทุน</button><button class="btn" type="button" id="costX">ปิด</button><span id="costMsg" role="status" class="mu"></span></div>';
+      $('costX').onclick=function(){f.classList.add('hide')}}).catch(function(e){f.innerHTML='<p style="margin:0">โหลดต้นทุนไม่สำเร็จ: '+esc(e.message||e)+'</p>'})}
+  $('pCostBtn').onclick=function(){if($('costBox').classList.contains('hide'))openCosts();else $('costBox').classList.add('hide')};
+  $('costBox').addEventListener('input',function(e){var t=e.target;if(t.getAttribute('data-ck')!=='costs')return;var p=sProds.find(function(x){return x.id===t.getAttribute('data-id')});t.nextElementSibling.innerHTML=costGain(p,costNum(t.value))});
+  $('costBox').onsubmit=function(e){e.preventDefault();var f=this,d={costs:{},ship:{},old:$('costOld').checked},n=0,bad=null;
+    Array.prototype.forEach.call(f.querySelectorAll('[data-ck]'),function(i){var v=costNum(i.value);if(v!==null&&isNaN(v)){bad=bad||i;return}if(String(v===null?'':v)!==i.getAttribute('data-was')){d[i.getAttribute('data-ck')][i.getAttribute('data-id')]=v;n++}});
+    if(bad){$('costMsg').textContent='ใส่ได้เฉพาะตัวเลข';bad.focus();return}if(!n){$('costMsg').textContent='ยังไม่ได้แก้ตัวเลข';return}
+    $('costMsg').textContent='กำลังบันทึก…';ask(sb.rpc('save_costs',{p:d})).then(function(){Array.prototype.forEach.call(f.querySelectorAll('[data-ck]'),function(i){var v=costNum(i.value);i.setAttribute('data-was',v===null?'':v)});$('costOld').checked=false;$('costMsg').textContent='บันทึกแล้ว ดูกำไรได้ที่แท็บยอดขาย'}).catch(function(err){$('costMsg').textContent='บันทึกไม่สำเร็จ: '+(err.message||err)})};
 
   // ---------- ตั้งค่าร้าน ----------
   function loadShopCfg(){if(DEMO)return;Promise.all([ask(sb.rpc('my_shops')),loadShops()]).then(function(r){shopCfg=r[0];renderShopCfg()}).catch(function(e){note('โหลดข้อมูลร้านไม่ได้: '+(e.message||e))})}
@@ -1448,9 +1559,9 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     var apps=canApps();['tabApps','bell'].forEach(function(id){$(id).classList.toggle('hide',!apps)});
     $('inviteBox').classList.toggle('hide',ME.role!=='owner');
     applyRoleName();
-    ['tabOrders','tabShops'].forEach(function(id){$(id).classList.toggle('hide',!canOrders())});
+    ['tabOrders','tabSales','tabCust','tabShops','pCostBtn'].forEach(function(id){$(id).classList.toggle('hide',!canOrders())});
     var P=isPartner();['tabRounds','tabSite','tabRent','tabStages','tabAv','tabContact','tabTeam','pOrderForm'].forEach(function(id){$(id).classList.toggle('hide',P)});
-    if(P){var ph=location.hash.replace('#','');showTab(['shop','shops'].indexOf(ph)>=0?ph:'orders');return}
+    if(P){var ph=location.hash.replace('#','');showTab(['shop','shops','sales','cust'].indexOf(ph)>=0?ph:'orders');return}
     if(!apps){var h=location.hash.replace('#','');showTab(['rounds','site','rent','shop','stages','avengers','contact','team'].indexOf(h)>=0?h:'rounds')}
   }
   function denied(msg){if(sb)sb.auth.signOut();$('app').classList.add('hide');$('setpw').classList.add('hide');$('login').classList.remove('hide');$('loginMsg').textContent=msg}
@@ -1462,7 +1573,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
       Object.assign(ME,res.data,{id:ME.id,email:email});startApp2(email)})
   }
   function startApp2(email){
-    $('login').classList.add('hide');$('setpw').classList.add('hide');$('app').classList.remove('hide');applyRole();if(canApps()&&['#orders','#shop','#shops'].indexOf(location.hash)>=0)showTab(location.hash.slice(1));
+    $('login').classList.add('hide');$('setpw').classList.add('hide');$('app').classList.remove('hide');applyRole();if(canApps()&&['#orders','#sales','#cust','#shop','#shops'].indexOf(location.hash)>=0)showTab(location.hash.slice(1));
     if(DEMO){$('demoTag').classList.remove('hide');$('logout').classList.add('hide');
       rounds=(window.TCT_DEMO_ROUNDS||[]).map(function(r,i){return Object.assign({id:i+1,visible:true,start_time:r.type==='คลาสเรียน'?'10:00':'09:00'},r)});
       var now=Date.now(),g1=rounds.find(function(r){return r.level==='Lv.1+'});list=[
