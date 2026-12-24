@@ -16,7 +16,7 @@ window.TCT_GUARD = (function () {
       const s = document.createElement('script'); s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=TCT_turnstile'; s.async = true; s.onerror = () => no(new Error('blocked')); document.head.append(s);
     });
     api.then(t => {
-      wid = t.render(box, { sitekey: KEY, appearance: 'interaction-only', theme: 'light', language: document.documentElement.lang === 'en' ? 'en' : 'th', callback: give, 'before-interactive-callback': () => { if (waiting.length) box.scrollIntoView({ block: 'center' }); }, 'expired-callback': () => { token = ''; }, 'error-callback': () => { token = ''; return true; } });
+      wid = t.render(box, { sitekey: KEY, appearance: 'interaction-only', theme: 'dark', language: document.documentElement.lang === 'en' ? 'en' : 'th', callback: give, 'before-interactive-callback': () => { if (waiting.length) box.scrollIntoView({ block: 'center' }); }, 'expired-callback': () => { token = ''; }, 'error-callback': () => { token = ''; return true; } });
     }).catch(() => {});
   }
   const human = () => token ? Promise.resolve(token) : new Promise(ok => waiting.push(ok));
