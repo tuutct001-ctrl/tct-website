@@ -10,6 +10,9 @@ create table if not exists public.application_notices (
 alter table public.application_notices enable row level security;
 revoke all on public.application_notices from anon, authenticated;
 grant all on public.application_notices to service_role;
+-- สิทธิ์เท่าที่ function send-confirm และ notify-application ต้องใช้ (ฝั่งเซิร์ฟเวอร์เท่านั้น)
+grant select on public.applications, public.rounds to service_role;
+grant update (mailed) on public.applications to service_role;
 
 create or replace function public.notify_application() returns trigger language plpgsql security definer set search_path = public as $$
 begin
