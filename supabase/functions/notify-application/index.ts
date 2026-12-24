@@ -66,7 +66,7 @@ Deno.serve(async (req) => {
     if (!to.length) throw new Error("no recipients");
     const pass = (Deno.env.get("GMAIL_APP_PASSWORD") || "").replace(/\s/g, "");
     const mail = nodemailer.createTransport({ host: "smtp.gmail.com", port: 465, secure: true, auth: { user: USER, pass }, connectionTimeout: 15000, greetingTimeout: 15000, socketTimeout: 30000 });
-    const info = await mail.sendMail({ from: { name: "TCT แจ้งใบสมัคร", address: USER }, to, ...build(r, rd) });
+    const info = await mail.sendMail({ from: { name: "TCT Adventure Park Thailand", address: USER }, to, ...build(r, rd) });
     await done({ status: "sent", sent_to: info.accepted.length });
     return reply({ ok: true });
   } catch (e) {
