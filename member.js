@@ -72,7 +72,7 @@ window.TCT_MEMBER = (function () {
   const back = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'member.html';
   function login(p, link) {
     put(NEXT, { at: Date.now(), to: onPage ? '' : location.pathname + location.search + location.hash, p });
-    const o = { provider: PROV[p], options: { redirectTo: back() } }; if (p === 'google') o.options.queryParams = { prompt: 'select_account' };
+    const o = { provider: PROV[p], options: { redirectTo: back() } }; o.options.queryParams = p === 'google' ? { prompt: 'select_account' } : { bot_prompt: 'normal' }; // LINE: โชว์ปุ่มเพิ่มเพื่อนบัญชี TCT
     return lib().then(c => link ? c.auth.linkIdentity(o) : c.auth.signInWithOAuth(o)).then(un);
   }
   function finish() {
