@@ -8,7 +8,7 @@
 <link rel="canonical" href="https://tctadventure.com/alumni.html">
 <link rel="icon" href="logo.png">
 <script src="config.js"></script>
-<script src="i18n.js?v=32"></script>
+<script src="i18n.js?v=33"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&amp;family=IBM+Plex+Sans+Thai:wght@400;500;600&amp;family=Chakra+Petch:wght@500;600&amp;display=swap" rel="stylesheet">
 <style>
@@ -128,6 +128,8 @@ dl{margin:0;display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 14px}
 .prose{max-width:74ch}.prose h2{font-size:21px;margin:28px 0 6px}.prose p,.prose li{color:#D8D3CA}.prose ul{margin:6px 0;padding-left:22px}
 @media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}@media(max-width:600px){dl{grid-template-columns:108px minmax(0,1fr)}#main .card{padding:18px}.pg{padding-top:28px}}
 
+.sv{text-align:center;margin:18px 0 0}.sv p{margin-top:8px}
+.svb{position:fixed;inset:0;z-index:60;background:rgba(8,8,7,.94);overflow:auto;display:grid;place-items:center;padding:16px 16px calc(16px + env(safe-area-inset-bottom));color:#F2EEE6;--ac:#E3C565}.svb>div{text-align:center;max-width:420px}.svb img{display:block;margin:12px auto;max-width:100%;max-height:calc(100vh - 190px);max-height:calc(100dvh - 190px);border-radius:16px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}.svb .acts{justify-content:center;margin-top:0}.svb .svh{font-size:16px;margin:0}
 #main{--ok:#9FD4A8}#main h2{font-size:21px}#main .sm{font-size:13px;line-height:1.3}
 .hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;align-items:center}.hero h1{font-size:clamp(28px,3.6vw,42px)}.hero .tct-lbs{margin:22px 0 12px}
 .av{display:flex;align-items:center;gap:18px;margin-bottom:20px;cursor:pointer}.av input{position:absolute;opacity:0;width:1px;height:1px}.av .im{flex:none;width:104px;height:104px;border-radius:50%}.av img.im{object-fit:cover;border:3px solid var(--ac)}.av span.im{display:grid;place-items:center;border:2px dashed rgba(227,197,101,.6);background:rgba(227,197,101,.08);color:var(--ac)}.av svg{width:38px;height:38px}.av b{display:block;font-size:18px}.av .pk{display:inline-block;margin-top:9px;padding:7px 18px;border-radius:99px;background:var(--ac);color:#14130F;font-weight:600;font-size:15px}.av:focus-within .pk{outline:2px solid var(--ac);outline-offset:3px}
@@ -208,7 +210,8 @@ window.TCT_applyContact = function (raw) {
 <script src="member.js?v=6"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
 <script src="tct-card.js?v=2" defer></script>
-<script src="alumni-page.js?v=12" defer></script>
+<script src="tct-card-save.js?v=1" defer></script>
+<script src="alumni-page.js?v=13" defer></script>
 <script src="admin-door.js?v=1"></script>
 </body>
 </html>

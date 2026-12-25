@@ -6,6 +6,9 @@
   const ST = { 'รอตรวจ': '', 'ยืนยันแล้ว': ' ok', 'ไม่ผ่าน': ' no' }, tag = s => `<span class="tag${ST[s]}">${s}</span>`;
   const K = window.TCT_CARD, card = K.card, coh = K.coh, pic = K.pic, alumCard = a => K.alum(a, R); // หน้าตาบัตรอยู่ใน tct-card.js
   const done = () => me && me.status === 'ยืนยันแล้ว'; // ยืนยันแล้ว: แก้ได้เฉพาะรูปกับข้อมูลติดต่อ (update_my_alumni) รุ่นกับชื่อให้แอดมินแก้
+  // เซฟรูปบัตร (tct-card-save.js) แสดงเฉพาะบัตรที่ใช้ได้จริงแล้ว
+  const saveBtn = '<div class="sv"><button type="button" class="btn pri" data-a="save">เซฟรูปบัตร</button><p class="mu" role="status" id="svm">เก็บไว้หรือโพสต์อวดเพื่อนได้เลย</p></div>';
+  const save = b => { if (b.disabled) return; const say = t => { const m = $('svm'); if (m) m.textContent = t; }; b.disabled = true; say('กำลังทำรูป'); window.TCT_SAVE(el.querySelector('.mc'), () => el.querySelector('[data-a=save]')).then(r => say(r ? 'เซฟแล้ว ดูในโฟลเดอร์ดาวน์โหลด' : 'เก็บไว้หรือโพสต์อวดเพื่อนได้เลย')).catch(() => say('ทำรูปไม่สำเร็จ ลองใหม่ หรือแคปหน้าจอแทนได้')).then(() => { b.disabled = false; }); };
   const go = h => { history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : '')); err = ''; draw(); scrollTo(0, 0); const t = el.querySelector('h1'); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); } };
 
   function land() {
@@ -29,7 +32,7 @@ ${f.how === 'r' ? `<div>${Object.keys(by).sort((a, b) => b - a).map(y => `<div c
   }
   function mine() {
     const s = me.status, ok = s === 'ยืนยันแล้ว', no = s === 'ไม่ผ่าน';
-    return `<div class="one"><h1>${ok ? 'ยืนยันแล้ว ยินดีต้อนรับกลับบ้าน' : no ? 'ยังยืนยันไม่ได้' : me.code ? 'นี่คือรหัสของคุณ' : 'ส่งข้อมูลแล้ว'}</h1><p class="mu" style="margin:6px 0 20px">${ok ? me.code ? 'ใช้รหัสหรือ QR นี้แสดงตัวกับทีมงาน TCT' : 'ใช้สิทธิ์ได้แล้ว ทีมงานกำลังใส่รุ่นให้ แล้วบัตรกับรหัสจะขึ้นที่หน้านี้' : no ? 'ทีมงานหาชื่อในรุ่นที่เลือกไม่เจอ แก้ข้อมูลแล้วส่งใหม่ หรือทัก LINE @tctadventure' : me.code ? 'จองรหัสนี้ไว้ให้แล้ว ใช้สิทธิ์ได้เมื่อทีมงานตรวจเสร็จ' : 'ทีมงานจะหารุ่นของคุณให้ แล้วรหัสจะขึ้นที่หน้านี้'}</p>${me.code && !no ? alumCard(me) : ''}
+    return `<div class="one"><h1>${ok ? 'ยืนยันแล้ว ยินดีต้อนรับกลับบ้าน' : no ? 'ยังยืนยันไม่ได้' : me.code ? 'นี่คือรหัสของคุณ' : 'ส่งข้อมูลแล้ว'}</h1><p class="mu" style="margin:6px 0 20px">${ok ? me.code ? 'ใช้รหัสหรือ QR นี้แสดงตัวกับทีมงาน TCT' : 'ใช้สิทธิ์ได้แล้ว ทีมงานกำลังใส่รุ่นให้ แล้วบัตรกับรหัสจะขึ้นที่หน้านี้' : no ? 'ทีมงานหาชื่อในรุ่นที่เลือกไม่เจอ แก้ข้อมูลแล้วส่งใหม่ หรือทัก LINE @tctadventure' : me.code ? 'จองรหัสนี้ไว้ให้แล้ว ใช้สิทธิ์ได้เมื่อทีมงานตรวจเสร็จ' : 'ทีมงานจะหารุ่นของคุณให้ แล้วรหัสจะขึ้นที่หน้านี้'}</p>${me.code && !no ? alumCard(me) + (ok ? saveBtn : '') : ''}
 <section class="card"><div class="row" style="border:0;padding-top:0"><span>สถานะ</span>${tag(s)}</div><div class="row"><span>เคยเรียน</span><span style="text-align:right"><span>${coh(me)}</span>${me.year ? ` · <span>${me.year}</span>` : ''}</span></div><div class="row"><div><b>ส่วนลดจากพาร์ทเนอร์</b><br><span class="mu">${ok ? 'แสดงบัตรนี้กับร้านที่ร่วมรายการ' : 'เปิดดูได้เมื่อทีมงานยืนยันแล้ว'}</span></div></div>
 <div class="acts">${ok ? '<button type="button" class="btn pri" data-go="perks">ดูส่วนลดทั้งหมด</button>' + (me.can ? `<button type="button" class="btn" data-go="edit">${pic(me.photo) ? 'แก้รูปและข้อมูล' : 'เพิ่มรูปและแก้ข้อมูล'}</button>` : '') : `<button type="button" class="btn${no ? ' pri' : ''}" data-go="edit">${no ? 'แก้ข้อมูลแล้วส่งใหม่' : 'แก้ข้อมูล'}</button>`}<a class="btn btn-line" href="member.html">ไปหน้าสมาชิก</a></div></section></div>`;
   }
@@ -53,7 +56,7 @@ ${f.how === 'r' ? `<div>${Object.keys(by).sort((a, b) => b - a).map(y => `<div c
       return `<article class="po" data-no-tr><div class="lo" style="background:${window.TCT_logoOk(s.logo) ? bg : '#1B1A17'}">${window.TCT_logoOk(s.logo) ? `<img src="${esc(s.logo)}" alt="">` : `<b>${esc(nm)}</b>`}</div><div><h2>${esc(nm)}</h2>${o.x ? `<span class="tag ok">${EN ? 'Alumni only' : 'พิเศษเฉพาะศิษย์เก่า'}</span><p class="of">${esc(o.x)}</p>` : `<p class="of">${esc(EN && s.perk_en || s.perk)}</p><p class="mu">${esc(EN && s.pdesc_en || s.pdesc)}</p>`}</div></article>`; }).join('')}</div><div class="promo">${storeBox('h2')}</div><div class="acts"><button type="button" class="btn" data-go="">กลับไปที่บัตร</button></div>`;
   }
   function student(a) {
-    return `<div class="one"><h1>บัตรนักเรียน</h1><p class="mu" style="margin:6px 0 20px">ใช้รหัสหรือ QR นี้แสดงตัวกับทีมงาน TCT</p>${K.student(a)}<div class="acts"><a class="btn btn-line" href="member.html">ไปหน้าสมาชิก</a></div></div>`;
+    return `<div class="one"><h1>บัตรนักเรียน</h1><p class="mu" style="margin:6px 0 20px">ใช้รหัสหรือ QR นี้แสดงตัวกับทีมงาน TCT</p>${K.student(a)}${saveBtn}<div class="acts"><a class="btn btn-line" href="member.html">ไปหน้าสมาชิก</a></div></div>`;
   }
   function draw() {
     const h = location.hash.slice(1), m = /^card-(\d+)$/.exec(h), a = m && apps.find(x => String(x.id) === m[1] && x.code && x.status !== 'ยกเลิก');
@@ -84,7 +87,7 @@ ${f.how === 'r' ? `<div>${Object.keys(by).sort((a, b) => b - a).map(y => `<div c
   });
   el.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-    if (d.a === 'send') return send(); if (d.a === 'pick') return $('pic').click(); if ('go' in d) { if (d.go === 'edit') f = null; return go(d.go); }
+    if (d.a === 'send') return send(); if (d.a === 'save') return save(b); if (d.a === 'pick') return $('pic').click(); if ('go' in d) { if (d.go === 'edit') f = null; return go(d.go); }
     const k = d.r ? 'r' : d.y ? 'y' : ''; if (!k) return;
     if (k === 'r') { const n = +d.r; f.r = f.r.includes(n) ? f.r.filter(x => x !== n) : f.r.concat(n); } else f.y = +d.y;
     err = ''; draw(); el.querySelector(`[data-${k}="${d[k]}"]`).focus({ preventScroll: true });
