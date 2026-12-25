@@ -41,11 +41,12 @@ ${f.how === 'r' ? `<div>${Object.keys(by).sort((a, b) => b - a).map(y => `<div c
   }
   const brands = () => (stages && stages.length ? stages : window.TCT_STAGES_DEFAULT).filter(s => s && s.name && s.show !== false).map(s => window.TCT_fillPartner(Object.assign({}, s)));
   const brandName = s => EN && s.name === 'ประเสริฐกรุ๊ป' ? 'Prasert Group' : s.name, https = u => /^https:\/\//.test(u || '') ? u : '';
-  // ร้านค้าพาร์ทเนอร์: ร้านที่เปิดอยู่ (ไม่รวมร้าน TCT เอง) กับแบรนด์ที่ฝากสินค้าไว้ สิทธิ์มาจากช่อง "สิทธิ์นักเรียน TCT" ของสินค้า
+  // ร้านค้าพาร์ทเนอร์: ร้านที่เปิดอยู่ (ไม่รวมร้าน TCT เอง) กับแบรนด์ที่ฝากสินค้าไว้ สิทธิ์มาจากราคานักเรียน TCT หรือช่องสิทธิ์นักเรียนของสินค้า
+  const perkOf = p => p.tct_off ? 'ลด ' + p.tct_off + '% นักเรียน TCT' : p.tct_price ? 'มีราคานักเรียน TCT' : (p.student || '').trim();
   function stores() {
     const own = shops.filter(s => s.open && s.id !== 'tct').map(s => ({ name: s.name, img: https(s.img), url: 'shop.html?shop=' + encodeURIComponent(String(s.prefix).toLowerCase()), L: prods.filter(p => p.shop_id === s.id && !p.brand) }));
     const by = {}; prods.filter(p => p.brand && p.brand !== 'พาร์ทเนอร์').forEach(p => { (by[p.brand] = by[p.brand] || { name: p.brand, img: https(p.img), url: 'shop.html?p=' + encodeURIComponent(p.id), L: [] }).L.push(p); });
-    return own.concat(Object.values(by)).map(o => { const t = [...new Set(o.L.map(p => (p.student || '').trim()).filter(Boolean))]; return Object.assign(o, { perk: t.length > 1 ? 'มีสิทธิพิเศษหลายรายการ' : t[0] || '', some: t.length && o.L.some(p => !(p.student || '').trim()) }); }).sort((a, b) => !!b.perk - !!a.perk);
+    return own.concat(Object.values(by)).map(o => { const t = [...new Set(o.L.map(perkOf).filter(Boolean))]; return Object.assign(o, { perk: t.length > 1 ? 'มีสิทธิพิเศษหลายรายการ' : t[0] || '', some: t.length && o.L.some(p => !perkOf(p)) }); }).sort((a, b) => !!b.perk - !!a.perk);
   }
   const storeBox = tag => { const L = stores(); return L.length ? `<${tag}>ร้านค้าพาร์ทเนอร์</${tag}><div class="pp">${L.map(o => `<a class="pi" href="${esc(o.url)}"><span class="lo rd">${o.img ? `<img src="${esc(o.img)}" alt="" loading="lazy">` : `<b data-no-tr>${esc(o.name.slice(0, 1))}</b>`}</span><b data-no-tr>${esc(o.name)}</b>${o.perk ? `<span class="pk2">${esc(o.perk)}</span>` : ''}${o.some ? '<span class="mu sm">เฉพาะสินค้าที่ร่วมรายการ</span>' : ''}</a>`).join('')}</div>` : ''; };
   // ข้อความโปรยก่อนลงทะเบียน: ใครให้สิทธิ์อะไรบ้าง ใช้ข้อมูลจริงจากหลังบ้านเท่านั้น
@@ -97,7 +98,7 @@ ${f.how === 'r' ? `<div>${Object.keys(by).sort((a, b) => b - a).map(y => `<div c
   addEventListener('hashchange', draw);
   let ord = [];
   const base = (C.SUPABASE_URL || '').replace(/\/$/, ''), get = q => fetch(base + '/rest/v1/' + q, { headers: { apikey: C.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + C.SUPABASE_ANON_KEY } }).then(r => r.ok ? r.json() : []);
-  const sell = Promise.all([get('shops?select=id,prefix,name,img,open&order=sort,id'), get('products?select=id,shop_id,brand,student,img&show=eq.true&order=sort,id')]).then(r => { shops = r[0]; prods = r[1]; }).catch(() => {});
+  const sell = Promise.all([get('shops?select=id,prefix,name,img,open&order=sort,id'), get('products?select=id,shop_id,brand,student,img,tct_off,tct_price&show=eq.true&order=sort,id')]).then(r => { shops = r[0]; prods = r[1]; }).catch(() => {});
   const set = get('site_settings?select=key,value&key=in.(alumni.rounds,trophy.stages,shops.order)').then(L => L.forEach(x => { if (x.key === 'alumni.rounds') R = D.read(x.value); else try { const v = JSON.parse(x.value); if (x.key === 'shops.order') ord = Array.isArray(v) ? v : []; else stages = v; } catch (e) {} })).catch(() => {});
   Promise.all([M.ready, set, sell]).then(r => { const at = s => { const i = ord.indexOf(s.id); return i < 0 ? 1e6 : i; }; shops.sort((a, b) => at(a) - at(b)); return r; }).then(r => r[0] ? Promise.all([M.rpc('my_alumni').then(x => { me = x; }), M.rpc('my_history').then(x => { apps = (x || {}).apps || []; }).catch(() => {})]) : 0).then(draw)
     .catch(() => { el.innerHTML = '<div class="one"><p class="msg" role="alert">โหลดหน้านี้ไม่สำเร็จ ลองรีเฟรชอีกครั้ง</p></div>'; });
