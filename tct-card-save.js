@@ -40,6 +40,7 @@ window.TCT_SAVE = (function () {
     if (ph) { const i = I.get(ph), s = Math.min(i.width, i.height), d = (R - 5) * 2; x.save(); x.beginPath(); x.arc(cx, cy, R - 5, 0, 7); x.clip(); x.drawImage(i, (i.width - s) / 2, (i.height - s) / 2, s, s, cx - d / 2, cy - d / 2, d, d); x.restore(); }
     const ht = $('.ht'); if (ht) { const m = box(ht, card), hw = ht.clientWidth, hh = ht.clientHeight; x.save(); x.translate(m.x + m.w / 2, m.y + m.h / 2); x.rotate(-22 * Math.PI / 180); x.drawImage(I.get(ht), -hw / 2, -hh / 2, hw, hh); x.restore(); }
     if (lo) { const m = box(lo, card); x.save(); x.beginPath(); x.arc(m.x + m.w / 2, m.y + m.h / 2, m.w / 2, 0, 7); x.clip(); put(lo, m); x.restore(); }
+    const md = $('.md'); if (md) put(md, box(md, card));
     const pl = box($('.pill'), card); round(x, pl.x, pl.y, pl.w, pl.h, 99); x.fillStyle = getComputedStyle($('.pill')).backgroundColor; x.fill();
     if (q) { const m = box($('.qr'), card); round(x, m.x, m.y, m.w, m.h, 16); x.fillStyle = '#fff'; x.fill(); x.imageSmoothingEnabled = false; put(q, box(q, card)); x.imageSmoothingEnabled = true; }
     [...card.querySelectorAll('*')].filter(e => !e.closest('svg')).forEach(e => text(x, e, card));
