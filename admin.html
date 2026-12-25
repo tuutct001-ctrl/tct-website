@@ -295,7 +295,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
       <details><summary style="cursor:pointer;color:var(--ac);min-height:32px">ดูเป็นตาราง</summary><table id="sDt"></table></details></div>
       <div class="bx"><h3 style="font-size:19px">กำไรขาดทุน</h3><div class="pl" id="sPl"></div><p class="mu" id="sNote" style="margin-top:14px"></p></div></div>
     <div class="bx" style="margin-top:18px"><h3 style="font-size:19px">สินค้าตัวไหนทำกำไร</h3><table class="stk" id="sPt"></table></div>
-    <div class="bx hide" id="sAll" style="margin-top:18px"><h3 style="font-size:19px">ทุกร้าน</h3><p class="mu">ส่วนนี้เห็นเฉพาะเจ้าของและแอดมิน ร้านพาร์ทเนอร์เห็นแค่ร้านตัวเอง</p><table class="stk" id="sSt"></table></div>
+    <div class="bx hide" id="sAll" style="margin-top:18px"><h3 style="font-size:19px">ทุกร้าน</h3><p class="mu">ส่วนนี้เห็นเฉพาะเจ้าของ ร้านพาร์ทเนอร์เห็นแค่ร้านตัวเอง</p><table class="stk" id="sSt"></table></div>
   </div>
   <!-- CUSTOMERS VIEW: ประวัติสั่งซื้อของลูกค้าแต่ละคน (รวมจากเบอร์โทร) -->
   <div id="viewCust" class="hide sx">
@@ -403,7 +403,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
           </div>
           <label class="lbl">สิทธิ์<select id="invRole">
             <option value="editor">ผู้แก้ไขเนื้อหา · แก้รูป ราคา รอบเรียน สินค้า ช่องทางติดต่อ (ไม่เห็นใบสมัคร)</option>
-            <option value="manager">แอดมิน · ทำได้ทุกอย่างรวมถึงดูใบสมัคร แต่เพิ่มแอดมินไม่ได้</option>
+            <option value="manager">แอดมิน · ดูใบสมัครและคำสั่งซื้อได้ แต่ไม่เห็นยอดขายและกำไร และเพิ่มแอดมินไม่ได้</option>
             <option value="owner">เจ้าของ · สิทธิ์เต็มเหมือนครูตู่ รวมถึงจัดการทีมงาน</option>
             <option value="partner">พาร์ทเนอร์ · ดูแลสินค้าและคำสั่งซื้อของร้านตัวเองเท่านั้น แตะส่วนอื่นของเว็บไม่ได้</option>
           </select></label>
@@ -1049,6 +1049,8 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     $('actBar').classList.toggle('hide',!id);$('actName').textContent=id?shopName(id):'';
     ['tabApps','tabRounds','tabSite','tabRent','tabStages','tabAv','tabContact','tabTeam','pOrderForm'].forEach(function(x){$(x).classList.toggle('hide',!!id)});showTab(id?'orders':'shops');scrollTo(0,0)}
   function canOrders(){return canApps()||isPartner()}
+  // ยอดขาย ต้นทุน กำไร: เจ้าของ และพาร์ทเนอร์เฉพาะร้านตัวเอง แอดมินไม่เห็น (ฐานข้อมูลบังคับด้วย can_cost)
+  function canSales(){return ME.role==='owner'||isPartner()}
   function safeUrl(u){u=String(u||'').trim();return /^(https:\/\/|tel:|mailto:)/i.test(u)?u:''}
   function baht(n){return '฿'+Number(n).toLocaleString('en-US')}
   function ask(p){return p.then(function(r){if(r.error)throw r.error;return r.data})}
@@ -1063,7 +1065,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
   function stockText(p){if(!p.stock)return'';var n=stockLeft(p);return n?'เหลือ '+n+' ชิ้น'+(''in p.stock?'':(function(){var o=stockKeys(cleanList(p.sizes||''),cleanList(p.colors||'')).filter(function(k){return !p.stock[k]}).length;return o?' · หมด '+o+' แบบ':''})()):'สต็อกหมด'}
   function cleanList(s){return s.split(/[,\n]/).map(function(x){return x.trim()}).filter(Boolean).join(', ')}
   function loadShops(){if(DEMO)return Promise.resolve();return ask(sb.from('shops').select('id,prefix,name,img,open,sort,ship,bank,bank_no,bank_owner,max_products').order('sort').order('id')).then(function(d){shops=d;if(isPartner())shops=d.filter(function(x){return x.id===ME.shop_id})})}
-  function loadProds(cb){Promise.all([loadShops(),DEMO?[]:ask(sb.from('products').select('*').order('sort').order('id')),DEMO||!canOrders()?null:ask(sb.from('product_costs').select('product_id,cost')).catch(function(){return null})]).then(function(r){costOk=!!r[2];if(r[2]){sCost={};r[2].forEach(function(c){sCost[c.product_id]=c.cost})}prods=r[1].filter(function(p){var l=limShop();return !l||p.shop_id===l});if(curProd)curProd=prods.find(function(p){return p.id===curProd.id})||null;(cb||renderShop)()}).catch(function(e){note('โหลดสินค้าไม่ได้: '+(e.message||e))})}
+  function loadProds(cb){Promise.all([loadShops(),DEMO?[]:ask(sb.from('products').select('*').order('sort').order('id')),DEMO||!canSales()?null:ask(sb.from('product_costs').select('product_id,cost')).catch(function(){return null})]).then(function(r){costOk=!!r[2];if(r[2]){sCost={};r[2].forEach(function(c){sCost[c.product_id]=c.cost})}prods=r[1].filter(function(p){var l=limShop();return !l||p.shop_id===l});if(curProd)curProd=prods.find(function(p){return p.id===curProd.id})||null;(cb||renderShop)()}).catch(function(e){note('โหลดสินค้าไม่ได้: '+(e.message||e))})}
   // โปรโมชัน: นับวันตามเวลาไทย ให้ตรงกับ now_price ในฐานข้อมูล
   function saleState(p){if(!p.sale_price)return'';var t=new Date(Date.now()+7*36e5).toISOString().slice(0,10);return p.sale_from&&t<p.sale_from?'soon':p.sale_to&&t>p.sale_to?'over':'on'}
   function saleText(p){var s=saleState(p);return !s?'':s==='soon'?'ลดเหลือ '+baht(p.sale_price)+' ตั้งแต่ '+dt(p.sale_from)+(p.sale_to?' ถึง '+dt(p.sale_to):''):s==='over'?'โปรโมชันจบแล้วเมื่อ '+dt(p.sale_to):'กำลังลด จากปกติ '+baht(p.price)+(p.sale_to?' ถึง '+dt(p.sale_to):' ยังไม่กำหนดวันจบ')}
@@ -1310,7 +1312,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
   function orderToast(o){if(orders.some(function(x){return x.id===o.id}))return;orders.unshift(o);renderOrders();beep();note('คำสั่งซื้อใหม่ '+o.code+' · '+shopName(o.shop_id)+' · '+baht(o.total))}
 
   // ---------- ยอดขาย กำไร และประวัติลูกค้า ----------
-  // ต้นทุนใช้ค่าที่จดไว้ตอนสั่งซื้อ (items[].cost, orders.ship_cost) ถ้าไม่มีจึงใช้ต้นทุนปัจจุบัน นับเฉพาะ เตรียมส่ง และ ส่งแล้ว
+  // ต้นทุนใช้ค่าที่จดไว้ตอนสั่งซื้อ (ตาราง order_costs) ถ้าไม่มีจึงใช้ต้นทุนปัจจุบัน นับเฉพาะ เตรียมส่ง และ ส่งแล้ว
   var sOrders=null,sCost={},sShops=[],sProds=[],sPer='30',sShop='',cWho='',cSort='last',cMax=50,DY=864e5;
   function telKey(t){return String(t||'').replace(/\D/g,'').replace(/^66(?=\d{8,9}$)/,'0')}
   function dayNo(t){return Math.floor((t+7*36e5)/DY)}
@@ -1320,14 +1322,16 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
   function sLim(){return limShop()||sShop}
   function sIn(){var l=sLim();return(sOrders||[]).filter(function(o){return !l||o.shop_id===l})}
   function unitCost(i){return i.cost!=null?+i.cost:sCost[i.id]!=null?+sCost[i.id]:null}
-  function allOrders(from){return ask(sb.from('orders').select('id,code,shop_id,created_at,name,phone,line_id,address,zip,items,ship,ship_cost,total,status,tracking,carrier').order('id',{ascending:false}).range(from,from+999)).then(function(d){return d.length<1000?d:allOrders(from+1000).then(function(x){return d.concat(x)})})}
+  function allOrders(from){return ask(sb.from('orders').select('id,code,shop_id,created_at,name,phone,line_id,address,zip,items,ship,total,status,tracking,carrier').order('id',{ascending:false}).range(from,from+999)).then(function(d){return d.length<1000?d:allOrders(from+1000).then(function(x){return d.concat(x)})})}
+  // ต้นทุนที่จดไว้ตอนขาย (ตาราง order_costs) ใส่กลับเข้าไปในรายการเพื่อคิดกำไร
+  function orderCosts(from){return ask(sb.from('order_costs').select('order_id,costs,ship_cost').order('order_id',{ascending:false}).range(from,from+999)).then(function(d){return d.length<1000?d:orderCosts(from+1000).then(function(x){return d.concat(x)})})}
   function loadCosts(){return Promise.all([ask(sb.from('product_costs').select('product_id,cost')),ask(sb.rpc('my_shops')),ask(sb.from('products').select('id,name,shop_id,price,sale_price,sale_from,sale_to,brand,url,price_note').order('sort').order('id')),loadShops()]).then(function(r){sCost={};r[0].forEach(function(c){sCost[c.product_id]=c.cost});sShops=r[1];sProds=r[2].filter(function(p){return !p.brand&&!p.url})})}
-  function loadSales(){if(DEMO||!canOrders())return;Promise.all([allOrders(0),loadCosts()]).then(function(r){sOrders=r[0];sOrders.forEach(function(o){o._d=dayNo(Date.parse(o.created_at))});renderSales();renderCust()}).catch(function(e){$('sRange').textContent='โหลดไม่สำเร็จ ลองรีเฟรชหน้า';note('โหลดยอดขายไม่ได้: '+(e.message||e))})}
+  function loadSales(){if(DEMO||!canOrders())return;Promise.all([allOrders(0),canSales()?loadCosts():loadShops(),canSales()?orderCosts(0):[]]).then(function(r){sOrders=r[0];var K={};r[2].forEach(function(c){K[c.order_id]=c});sOrders.forEach(function(o){var c=K[o.id];if(c){o.ship_cost=c.ship_cost;o.items.forEach(function(i){if(c.costs[i.id]!=null)i.cost=c.costs[i.id]})}o._d=dayNo(Date.parse(o.created_at))});renderSales();renderCust()}).catch(function(e){$('sRange').textContent='โหลดไม่สำเร็จ ลองรีเฟรชหน้า';note('โหลดยอดขายไม่ได้: '+(e.message||e))})}
   function sumUp(L){var r={n:0,sale:0,cost:0,un:0,ship:0,sc:0,noSc:0};L.forEach(function(o){if(!isPaid(o))return;r.n++;r.ship+=o.ship;var h=sShops.find(function(x){return x.id===o.shop_id})||{},c=o.ship_cost!=null?o.ship_cost:h.ship_cost;if(c==null)r.noSc++;else r.sc+=+c;
       (o.items||[]).forEach(function(i){var u=unitCost(i);r.sale+=i.p*i.q;if(u==null)r.un+=i.p*i.q;else r.cost+=u*i.q})});r.gp=r.sale-r.cost;r.net=r.gp+r.ship-r.sc;return r}
   function shopSel(el){var hid=!!limShop()||shops.length<2;el.classList.toggle('hide',hid);el.innerHTML='<option value="">ทุกร้าน</option>'+shops.map(function(s){return '<option value="'+esc(s.id)+'">'+esc(s.name)+'</option>'}).join('');el.value=sShop}
   function cellLabels(t){Array.prototype.forEach.call(t.querySelectorAll('td'),function(c){c.setAttribute('data-l',t.rows[0].cells[c.cellIndex].textContent)})}
-  function renderSales(){if(!sOrders)return;shopSel($('sShop'));
+  function renderSales(){if(!sOrders||!canSales())return;shopSel($('sShop'));
     var all=sIn(),now=dayNo(Date.now()),nd=new Date(now*DY),y=nd.getUTCFullYear(),m=nd.getUTCMonth(),U=function(a,b){return Date.UTC(a,b,1)/DY},first=all.reduce(function(a,o){return Math.min(a,o._d)},now);
     var sp={d:[now,now],7:[now-6,now],30:[now-29,now],m:[U(y,m),now],pm:[U(y,m-1),U(y,m)-1],all:[first,now]}[sPer],a=sp[0],b=sp[1],len=b-a+1,rng=function(x,z){return all.filter(function(o){return o._d>=x&&o._d<=z})},L=rng(a,b),r=sumUp(L);
     $('sRange').textContent=(a===b?'':dayTx(a)+' ถึง ')+dayTx(b)+' '+new Date(b*DY).getUTCFullYear();
@@ -1668,7 +1672,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     var apps=canApps();['tabApps','bell'].forEach(function(id){$(id).classList.toggle('hide',!apps)});
     $('inviteBox').classList.toggle('hide',ME.role!=='owner');
     applyRoleName();
-    ['tabOrders','tabSales','tabCust','tabShops','pCostBtn'].forEach(function(id){$(id).classList.toggle('hide',!canOrders())});
+    ['tabOrders','tabCust','tabShops'].forEach(function(id){$(id).classList.toggle('hide',!canOrders())});['tabSales','pCostBtn'].forEach(function(id){$(id).classList.toggle('hide',!canSales())});
     var P=isPartner();['tabRounds','tabSite','tabRent','tabStages','tabAv','tabContact','tabTeam','pOrderForm'].forEach(function(id){$(id).classList.toggle('hide',P)});
     if(P){var ph=location.hash.replace('#','');showTab(['shop','shops','sales','cust'].indexOf(ph)>=0?ph:'orders');return}
     if(!apps){var h=location.hash.replace('#','');showTab(['rounds','site','rent','shop','stages','avengers','contact','team'].indexOf(h)>=0?h:'rounds')}
@@ -1682,7 +1686,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
       Object.assign(ME,res.data,{id:ME.id,email:email});startApp2(email)})
   }
   function startApp2(email){
-    $('login').classList.add('hide');$('setpw').classList.add('hide');$('app').classList.remove('hide');applyRole();if(canApps()&&['#orders','#sales','#cust','#shop','#shops'].indexOf(location.hash)>=0)showTab(location.hash.slice(1));
+    $('login').classList.add('hide');$('setpw').classList.add('hide');$('app').classList.remove('hide');applyRole();if(canApps()&&['#orders','#cust','#shop','#shops'].concat(canSales()?'#sales':[]).indexOf(location.hash)>=0)showTab(location.hash.slice(1));
     if(DEMO){$('demoTag').classList.remove('hide');$('logout').classList.add('hide');
       rounds=(window.TCT_DEMO_ROUNDS||[]).map(function(r,i){return Object.assign({id:i+1,visible:true,start_time:r.type==='คลาสเรียน'?'10:00':'09:00'},r)});
       var now=Date.now(),g1=rounds.find(function(r){return r.level==='Lv.1+'});list=[
