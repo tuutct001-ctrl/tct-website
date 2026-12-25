@@ -15,8 +15,8 @@
 <script src="alumni-data.js?v=1"></script>
 <script src="admin-people.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
-<script src="tct-card.js?v=2"></script>
-<link rel="stylesheet" href="tct-card.css?v=2">
+<script src="tct-card.js?v=3"></script>
+<link rel="stylesheet" href="tct-card.css?v=3">
 <script src="avengers-data.js"></script>
 <script src="mail.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1007,7 +1007,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
   var pPh={};
   function pPics(p){var el=$('pPics');if(!el)return;var l=p.alum,ph=l&&(l.photo||(pPh[l.id]||{}).v)||'',seen={};if(!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(ph))ph='';
     var K=TCT_CARD,H=l&&l.code&&l.status!=='ไม่ผ่าน'?K.alum(Object.assign({},l,{photo:ph}),TCT_ALUMNI.read(site['alumni.rounds'])):'';if(H)ph='';
-    H+=p.apps.filter(function(a){return a.student_code&&a.status!=='ยกเลิก'}).map(function(a){var r=rounds.find(function(x){return x.id===a.round_id})||{};return K.student({name:a.full_name,cohort:r.cohort,course:a.course,code:a.student_code,start:r.start_date})}).join('');
+    H+=p.apps.filter(function(a){return a.student_code&&a.status!=='ยกเลิก'}).map(function(a){var r=rounds.find(function(x){return x.id===a.round_id})||{};return K.student({name:a.full_name,cohort:r.cohort,course:a.course,code:a.student_code,start:r.start_date,end:r.end_date,status:a.status})}).join('');
     el.innerHTML=H+(ph?'<button type="button" class="pf pz" data-pz aria-label="ขยายรูปที่แนบตอนยืนยันศิษย์เก่า"><img src="'+ph+'" alt="รูปที่แนบตอนยืนยันศิษย์เก่า"></button>':'')+p.apps.filter(function(a){return a.photo_path&&!seen[a.photo_path]&&(seen[a.photo_path]=1)}).map(function(a){return '<button type="button" class="pf pz" data-pz data-pf="'+esc(a.photo_path)+'" aria-label="ขยายรูปถ่ายจากใบสมัคร '+esc(a.course)+'"></button>'}).join('');pfLoad();
     if(DEMO||!l||l.photo||(pPh[l.id]&&pPh[l.id].t>Date.now()))return;pPh[l.id]={v:(pPh[l.id]||{}).v,t:Date.now()+300000};
     sb.rpc('alumni_photo',{who:l.id}).then(function(r){if(r.error){if(r.error.code!=='PGRST202')delete pPh[l.id];return}if(r.data===pPh[l.id].v)return;pPh[l.id].v=r.data;var c=ppl.find(function(x){return x.id===pWho});if(c&&c.alum&&c.alum.id===l.id)pPics(c)})}

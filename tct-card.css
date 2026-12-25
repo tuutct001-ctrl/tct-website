@@ -18,3 +18,6 @@
 .mc.x .tw{animation:mctw 2.4s ease-in-out infinite}.mc.x .rd{animation:mcrd .9s ease-in-out infinite}
 @keyframes mcfall{to{transform:translate(18px,640px)}}@keyframes mctw{50%{opacity:.35}}@keyframes mcrd{50%{transform:translateY(-1.6px)}}
 @media(prefers-reduced-motion:reduce){.mc.x *{animation:none!important}.mc.x .sn i:nth-child(n){top:calc(var(--d)*0 + 6%)}.mc.x .sn i:nth-child(3n){top:34%}.mc.x .sn i:nth-child(3n+1){top:58%}}
+/* ราวเหรียญ: ติดอกใต้รูป */
+.mc:has(>.md){grid-template:"hd" auto "ph" auto "md" auto "who" 1fr "qr" auto "id" auto/minmax(0,1fr)}.mc.x:has(>.md){grid-template:"hd" auto "ph" auto "md" auto "who" 1fr "row" auto/minmax(0,1fr)}
+.mc .md{grid-area:md;display:block;width:100%;height:auto;margin-top:-26px;position:relative;z-index:1}
