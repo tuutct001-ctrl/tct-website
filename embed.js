@@ -1,6 +1,7 @@
 // ฝังวิดีโอในหน้าบทความอัตโนมัติ (ใช้ได้ทุกหน้าที่โหลดไฟล์นี้)
 // วิธีใช้: วางลิงก์ไว้ในย่อหน้าของตัวเอง เช่น <p><a href="https://youtu.be/xxxx">ชื่อคลิป</a></p>
 // รองรับ YouTube (watch, youtu.be, shorts, live) และวิดีโอ/Reel สาธารณะของ Facebook
+// ถ้าเป็น Reel แนวนอน ให้เติม data-wide ในแท็ก a
 // ลิงก์ที่อยู่ปนกับข้อความจะไม่ถูกแปลง
 (function () {
   function parse(u) {
@@ -26,6 +27,7 @@
       var box = a.parentNode;
       if (box.textContent.trim() !== a.textContent.trim() || !box.getClientRects().length) return;
       var v = parse(a.href); if (!v) return;
+      if (a.hasAttribute('data-wide')) v.tall = false;
       var w = document.createElement('div'), f = document.createElement('iframe');
       w.className = 'tct-video' + (v.tall ? ' tall' : '');
       f.title = a.textContent.trim(); f.loading = 'lazy'; f.allowFullscreen = true;
