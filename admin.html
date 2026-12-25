@@ -58,7 +58,7 @@ a{color:var(--ac)}
 .sx .wb{background:rgba(240,162,122,.12);border-radius:14px;padding:12px 16px;margin-top:14px}.sx .wb .chs{margin-top:10px}
 #pPics{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}#pPics:empty{display:none}#pPics .mc{margin:0;flex:0 1 320px}#pPics .mc .hd{margin:0;gap:9px;flex-wrap:nowrap;justify-content:flex-start}.pf.pz{width:132px;height:132px;border-radius:16px;font-size:32px;padding:0;cursor:zoom-in}.pf.pz.on{width:100%;height:auto;cursor:zoom-out}.pf.pz.on img{height:auto}
 #pBack{display:none;margin-bottom:12px;min-height:44px}
-@media(max-width:900px){#viewPeople .cst>div:last-child{display:none}#viewPeople.one .cst>div:last-child,#viewPeople.one #pBack{display:block}#viewPeople.one .cst>div:first-child,#viewPeople.one .hd,#viewPeople.one .al,#viewPeople.one #pNote,#viewPeople.one #pChips{display:none}#viewPeople.one #pPics .hd{display:flex}}
+@media(max-width:900px){#viewPeople .cst>div:last-child{display:none}#viewPeople.one .cst>div:last-child,#viewPeople.one #pBack{display:block}#viewPeople.one .cst>div:first-child,#viewPeople.one .hd,#viewPeople.one .al,#viewPeople.one #peNote,#viewPeople.one #pChips{display:none}#viewPeople.one #pPics .hd{display:flex}}
 @media(max-width:600px){.sx .al{grid-template-columns:minmax(0,1fr)}.sx .fl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sx .fl input{grid-column:1/-1}.sx .fl select{width:100%}}
 /* ยอดขายและลูกค้า */
 .sx{max-width:1400px;margin:0 auto;padding:24px}.sx .bx,#costBox{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:22px}.sx .hd{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}.sx .chs{display:flex;flex-wrap:wrap;gap:8px}.sx .chs .btn{min-height:44px}.sx .chs [aria-pressed=true]{border-color:var(--ac);color:var(--ac)}
@@ -229,7 +229,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
   <div id="viewPeople" class="hide sx">
     <div class="hd"><div><h2 style="font-size:22px">สมาชิกและลูกค้าทั้งหมด</h2><p class="mu">รวมสมาชิกเว็บ คนสมัครเรียน และคนซื้อของ คนเดียวกันอยู่ในรายการเดียว</p></div></div>
     <div class="bx al" id="pAlum"></div>
-    <p class="wrn hide" id="pNote" role="status"></p>
+    <p class="wrn hide" id="peNote" role="status"></p>
     <div class="chs" id="pChips"></div>
     <div class="cst" style="margin-top:14px"><div><div class="fl" style="margin-top:0"><input id="pq" type="search" placeholder="ค้นหาชื่อ เบอร์โทร อีเมล หรือรหัส" aria-label="ค้นหาสมาชิก"><select id="pVia" aria-label="การเป็นสมาชิก"><option value="">เป็นและไม่เป็นสมาชิก</option><option value="any">สมาชิกเว็บทั้งหมด</option><option value="LINE">สมาชิกผ่าน LINE</option><option value="Google">สมาชิกผ่าน Google</option><option value="no">ไม่ได้เป็นสมาชิก</option></select><select id="pSort" aria-label="เรียงลำดับ"><option value="last">ติดต่อล่าสุดก่อน</option><option value="first">รายชื่อใหม่ก่อน</option></select></div><div class="cl" id="pList"></div></div>
       <div><button type="button" class="btn" id="pBack">กลับไปรายชื่อ</button><div class="bx" id="pDet"></div></div></div>
@@ -985,7 +985,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     if(!pRaw)$('pDet').innerHTML='<p class="mu">กำลังโหลด…</p>';
     Promise.all([pGet('list_people',{members:[],links:[],off:true}),pGet('list_alumni',[]),allOrders(0),shops.length?0:loadShops()]).then(function(r){var N={members:r[0].members,links:r[0].links,off:r[0].off,alum:r[1],orders:r[2]},j=JSON.stringify([N,list,rounds]);pBusy=false;if(pAgain){pAgain=false;setTimeout(loadPeople,0)}if(j===loadPeople.last)return;loadPeople.last=j;pRaw=N;pSay('');buildPeople()})
       .catch(function(e){pBusy=pAgain=false;pSay('โหลดรายชื่อไม่สำเร็จ: '+(e.message||e))})}
-  function pSay(t){$('pNote').textContent=t;$('pNote').classList.toggle('hide',!t)}
+  function pSay(t){$('peNote').textContent=t;$('peNote').classList.toggle('hide',!t)}
   function buildPeople(){ppl=TCT_PEOPLE.build({members:pRaw.members.map(function(m){return Object.assign({},m)}),alum:pRaw.alum,links:pRaw.links,orders:pRaw.orders,apps:list.map(function(a){return Object.assign({},a)}),rounds:rounds,today:todayIso()});
     if(pRaw.off)pSay('ตอนนี้ยังไม่แสดงสมาชิกที่แค่เข้าสู่ระบบโดยยังไม่เคยสมัครเรียน ซื้อของ หรือยืนยันศิษย์เก่า');renderPeople();renderPerson()}
   var PV={LINE:['#04220F','#06C755'],Google:['#1B1A17','#F2EEE6']},pTag=function(t,c,b){return '<span class="pill" style="color:'+c+';background:'+b+'">'+esc(t)+'</span>'};
