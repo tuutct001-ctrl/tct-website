@@ -107,6 +107,9 @@ button.av-row{cursor:pointer}button.av-row:nth-child(odd){background:#161512}but
 @media (max-width:760px){.av-hd{display:none}.av-row{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px;text-align:left;border-radius:12px}.av-row .av-nm{grid-column:2/4}.av-row .av-t{grid-column:4;grid-row:1;text-align:right}.av-c i{display:block}.av-ft .av-nm{grid-column:1/4;padding:0}.av-ft i{color:#14130F}.av-ft .av-t{font-size:22px}}
 @media (max-width:760px){.av-stats{grid-template-columns:minmax(0,1fr);gap:18px;padding:20px 18px}.av-sum{padding:0 0 18px;border-right:0;border-bottom:1px solid rgba(242,238,230,0.12)}.av-sum b{font-size:44px}.av-pf{grid-template-columns:1fr 1fr}}
 nav.main a.nav-al,header nav a.nav-al{border:1px solid #E3C565!important;border-radius:999px;padding:5px 15px!important;color:#E3C565!important;font-weight:600;white-space:nowrap;text-decoration:none!important}nav.main a.nav-al:hover,header nav a.nav-al:hover,nav.main a.nav-al[aria-current]{background:#E3C565;color:#14130F!important}@media(min-width:1181px){nav.main{column-gap:16px!important}.brand small{white-space:nowrap}}@media(max-width:1180px){header nav a.nav-al{order:-1}header nav .tct-mem{order:-2}}
+/* แถบเมนูหน้าย่อย: เว้นขอบซ้ายขวาเท่าเนื้อหา และจอกลางแยกเมนูเป็นบรรทัดที่สองเหมือนหน้าแรก */
+@media(min-width:481px){.wrap.hrow{padding-left:24px;padding-right:24px}}
+@media(min-width:761px) and (max-width:1320px){.hrow{flex-wrap:wrap;gap:4px 12px}nav.main{order:3;width:100%;margin-left:0}.hrow .hdr-btn{margin-left:0}}
 </style>
 </head>
 <body>

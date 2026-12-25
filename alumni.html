@@ -144,6 +144,9 @@ nav.main a.nav-al,header nav a.nav-al{border:1px solid #E3C565!important;border-
 .promo{margin-top:64px}.promo h2{font-size:clamp(23px,2.8vw,30px)!important;line-height:1.35}.promo h2+.mu{margin-top:6px;max-width:62ch}.promo h3{font-size:18px;margin:28px 0 12px}.promo:empty{display:none}.tease{margin-top:10px;color:var(--ac);font-weight:500}
 .pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}h2+.pp{margin-top:16px}.pi{display:flex;flex-direction:column;gap:3px;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:12px 12px 15px;color:var(--tx);text-decoration:none;overflow-wrap:anywhere}a.pi:hover{border-color:var(--ac);color:var(--tx)}.pi>b{font-weight:600;line-height:1.4}.pi .lo{height:92px;border-radius:10px;display:grid;place-items:center;padding:12px;margin-bottom:8px}.pi .lo img{max-width:100%;max-height:66px;display:block}.pi .rd{background:var(--bg);padding:8px}.pi .rd img{width:76px;height:76px;max-height:none;border-radius:50%;object-fit:cover}.pi .rd b{font-size:32px}.pk2{font-weight:600;font-size:18px;line-height:1.35;color:var(--ac)}#main .pi .sm{line-height:1.45}
 @media(max-width:600px){.promo{margin-top:44px}.pp{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+/* แถบเมนูหน้าย่อย: เว้นขอบซ้ายขวาเท่าเนื้อหา และจอกลางแยกเมนูเป็นบรรทัดที่สองเหมือนหน้าแรก */
+@media(min-width:481px){.wrap.hrow{padding-left:24px;padding-right:24px}}
+@media(min-width:761px) and (max-width:1320px){.hrow{flex-wrap:wrap;gap:4px 12px}nav.main{order:3;width:100%;margin-left:0}.hrow .hdr-btn{margin-left:0}}
 </style>
 <link rel="stylesheet" href="tct-card.css?v=3">
 </head>
