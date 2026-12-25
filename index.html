@@ -7,7 +7,7 @@
 <meta name="description" content="เรียนขี่บิ๊กไบค์แอดเวนเจอร์กับครูตู่ แชมป์ GS Trophy Thailand 2022 ที่สนาม TCT Adventure Park Thailand จ.ขอนแก่น">
 <link rel="icon" href="logo.png">
 <script src="config.js"></script>
-<script src="i18n.js?v=26"></script>
+<script src="i18n.js?v=27"></script>
 <style>html{scroll-behavior:smooth}  .pts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px 24px; }
   .pt-logo { height: 132px; border-radius: 14px; padding: 18px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; overflow: hidden; }
   .pt-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -444,6 +444,7 @@ nav.main a.nav-al,header nav a.nav-al{border:1px solid #E3C565!important;border-
 <section id="news" style="max-width: 1240px; margin: 0 auto; padding: 112px 32px 0">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 32px"><div><p style="margin: 0 0 12px; font-family: 'Chakra Petch', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.22em; color: #E3C565">NEWS</p><h2 style="margin: 0; font-size: 32px; font-weight: 600">ข่าวสารล่าสุด</h2></div></div>
 <div id="tct-news" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 20px">
+<a href="news-xl750-transalp-eclutch.html" style="display: block; text-decoration: none; color: #F2EEE6; background: #1B1A17; border: 1px solid rgba(242,238,230,0.08); border-radius: 20px; padding: 28px"><p style="margin: 0 0 10px; font-family: 'Chakra Petch', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; color: #E3C565">25 ธ.ค. 2026</p><h3 style="margin: 0 0 8px; font-size: 21px; font-weight: 600; line-height: 1.4">ครูตู่ลอง Honda XL750 Transalp E-Clutch กับแก๊งเพื่อน</h3><p style="margin: 0; color: #A8A29A; font-size: 16px">ความเห็นจากครูตู่ ต่อ Adventure Boy นัทบ้า และตันโจ หลังลุยทรายและทางดิน พร้อมคลิปและสเปกทางการ</p></a>
 <a href="news-zontes-703f.html" style="display: block; text-decoration: none; color: #F2EEE6; background: #1B1A17; border: 1px solid rgba(242,238,230,0.08); border-radius: 20px; padding: 28px"><p style="margin: 0 0 10px; font-family: 'Chakra Petch', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; color: #E3C565">22 ธ.ค. 2026</p><h3 style="margin: 0 0 8px; font-size: 21px; font-weight: 600; line-height: 1.4">ครูตู่ร่วมทดสอบ Zontes 703F กับ Viewfinder</h3><p style="margin: 0; color: #A8A29A; font-size: 16px">สรุปรีวิวจากทริปขี่จริงราว 300 กม. ทั้งถนนดำและทางฝุ่น พร้อมความเห็นหลังขี่และสเปกรถ</p></a>
 <a href="https://www.facebook.com/tacticalcamp" style="display: block; text-decoration: none; color: #F2EEE6; background: #1B1A17; border: 1px solid rgba(242,238,230,0.08); border-radius: 20px; padding: 28px"><p style="margin: 0 0 10px; font-family: 'Chakra Petch', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; color: #E3C565">13 ธ.ค. 2026</p><h3 style="margin: 0 0 8px; font-size: 21px; font-weight: 600; line-height: 1.4">ปฏิทิน TCT YEAR PLAN 2027 มาแล้ว</h3><p style="margin: 0; color: #A8A29A; font-size: 16px">รวมตารางคลาสเรียนและกิจกรรม TCT ประจำปี 2570 ล็อกวันได้เลย</p></a>
 <a href="https://www.facebook.com/tacticalcamp" style="display: block; text-decoration: none; color: #F2EEE6; background: #1B1A17; border: 1px solid rgba(242,238,230,0.08); border-radius: 20px; padding: 28px"><p style="margin: 0 0 10px; font-family: 'Chakra Petch', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.1em; color: #E3C565">6 ธ.ค. 2026</p><h3 style="margin: 0 0 8px; font-size: 21px; font-weight: 600; line-height: 1.4">จบแล้ว TCT Trophy Challenge 2026</h3><p style="margin: 0; color: #A8A29A; font-size: 16px">การแข่งขันทักษะแอดเวนเจอร์ไบค์ 12 ฐาน นักแข่งกว่า 100 คนทั้งไทยและต่างชาติ ขอบคุณทุกคนที่มาร่วมงาน</p></a>
@@ -711,6 +712,7 @@ window.TCT_applyContact = function (raw) {
   fromDb().then(show, function () { return fromSheet().then(function (items) { if (items.filter(Boolean).length) show(items); }); }).catch(function () {});
   // ข่าวที่มีหน้าบทความในเว็บ แสดงรวมกับข่าวจาก Google Sheet (เพิ่มข่าวใหม่ที่นี่ และในการ์ดสำรองของ #tct-news)
   var SITE_NEWS = [
+    { 'วันที่': '2026-12-25', 'หัวข้อ': 'ครูตู่ลอง Honda XL750 Transalp E-Clutch กับแก๊งเพื่อน', 'เนื้อหาสั้นๆ': 'ความเห็นจากครูตู่ ต่อ Adventure Boy นัทบ้า และตันโจ หลังลุยทรายและทางดิน พร้อมคลิปและสเปกทางการ', 'ลิงก์': 'news-xl750-transalp-eclutch.html' },
     { 'วันที่': '2026-12-22', 'หัวข้อ': 'ครูตู่ร่วมทดสอบ Zontes 703F กับ Viewfinder', 'เนื้อหาสั้นๆ': 'สรุปรีวิวจากทริปขี่จริงราว 300 กม. ทั้งถนนดำและทางฝุ่น พร้อมความเห็นหลังขี่และสเปกรถ', 'ลิงก์': 'news-zontes-703f.html' }
   ];
   load('ข่าวสาร').then(function (rows) {
