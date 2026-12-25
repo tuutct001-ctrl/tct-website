@@ -7,7 +7,7 @@
 <meta name="description" content="ทริปขี่แอดเวนเจอร์ไบค์กับทีม TCT การแข่งต่างประเทศ และบริการสำหรับงานอีเวนต์">
 <link rel="icon" href="logo.png">
 <script src="config.js"></script>
-<script src="i18n.js?v=28"></script>
+<script src="i18n.js?v=29"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&amp;family=IBM+Plex+Sans+Thai:wght@400;500;600&amp;family=Chakra+Petch:wght@500;600&amp;display=swap" rel="stylesheet">
 <style>
@@ -108,7 +108,7 @@ nav.main a.nav-al,header nav a.nav-al{border:1px solid #E3C565!important;border-
 <div class="photos"><img data-slot="act1" src="g1.jpg" alt="นักแข่งขี่ข้ามสะพานไม้บนเส้นทางออฟโรด"><img data-slot="act2" src="g2.jpg" alt="นักแข่งขี่ในสนามทางฝุ่น"><img data-slot="act3" src="g3.jpg" alt="นักแข่งบังคับรถผ่านเส้นทางกรวย"></div>
 </div></section>
 
-<footer>© 2026 TCT Adventure Thailand · Tactical Camp Thailand · สนาม TCT Adventure Park ขอนแก่น<br><span data-contact="foot">ติดต่อเรียน / งานสนาม · แอดมินน้องเนย <a href="tel:0962253346">096-225-3346</a> · <a href="https://line.me/ti/p/~kn81114">LINE kn81114</a></span><br><a href="https://www.facebook.com/tacticalcamp">Facebook TCT Thailand</a> · <a href="privacy.html">นโยบายความเป็นส่วนตัว</a></footer>
+<footer>© 2026 TCT Adventure Thailand · Tactical Camp Thailand · สนาม TCT Adventure Park ขอนแก่น<br><span data-contact="foot">ติดต่อเรียน / งานสนาม · แอดมินน้องเนย <a href="tel:0962253346">096-225-3346</a> · <a href="https://line.me/R/ti/p/@tctadventure">LINE @tctadventure</a></span><br><a href="https://www.facebook.com/tacticalcamp">Facebook TCT Thailand</a> · <a href="privacy.html">นโยบายความเป็นส่วนตัว</a></footer>
 <script>window.TCT_FILTER=function(r){return (r.type==='ทริป'||r.type==='การแข่งขัน'||r.type==='คลินิก')&&!/trophy/i.test(r.title||'')};</script>
 <script>// ช่องทางติดต่อ: ตั้งจากหลังบ้าน (site_settings key "contact") ถ้ายังไม่ได้ตั้ง หน้าเว็บจะแสดงข้อมูลเดิม
 window.TCT_applyContact = function (raw) {
@@ -118,7 +118,7 @@ window.TCT_applyContact = function (raw) {
   function safe(u) { u = String(u || '').trim(); return /^(https:\/\/|tel:|mailto:)/i.test(u) ? u : ''; }
   function digits(s) { return String(s || '').replace(/[^\d+]/g, ''); }
   function wa(s) { var d = digits(s).replace(/^\+/, ''); if (d.charAt(0) === '0') d = '66' + d.slice(1); return 'https://wa.me/' + d; }
-  function lineUrl(id) { id = String(id || '').trim(); return /^https:\/\//.test(id) ? id : 'https://line.me/ti/p/~' + encodeURIComponent(id.replace(/^@?~?/, '')); }
+  function lineUrl(id) { id = String(id || '').trim(); return /^https:\/\//.test(id) ? id : id.charAt(0) === '@' ? 'https://line.me/R/ti/p/@' + encodeURIComponent(id.slice(1)) : 'https://line.me/ti/p/~' + encodeURIComponent(id.replace(/^@?~?/, '')); }
   function lineText(id) { return /^https:\/\//.test(id) ? 'LINE' : 'LINE ' + esc(id); }
   function parts(r) {
     var p = [];
@@ -169,7 +169,7 @@ window.TCT_renderShop = function (m) {
   var list = []; try { list = JSON.parse(m.products || '[]') || []; } catch (e) {}
   list = list.filter(function (p) { return p && p.name && p.show !== false; });
   var c = window.TCT_CONTACT || {}, first = (c.buttons || [])[0];
-  var order = safe(m['shop.order']) || (first && safe(first.url)) || 'https://line.me/ti/p/~kn81114';
+  var order = safe(m['shop.order']) || (first && safe(first.url)) || 'https://line.me/R/ti/p/@tctadventure';
   var filt = document.getElementById('shopFilter'), cur = 'all';
   if (!list.length) { box.innerHTML = '<p class="empty" style="grid-column:1/-1">' + esc(box.getAttribute('data-empty')) + '</p>'; if (filt) filt.style.display = 'none'; return; }
   var hasP = list.some(function (p) { return p.by === 'partner'; }), hasT = list.some(function (p) { return p.by !== 'partner'; });

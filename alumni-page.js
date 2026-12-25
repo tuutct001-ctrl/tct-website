@@ -35,7 +35,7 @@ ${f.how === 'r' ? `<div>${Object.keys(by).sort((a, b) => b - a).map(y => `<div c
   }
   function mine() {
     const s = me.status, ok = s === 'ยืนยันแล้ว', no = s === 'ไม่ผ่าน';
-    return `<div class="one"><h1>${ok ? 'ยืนยันแล้ว ยินดีต้อนรับกลับบ้าน' : no ? 'ยังยืนยันไม่ได้' : me.code ? 'นี่คือรหัสของคุณ' : 'ส่งข้อมูลแล้ว'}</h1><p class="mu" style="margin:6px 0 20px">${ok ? 'ใช้รหัสหรือ QR นี้แสดงตัวกับทีมงาน TCT' : no ? 'ทีมงานหาชื่อในรุ่นที่เลือกไม่เจอ แก้ข้อมูลแล้วส่งใหม่ หรือทัก LINE kn81114' : me.code ? 'จองรหัสนี้ไว้ให้แล้ว ใช้สิทธิ์ได้เมื่อทีมงานตรวจเสร็จ' : 'ทีมงานจะหารุ่นของคุณให้ แล้วรหัสจะขึ้นที่หน้านี้'}</p>${me.code && !no ? alumCard(me) : ''}
+    return `<div class="one"><h1>${ok ? 'ยืนยันแล้ว ยินดีต้อนรับกลับบ้าน' : no ? 'ยังยืนยันไม่ได้' : me.code ? 'นี่คือรหัสของคุณ' : 'ส่งข้อมูลแล้ว'}</h1><p class="mu" style="margin:6px 0 20px">${ok ? 'ใช้รหัสหรือ QR นี้แสดงตัวกับทีมงาน TCT' : no ? 'ทีมงานหาชื่อในรุ่นที่เลือกไม่เจอ แก้ข้อมูลแล้วส่งใหม่ หรือทัก LINE @tctadventure' : me.code ? 'จองรหัสนี้ไว้ให้แล้ว ใช้สิทธิ์ได้เมื่อทีมงานตรวจเสร็จ' : 'ทีมงานจะหารุ่นของคุณให้ แล้วรหัสจะขึ้นที่หน้านี้'}</p>${me.code && !no ? alumCard(me) : ''}
 <section class="card"><div class="row" style="border:0;padding-top:0"><span>สถานะ</span>${tag(s)}</div><div class="row"><span>เคยเรียน</span><span style="text-align:right"><span>${coh(me)}</span>${me.year ? ` · <span>${me.year}</span>` : ''}</span></div><div class="row"><div><b>ส่วนลดจากพาร์ทเนอร์</b><br><span class="mu">${ok ? 'แสดงบัตรนี้กับร้านที่ร่วมรายการ' : 'เปิดดูได้เมื่อทีมงานยืนยันแล้ว'}</span></div></div>
 <div class="acts">${ok ? '<button type="button" class="btn pri" data-go="perks">ดูส่วนลดทั้งหมด</button>' : `<button type="button" class="btn${no ? ' pri' : ''}" data-go="edit">${no ? 'แก้ข้อมูลแล้วส่งใหม่' : 'แก้ข้อมูล'}</button>`}<a class="btn btn-line" href="member.html">ไปหน้าสมาชิก</a></div></section></div>`;
   }
@@ -78,7 +78,7 @@ ${f.how === 'r' ? `<div>${Object.keys(by).sort((a, b) => b - a).map(y => `<div c
     M.rpc('submit_alumni', { name: f.name.trim(), phone: f.phone, nick: f.nick.trim(), old_phone: f.old.trim() || null, photo: f.photo || null, cohorts: f.how === 'r' ? f.r : [], year: f.how === 'y' ? f.y : null, private: f.how === 'p' }).then(x => {
       me = x; busy = false; const p = S.profile, n = {}; if (!p.name && !p.eng) n.name = f.name.trim(); if (!p.phone) n.phone = f.phone.trim(); if (!p.nick) n.nick = f.nick.trim();
       if (Object.keys(n).length) M.save(n).catch(() => {}); f = null; go('');
-    }).catch(e => { busy = false; const t = String(e && e.message); err = /too_many/.test(t) ? 'วันนี้ส่งหลายครั้งแล้ว ลองใหม่พรุ่งนี้ หรือทัก LINE kn81114' : /already confirmed/.test(t) ? 'บัญชีนี้ยืนยันแล้ว รีเฟรชหน้านี้เพื่อดูบัตร' : 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง'; draw(); });
+    }).catch(e => { busy = false; const t = String(e && e.message); err = /too_many/.test(t) ? 'วันนี้ส่งหลายครั้งแล้ว ลองใหม่พรุ่งนี้ หรือทัก LINE @tctadventure' : /already confirmed/.test(t) ? 'บัญชีนี้ยืนยันแล้ว รีเฟรชหน้านี้เพื่อดูบัตร' : 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง'; draw(); });
   }
   el.addEventListener('input', e => { const m = /^i-(\w+)$/.exec(e.target.id); if (m) f[m[1]] = e.target.value; });
   el.addEventListener('change', e => {

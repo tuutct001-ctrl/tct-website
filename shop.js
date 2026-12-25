@@ -8,7 +8,7 @@
   const B = n => '฿' + Number(n).toLocaleString('en-US'), list = s => String(s || '').split(',').map(x => x.trim()).filter(Boolean);
   const read = (st, k, d) => { try { return JSON.parse(st.getItem(k)) || d; } catch (e) { return d; } }, write = (st, k, v) => { try { st.setItem(k, JSON.stringify(v)); } catch (e) {} };
   let shops = [], prods = [], code = '', // code = รหัส TCT ของคนที่ล็อกอินและยืนยันแล้ว ได้ราคานักเรียน
-     cart = read(localStorage, KEY, []), form = read(sessionStorage, FKEY, {}), slips = {}, errs = {}, line = 'https://line.me/ti/p/~kn81114', busy = false, msg = '', loadedAt = 0;
+     cart = read(localStorage, KEY, []), form = read(sessionStorage, FKEY, {}), slips = {}, errs = {}, line = 'https://line.me/R/ti/p/@tctadventure', busy = false, msg = '', loadedAt = 0;
   if (!Array.isArray(cart)) cart = [];
 
   const P = id => prods.find(p => p.id === id), SH = id => shops.find(s => s.id === id);
@@ -199,8 +199,8 @@
         busy = false; cart = []; save(); slips = {}; form = {}; write(sessionStorage, FKEY, form); done(res, asMember); if (saved()) useAddr(0);
         if (kept) kept.then(() => { if (saved()) useAddr(0); }, e => { const x = $('cart').querySelector('.donel'); if (x) x.insertAdjacentHTML('afterend', `<p class="err" role="alert">${e.message === 'full' ? 'ที่อยู่ในบัญชีครบ 10 ที่แล้ว ลบที่ไม่ใช้ได้ในหน้าสมาชิก' : 'สั่งซื้อสำเร็จ แต่บันทึกที่อยู่ไม่ได้ เพิ่มเองได้ในหน้าสมาชิก'}</p>`); }); })
       .catch(e => {
-        busy = false; const back = ' หรือทัก LINE kn81114 / โทร 096-225-3346';
-        const T = { busy: 'ตอนนี้มีคนส่งเข้ามามากผิดปกติ รอสักครู่แล้วลองใหม่ ถ้าโอนเงินแล้วทัก LINE kn81114 ได้เลย', file: 'เปิดไฟล์สลิปไม่ได้ ใช้ไฟล์ JPG, PNG หรือ PDF ไม่เกิน 5 MB', stock: 'สินค้าบางรายการเพิ่งหมดหรือเหลือไม่พอ ตรวจตะกร้าอีกครั้ง ถ้าโอนเงินไปแล้วทัก LINE kn81114', changed: 'ราคาหรือสินค้าเพิ่งเปลี่ยน ตรวจตะกร้าอีกครั้ง ถ้าโอนเงินไปแล้วทัก LINE kn81114', closed: 'ร้านนี้ปิดรับคำสั่งซื้อชั่วคราว ถ้าโอนเงินไปแล้วทัก LINE kn81114' };
+        busy = false; const back = ' หรือทัก LINE @tctadventure / โทร 096-225-3346';
+        const T = { busy: 'ตอนนี้มีคนส่งเข้ามามากผิดปกติ รอสักครู่แล้วลองใหม่ ถ้าโอนเงินแล้วทัก LINE @tctadventure ได้เลย', file: 'เปิดไฟล์สลิปไม่ได้ ใช้ไฟล์ JPG, PNG หรือ PDF ไม่เกิน 5 MB', stock: 'สินค้าบางรายการเพิ่งหมดหรือเหลือไม่พอ ตรวจตะกร้าอีกครั้ง ถ้าโอนเงินไปแล้วทัก LINE @tctadventure', changed: 'ราคาหรือสินค้าเพิ่งเปลี่ยน ตรวจตะกร้าอีกครั้ง ถ้าโอนเงินไปแล้วทัก LINE @tctadventure', closed: 'ร้านนี้ปิดรับคำสั่งซื้อชั่วคราว ถ้าโอนเงินไปแล้วทัก LINE @tctadventure' };
         const t = T[e.message] || 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง' + back;
         if (e.message === 'stock' || e.message === 'changed' || e.message === 'closed') return who().then(load).then(() => { msg = t; drawShop(); drawCart(); scrollTo(0, 0); }).catch(() => { drawCart(); $('cmsg').textContent = t; });
         drawCart(); $('cmsg').textContent = t;

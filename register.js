@@ -252,14 +252,14 @@
         if (err.message === 'bike_full') {
           (USED[r.id] = USED[r.id] || {})[b.id] = Math.max(b.q || 0, (USED[r.id] || {})[b.id] || 0); if (b.q == null) b.q = USED[r.id][b.id];
           draw(); $('bikes').scrollIntoView({ block: 'center' });
-          $('fmsg').textContent = 'รถที่เลือกเพิ่งเต็ม ยังไม่ได้ส่งใบสมัคร เลือกรถใหม่แล้วส่งอีกครั้ง ถ้าโอนเงินแล้วทัก LINE kn81114 ครับ'; $('bikeMsg').textContent = $('fmsg').textContent; return;
+          $('fmsg').textContent = 'รถที่เลือกเพิ่งเต็ม ยังไม่ได้ส่งใบสมัคร เลือกรถใหม่แล้วส่งอีกครั้ง ถ้าโอนเงินแล้วทัก LINE @tctadventure ครับ'; $('bikeMsg').textContent = $('fmsg').textContent; return;
         }
-        $('fmsg').textContent = err.message === 'busy' ? 'ตอนนี้มีคนส่งเข้ามามากผิดปกติ รอสักครู่แล้วลองใหม่ ถ้าโอนเงินแล้วทัก LINE kn81114 ได้เลย' : err.message === 'slip' ? 'เปิดไฟล์สลิปไม่ได้ ใช้ไฟล์ JPG, PNG หรือ PDF ไม่เกิน 5 MB' : 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง หรือทัก LINE kn81114 / โทร 096-225-3346 ครับ'; })
+        $('fmsg').textContent = err.message === 'busy' ? 'ตอนนี้มีคนส่งเข้ามามากผิดปกติ รอสักครู่แล้วลองใหม่ ถ้าโอนเงินแล้วทัก LINE @tctadventure ได้เลย' : err.message === 'slip' ? 'เปิดไฟล์สลิปไม่ได้ ใช้ไฟล์ JPG, PNG หรือ PDF ไม่เกิน 5 MB' : 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง หรือทัก LINE @tctadventure / โทร 096-225-3346 ครับ'; })
       .then(() => { busy = false; btn.disabled = false; btn.textContent = 'ส่งใบสมัคร'; });
   }
   function done(d, o) {
     $('formWrap').hidden = true; $('bar').hidden = true; $('doneWrap').hidden = false;
-    $('doneWrap').innerHTML = `<div class="done"><h1 tabindex="-1">ได้รับใบสมัครแล้ว</h1><p class="mu">${d.slip_path ? 'ทีมงานจะตรวจสลิปและติดต่อกลับเพื่อยืนยันที่นั่ง' : 'ทีมงานจะติดต่อกลับเพื่อยืนยันวันเรียนและยอดชำระ'}</p>${pic && wantPic(course()) && !d.photo_path ? '<p class="mu">รูปถ่ายส่งไม่สำเร็จ ส่งให้ทีมงานทาง LINE ได้เลย</p>' : ''}<div class="sum"><h2 data-no-tr>${esc(d.full_name)}</h2>${linesHtml(o)}</div>${d.details && d.details.email ? '<div class="mailnote" role="note"><h3>เช็กอีเมลยืนยันด้วยนะครับ</h3><p>เมื่อทีมงานยืนยันที่นั่งแล้ว เราจะส่งอีเมลยืนยันการสมัครไปที่</p><p class="mailto" data-no-tr>' + esc(d.details.email) + '</p><p>ถ้าไม่เห็นในกล่องจดหมายเข้า ให้เปิดดูโฟลเดอร์ จดหมายขยะ / Spam / Junk และแท็บ โปรโมชัน ของ Gmail ด้วย</p><p>ถ้าเจออยู่ในนั้น กด “ไม่ใช่สแปม” (Not spam) แล้วเพิ่ม info@tctadventure.com ไว้ในรายชื่อติดต่อ อีเมลจากเราครั้งต่อไปจะได้เข้ากล่องจดหมายปกติ</p></div>' : ''}<a class="btn btn-gold" href="https://line.me/ti/p/~kn81114">ทัก LINE ทีมงาน</a> <a class="btn btn-line" href="./">กลับหน้าหลัก</a></div>`;
+    $('doneWrap').innerHTML = `<div class="done"><h1 tabindex="-1">ได้รับใบสมัครแล้ว</h1><p class="mu">${d.slip_path ? 'ทีมงานจะตรวจสลิปและติดต่อกลับเพื่อยืนยันที่นั่ง' : 'ทีมงานจะติดต่อกลับเพื่อยืนยันวันเรียนและยอดชำระ'}</p>${pic && wantPic(course()) && !d.photo_path ? '<p class="mu">รูปถ่ายส่งไม่สำเร็จ ส่งให้ทีมงานทาง LINE ได้เลย</p>' : ''}<div class="sum"><h2 data-no-tr>${esc(d.full_name)}</h2>${linesHtml(o)}</div>${d.details && d.details.email ? '<div class="mailnote" role="note"><h3>เช็กอีเมลยืนยันด้วยนะครับ</h3><p>เมื่อทีมงานยืนยันที่นั่งแล้ว เราจะส่งอีเมลยืนยันการสมัครไปที่</p><p class="mailto" data-no-tr>' + esc(d.details.email) + '</p><p>ถ้าไม่เห็นในกล่องจดหมายเข้า ให้เปิดดูโฟลเดอร์ จดหมายขยะ / Spam / Junk และแท็บ โปรโมชัน ของ Gmail ด้วย</p><p>ถ้าเจออยู่ในนั้น กด “ไม่ใช่สแปม” (Not spam) แล้วเพิ่ม info@tctadventure.com ไว้ในรายชื่อติดต่อ อีเมลจากเราครั้งต่อไปจะได้เข้ากล่องจดหมายปกติ</p></div>' : ''}<a class="btn btn-gold" href="https://line.me/R/ti/p/@tctadventure">ทัก LINE ทีมงาน</a> <a class="btn btn-line" href="./">กลับหน้าหลัก</a></div>`;
     const sv = data => data.claim_token ? M.box('จำข้อมูลนี้ไว้ใช้ครั้งหน้าไหม', 'กดครั้งเดียว ไม่ต้องตั้งรหัสผ่าน ครั้งหน้าสมัครเรียนหรือซื้อของไม่ต้องกรอกชื่อที่อยู่ใหม่') : '<p style="margin-top:22px"><a class="btn btn-line" href="member.html">ดูสถานะในหน้าสมาชิก</a></p>';
     $('doneWrap').querySelector('.sum').insertAdjacentHTML('afterend', sv(d));
     if (!d.claim_token) M.askFriend($('doneWrap').querySelector('.sum'));
@@ -314,7 +314,7 @@
     const n = {}; tk.forEach(x => { n[x.round_id] = x.taken; });
     ROUNDS = rows.filter(r => ['เต็มแล้ว', 'ยกเลิก', 'ปิดรับสมัคร'].indexOf(r.status) < 0 && !(r.seats && (n[r.id] || 0) >= r.seats));
     ROUNDS.forEach(r => { if (r.seats && r.seats - (n[r.id] || 0) <= 3) r.status = 'ใกล้เต็ม'; });
-  }).catch(() => { ROUNDS = []; $('fmsg').textContent = 'โหลดรอบเรียนไม่ได้ ลองรีเฟรชหน้านี้ หรือทัก LINE kn81114'; }).then(draw);
+  }).catch(() => { ROUNDS = []; $('fmsg').textContent = 'โหลดรอบเรียนไม่ได้ ลองรีเฟรชหน้านี้ หรือทัก LINE @tctadventure'; }).then(draw);
   get('site_settings?select=key,value').then(rows => {
     const m = {}; rows.forEach(x => { m[x.key] = x.value; });
     CFG = R.parse(m.rental); PAY = R.parsePay(m.pay);
