@@ -18,7 +18,7 @@
 
   function land() {
     const b = M.buttons();
-    return `<div class="hero"><div><h1>ศิษย์เก่า TCT มายืนยันตัวกัน</h1><p class="mu" style="margin-top:8px">เลือกรุ่นที่เคยเรียน แล้วรับบัตรศิษย์เก่าพร้อมรหัสประจำตัว</p>${b || '<p style="margin:22px 0 12px">เปิดหน้านี้ใน Safari หรือ Chrome เพื่อเข้าระบบ</p>'}<p class="mu">สมัครฟรี ไม่ต้องตั้งรหัสผ่าน</p></div>${card({ name: 'กัปตันภูผา ท้าพายุ', sub: 'รุ่นที่ 99', code: 'TCT-BOOM-9999', title: 'ศิษย์เก่า ปี', year: 3000, photo: 'alumni-hero.webp', demo: 1 })}</div>`;
+    return `<div class="hero"><div><h1>ศิษย์เก่า TCT มายืนยันตัวกัน</h1><p class="mu" style="margin-top:8px">เลือกรุ่นที่เคยเรียน แล้วรับบัตรศิษย์เก่าพร้อมรหัสประจำตัว</p>${b || '<p style="margin:22px 0 12px">เปิดหน้านี้ใน Safari หรือ Chrome เพื่อเข้าระบบ</p>'}<p class="mu">สมัครฟรี ไม่ต้องตั้งรหัสผ่าน</p></div>${card({ name: 'กัปตันภูผา ท้าพายุ', sub: 'รุ่นที่ 99', code: 'TCT-AHOO-9999', title: 'ศิษย์เก่า ปี', year: 3000, photo: 'alumni-hero.webp', demo: 1 })}</div>`;
   }
   const fld = (k, l, x, no) => `<div class="f"><label for="i-${k}"><span>${l}</span>${no ? ' <span class="mu">ไม่บังคับ</span>' : ''}</label><input id="i-${k}" value="${esc(f[k])}" ${x}></div>`;
   const op = (v, t, s) => `<label class="op"><input type="radio" name="how" value="${v}"${f.how === v ? ' checked' : ''}><span>${t}<small>${s}</small></span></label>`;
