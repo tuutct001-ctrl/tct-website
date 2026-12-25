@@ -105,7 +105,7 @@
     $('info').innerHTML = r ? (r.start_time ? sp('วันแรกลงทะเบียน ' + String(r.start_time).slice(0, 5) + ' น.') + (r.location ? ' · ' : '') : '') + (r.location ? sp(r.location) : '') + (r.detail ? ' · ' + sp(r.detail) : '')
       : sp(c.g ? (ROUNDS ? 'ยังไม่มีรอบคลาสกลุ่มที่เปิดรับ ทัก LINE เพื่อจองรอบถัดไปได้เลย' : '') : c.p ? 'คอร์สส่วนตัว ทีมงานจะยืนยันวันเรียนกับคุณอีกครั้ง' : 'ทีมงานจะติดต่อกลับเพื่อแจ้งรายละเอียดและราคา');
     $('needBox').hidden = !c.p; $('needTx').textContent = c.cond || ''; $('needW').hidden = !c.need; $('needOk').textContent = c.need ? 'ยืนยันว่าผ่าน ' + c.need + ' แล้ว ทีมงานจะตรวจสอบก่อนยืนยันวันเรียน' : '';
-    $('wShirt').hidden = !free(c); $('wPic').hidden = !wantPic(c);
+    $('wShirt').hidden = !free(c); $('wPic').hidden = !wantPic(c); drawHealth();
     $('jHint').innerHTML = sp('ซื้อเพิ่มได้ ตัวละ') + ' ' + sp(show(CFG.jp));
     const im = /^https:\/\//.test(CFG.img || '') ? CFG.img : R.JERSEY;
     if ($('jImg').getAttribute('src') !== im) $('jImg').src = im;
@@ -114,6 +114,13 @@
     $('payHint').innerHTML = now ? sp('โอนยอด') + ' <b class="num">' + baht(o.total) + '</b> ' + sp('แล้วแนบสลิป ที่นั่งจะยืนยันเมื่อชำระเงินแล้วเท่านั้น') : sp('ยังไม่ต้องโอนตอนนี้ ทีมงานจะยืนยันวันเรียนและยอดชำระก่อน');
     $('bkName').textContent = PAY.bank; $('bkNo').textContent = PAY.no; $('bkOwner').textContent = PAY.owner;
   }
+  // โรคประจำตัว: ถามทุกครั้งที่สมัคร ไม่จำไว้ในข้อมูลสมาชิก และไม่ใส่ในอีเมลหรือ LINE
+  const askHealth = () => wantPic(course());
+  function drawHealth() {
+    $('wHealth').hidden = !askHealth(); $('wHealth2').hidden = !askHealth() || S.health !== 'มี';
+    document.querySelectorAll('[name=health]').forEach(e => { e.checked = e.value === S.health; });
+  }
+  const health = () => !askHealth() ? {} : S.health === 'มี' ? { health: 'มี', health_note: v('f-health'), health_ok: true } : { health: 'ไม่มี' };
   function draw() { drawRounds(); drawPicks(); drawSum(); }
 
   // ---------- เก็บแบบร่างไว้ในแท็บนี้ เผื่อสลับไปแอปธนาคารแล้วหน้าโหลดใหม่ ----------
@@ -171,6 +178,10 @@
     if (!/^\S+@\S+\.\S+$/.test(v('f-email'))) fail($('f-email'), 'กรอกอีเมลให้ถูกต้อง');
     need('f-addr', 'กรอกที่อยู่'); need('f-own', 'กรอกรุ่นรถที่ใช้อยู่ หรือพิมพ์ว่า ไม่มี');
     if (free(c)) need('f-shirt', 'เลือกขนาดเสื้อ');
+    if (askHealth()) {
+      if (!S.health) fail($('wHealth'), 'เลือกว่ามีหรือไม่มีโรคประจำตัว');
+      else if (S.health === 'มี') { need('f-health', 'กรอกโรคประจำตัว'); if (!$('f-hok').checked) fail($('f-hok'), 'ติ๊กยินยอมก่อนส่งใบสมัคร'); }
+    }
     document.querySelectorAll('[data-x]').forEach(z => { if (!z.value) fail(z, 'เลือกขนาดเสื้อ'); });
     if (payNow() && !slip) fail($('f-slip'), 'แนบสลิปโอนเงิน');
     const n = document.querySelectorAll('#form .bad'); if (!n.length) return true;
@@ -233,11 +244,11 @@
       full_name: v('f-name') || v('f-eng').toUpperCase(), phone: v('f-phone'), line_id: v('f-line'), course: c.n,
       bike_option: rent ? 'เช่ารถ TCT' : 'ใช้รถตัวเอง', bike_model: rent ? (b ? b.n : null) : v('f-own').slice(0, 120),
       preferred_date: r ? r.start_date : v('f-date'), round_id: r ? r.id : null, total: o.total,
-      details: {
+      details: Object.assign({
         title: v('f-title'), eng: v('f-eng').toUpperCase(), nick: v('f-nick'), age: +v('f-age'), email: v('f-email'), addr: v('f-addr'), own: v('f-own'),
         shirt: free(c) ? v('f-shirt') : '', extra: S.x, extra_sizes: extraSizes(), photo: $('f-photo').checked, damage: rent, passed: c.need || '',
         ask: o.ask, lines: o.L.map(x => ({ n: (x.a || '') + (x.a && x.a !== 'เช่า' ? ' ' : '') + x.n, s: [x.s, x.z ? 'ขนาด ' + x.z : ''].filter(Boolean).join(' · '), p: x.p, t: x.t || '' }))
-      }
+      }, health())
     };
     busy = true; btn.disabled = true; btn.textContent = 'กำลังส่ง...';
     // เช็กจำนวนรถล่าสุดก่อนส่ง ส่วนฐานข้อมูลกันซ้ำอีกชั้นถ้าส่งพร้อมกัน
@@ -271,7 +282,8 @@
   $('form').addEventListener('input', e => {
     const t = e.target, f = t.closest('.bad'); $('fmsg').textContent = '';
     if (f) { f.classList.remove('bad'); const x = f.querySelector('.err'); if (x) x.remove(); }
-    if (t.name === 'who') { S.who = t.value; editMe = false; if (S.who === 'other') { Object.values(PF).concat('f-shirt').forEach(i => { $(i).value = ''; }); } else fillMe(true); drawMe(); drawSum(); }
+    if (t.name === 'who') { S.who = t.value; editMe = false; S.health = ''; $('f-health').value = ''; $('f-hok').checked = false; if (S.who === 'other') { Object.values(PF).concat('f-shirt').forEach(i => { $(i).value = ''; }); } else fillMe(true); drawMe(); drawSum(); }
+    else if (t.name === 'health') { S.health = t.value; if (t.value !== 'มี') { $('f-health').value = ''; $('f-hok').checked = false; } drawHealth(); }
     else if (t.name === 'bike') { S.bike = t.value; $('bikeMsg').textContent = ''; $('f-damage').checked = false; drawSum(); }
     else if (t.dataset.g) { const id = t.dataset.g; if (t.checked) S.gear[id] = { s: '' }; else delete S.gear[id]; drawPicks(); drawSum(); document.querySelector(`[data-g="${CSS.escape(id)}"]`).focus({ preventScroll: true }); }
     else if (t.dataset.z) { S.gear[t.dataset.z].s = t.value; drawSum(); }
