@@ -47,10 +47,12 @@ window.TCT_MEMBER = (function () {
   }
   function save(profile, addresses) {
     const p = profile ? Object.assign({}, S.profile, profile) : S.profile, a = (addresses || S.addresses).slice();
-    if (profile && String(profile.age) !== ageNow(S.profile)) p.at = today(); else if (profile) { p.age = S.profile.age; p.at = S.profile.at; }
+    if (profile && 'age' in profile && String(profile.age) !== ageNow(S.profile)) p.at = today(); else if (profile && 'age' in profile) { p.age = S.profile.age; p.at = S.profile.at; }
     // ที่อยู่ที่มาจากใบสมัครเปลี่ยนตามข้อมูลสมาชิก ส่วนที่อยู่ที่เพิ่มเองไม่ยุ่ง
     if (profile && p.addr) { const i = a.findIndex(x => x.p), f = fromAddr(p); if (i >= 0) a[i] = Object.assign(f, { n: a[i].n }); else if (!a.length) a.push(f); }
-    return lib().then(c => c.from('members').upsert({ user_id: S.user.id, profile: p, addresses: a.slice(0, 10), updated_at: new Date().toISOString() })).then(un).then(() => { S.profile = p; S.addresses = a.slice(0, 10); header(); });
+    // แก้แถวเดิมก่อน ถ้ายังไม่มีค่อยเพิ่ม ห้ามใช้ upsert เพราะฐานข้อมูลไม่ให้แก้ช่อง user_id แล้วจะบันทึกไม่ได้เลย
+    const row = { profile: p, addresses: a.slice(0, 10), updated_at: new Date().toISOString() };
+    return lib().then(c => c.from('members').update(row).eq('user_id', S.user.id).select('user_id').then(un).then(r => r.length ? r : c.from('members').insert(Object.assign({ user_id: S.user.id }, row)).then(un))).then(() => { S.profile = p; S.addresses = a.slice(0, 10); header(); });
   }
   const first = d => { const o = Object.assign({}, d); o.at = String(o.at || '').slice(0, 10); if (o.name === o.eng) o.name = ''; return o; };
   function loadMe() {
@@ -113,8 +115,8 @@ window.TCT_MEMBER = (function () {
   function header() {
     const go = document.querySelector('header a[href^="register.html"]'), old = document.querySelector('.tct-mem'); if (old) old.remove();
     if (!go || !(S.user || on.line || on.google)) return;
-    const a = document.createElement('a'), n = S.user ? S.profile.nick || 'สมาชิก' : 'เข้าสู่ระบบ'; a.className = 'tct-mem' + (S.user ? ' on' : ''); a.href = 'member.html'; a.setAttribute('aria-label', S.user ? 'หน้าสมาชิก' : 'เข้าสู่ระบบ');
-    a.innerHTML = ICON.user + '<span>' + esc(n) + '</span>'; if (S.user && S.profile.nick) a.lastChild.setAttribute('data-no-tr', '');
+    const a = document.createElement('a'), nm = S.profile.nick || String(S.profile.name || '').split(' ')[0], n = S.user ? nm || 'สมาชิก' : 'เข้าสู่ระบบ'; a.className = 'tct-mem' + (S.user ? ' on' : ''); a.href = 'member.html'; a.setAttribute('aria-label', S.user ? 'หน้าสมาชิก' : 'เข้าสู่ระบบ');
+    a.innerHTML = ICON.user + '<span>' + esc(n) + '</span>'; if (S.user && nm) a.lastChild.setAttribute('data-no-tr', '');
     // จอมือถือแถวบนเต็มแล้ว จึงวางไอคอนไว้หน้าแถวเมนู
     const nav = document.querySelector('header nav'), small = matchMedia('(max-width:760px)');
     const place = () => { if (small.matches && nav) nav.insertBefore(a, nav.firstChild); else go.parentNode.insertBefore(a, go); };
