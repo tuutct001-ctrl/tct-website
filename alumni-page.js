@@ -1,0 +1,83 @@
+/* หน้าศิษย์เก่า: เข้าระบบ เลือกรุ่น รับรหัสและบัตร ดูส่วนลดพาร์ทเนอร์ (ฐานข้อมูล: supabase/sql/alumni.sql)
+   #edit = แก้คำขอ  #perks = ส่วนลด  #card-เลขใบสมัคร = บัตรนักเรียนใหม่จากประวัติเรียน */
+(function () {
+  const M = window.TCT_MEMBER, D = window.TCT_ALUMNI, S = M.S, esc = M.esc, el = document.getElementById('pg'), $ = i => document.getElementById(i), C = window.TCT_CONFIG || {}, EN = window.TCT_LANG === 'en';
+  let R = D.read(), stages = null, me = null, apps = [], busy = false, f = null, err = '';
+  const ST = { 'รอตรวจ': '', 'ยืนยันแล้ว': ' ok', 'ไม่ผ่าน': ' no' }, tag = s => `<span class="tag${ST[s]}">${s}</span>`;
+  const qr = t => { if (!window.qrcode) return ''; const q = window.qrcode(0, 'M'); q.addData(t); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); };
+  const coh = a => a.private ? 'เรียนแบบส่วนตัว' : a.cohorts.length ? 'รุ่นที่ ' + a.cohorts.join(', ') : 'จำรุ่นไม่ได้';
+  const pic = p => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p || '') ? p : '';
+  // c: {name, sub, code, title, year, photo}
+  const card = c => { const p = c.code.split(' '), y = p.length === 3;
+    return `<div class="mc"><div><span class="hd"><img src="logo.png" alt=""><span>TCT ADVENTURE<b><span>${c.title}</span>${c.year ? ' ' + c.year : ''}</b></span></span>${pic(c.photo) ? `<img class="ph" src="${pic(c.photo)}" alt="">` : ''}</div><div class="bt"><div><b class="nm"${c.demo ? '' : ' data-no-tr'}>${esc(c.name)}</b><span>${c.sub}</span>${y ? `<b class="cy">${esc(p[0] + ' ' + p[1])}</b>` : ''}<b class="cd${c.code.length > 8 && !y ? ' lg' : ''}" data-code="${esc(c.code)}">${esc(y ? p[2] : c.code)}</b></div><div class="qr">${qr(c.code)}</div></div></div>`; };
+  const alumCard = a => { const r = a.cohorts[0] && R[a.cohorts[0]]; return card({ name: a.name, sub: coh(a), code: a.code, title: a.private ? 'นักเรียน' : r ? 'ศิษย์เก่า ปี' : 'ศิษย์เก่า', year: r ? r.y : '', photo: a.photo }); };
+  const go = h => { history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : '')); err = ''; draw(); scrollTo(0, 0); const t = el.querySelector('h1'); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); } };
+
+  function land() {
+    const b = M.buttons();
+    return `<div class="hero"><div><h1>ศิษย์เก่า TCT มายืนยันตัวกัน</h1><p class="mu" style="margin-top:8px">เลือกรุ่นที่เคยเรียน แล้วรับบัตรศิษย์เก่าพร้อมรหัสประจำตัว</p>${b || '<p style="margin:22px 0 12px">เปิดหน้านี้ใน Safari หรือ Chrome เพื่อเข้าระบบ</p>'}<p class="mu">สมัครฟรี ไม่ต้องตั้งรหัสผ่าน</p></div>${card({ name: 'ชื่อของคุณ', sub: 'รุ่นที่ 3', code: 'TCT0301', title: 'ศิษย์เก่า ปี', year: R[3].y, demo: 1 })}</div>`;
+  }
+  const fld = (k, l, x, no) => `<div class="f"><label for="i-${k}"><span>${l}</span>${no ? ' <span class="mu">ไม่บังคับ</span>' : ''}</label><input id="i-${k}" value="${esc(f[k])}" ${x}></div>`;
+  const op = (v, t, s) => `<label class="op"><input type="radio" name="how" value="${v}"${f.how === v ? ' checked' : ''}><span>${t}<small>${s}</small></span></label>`;
+  function form() {
+    const by = {}; for (let n = D.LAST; n; n--) { const y = R[n] ? R[n].y : 0; (by[y] = by[y] || []).push(n); }
+    const pre = f.how === 'p' ? 'TCTP' : f.how === 'r' && f.r.length ? 'TCT' + String(Math.min(...f.r)).padStart(2, '0') : '', L = f.r.slice().sort((a, b) => a - b), more = L.filter(n => R[n]).map(n => `<p class="mu"><span>รุ่นที่ ${n}</span> · <span>${D.day(R[n])}</span> · <span>${esc(R[n].lv)}</span></p>`).join('');
+    return `<h1>ยืนยันการเป็นศิษย์เก่า</h1><p class="mu">ใช้เวลาประมาณ 1 นาที เรียนรุ่น 42 ขึ้นไปไม่ต้องกรอก รหัสจะขึ้นในหน้าสมาชิกเอง</p><div class="stack" style="margin-top:24px">
+<section class="card"><h2 style="margin-bottom:16px">ข้อมูลของคุณ</h2><div class="g">${fld('name', 'ชื่อ-นามสกุล', 'maxlength="120" autocomplete="name"')}${fld('phone', 'เบอร์โทรศัพท์', 'type="tel" maxlength="30" autocomplete="tel"')}${fld('nick', 'ชื่อเล่นที่เพื่อนในรุ่นเรียก', 'maxlength="60"')}${fld('old', 'เบอร์ที่ใช้ตอนเรียน ถ้าเปลี่ยนเบอร์แล้ว', 'type="tel" maxlength="30"', 1)}</div>
+<label class="drop" style="margin-top:18px"><input type="file" id="pic" accept="image/*">${pic(f.photo) ? `<img src="${pic(f.photo)}" alt="" style="border-radius:50%">` : ''}<span><span>${pic(f.photo) ? 'เปลี่ยนรูปบนบัตร' : 'ใส่รูปบนบัตร'}</span> <span class="mu">ไม่บังคับ</span></span></label></section>
+<section class="card"><h2>รุ่นที่เคยเรียน</h2><div class="ops" role="radiogroup" aria-label="รุ่นที่เคยเรียน">${op('r', 'จำรุ่นได้', 'กดได้หลายรุ่น')}${op('y', 'จำรุ่นไม่ได้', 'เลือกปี แล้วทีมงานหารุ่นให้')}${op('p', 'เรียนแบบส่วนตัว', 'ไม่มีเลขรุ่น')}</div>
+${f.how === 'r' ? `<div>${Object.keys(by).sort((a, b) => b - a).map(y => `<div class="yg"><b>${+y || '–'}</b><div class="chs">${by[y].map(n => `<button type="button" class="ch" data-r="${n}" aria-pressed="${f.r.includes(n)}">${n}${R[n] ? `<small>${D.mon(R[n])}</small>` : ''}</button>`).join('')}</div></div>`).join('')}</div>` : f.how === 'y' ? `<div class="chs yrs">${D.YEARS.map(y => `<button type="button" class="ch" data-y="${y}" aria-pressed="${f.y === y}">${y}${EN ? '' : `<small>พ.ศ. ${y + 543}</small>`}</button>`).join('')}</div>` : ''}${pre ? `<div class="nx" aria-live="polite"><p><span>รหัสของคุณจะขึ้นต้นด้วย</span> <b class="num" style="font-size:20px;color:var(--ac)">${pre}</b></p>${f.how === 'r' ? more : ''}${f.how === 'r' && L.length > 1 ? '<p class="mu">รหัสใช้รุ่นแรกที่เคยเรียน</p>' : ''}</div>` : ''}
+<p class="err" id="em" role="alert" style="margin-top:16px">${err}</p><div class="acts" style="margin-top:8px"><button type="button" class="btn pri" data-a="send"${busy ? ' disabled' : ''}>ส่งข้อมูลและรับรหัส</button></div><p class="mu sm" style="margin-top:12px">ทีมงาน TCT ใช้ข้อมูลนี้ตรวจว่าเคยเรียนจริง <a href="privacy.html">นโยบายความเป็นส่วนตัว</a></p></section></div>`;
+  }
+  function mine() {
+    const s = me.status, ok = s === 'ยืนยันแล้ว', no = s === 'ไม่ผ่าน';
+    return `<div class="one"><h1>${ok ? 'ยืนยันแล้ว ยินดีต้อนรับกลับบ้าน' : no ? 'ยังยืนยันไม่ได้' : me.code ? 'นี่คือรหัสของคุณ' : 'ส่งข้อมูลแล้ว'}</h1><p class="mu" style="margin:6px 0 20px">${ok ? 'ใช้รหัสหรือ QR นี้แสดงตัวกับทีมงาน TCT' : no ? 'ทีมงานหาชื่อในรุ่นที่เลือกไม่เจอ แก้ข้อมูลแล้วส่งใหม่ หรือทัก LINE kn81114' : me.code ? 'จองรหัสนี้ไว้ให้แล้ว ใช้สิทธิ์ได้เมื่อทีมงานตรวจเสร็จ' : 'ทีมงานจะหารุ่นของคุณให้ แล้วรหัสจะขึ้นที่หน้านี้'}</p>${me.code && !no ? alumCard(me) : ''}
+<section class="card"><div class="row" style="border:0;padding-top:0"><span>สถานะ</span>${tag(s)}</div><div class="row"><span>เคยเรียน</span><span style="text-align:right"><span>${coh(me)}</span>${me.year ? ` · <span>${me.year}</span>` : ''}</span></div><div class="row"><div><b>ส่วนลดจากพาร์ทเนอร์</b><br><span class="mu">${ok ? 'แสดงบัตรนี้กับร้านที่ร่วมรายการ' : 'เปิดดูได้เมื่อทีมงานยืนยันแล้ว'}</span></div></div>
+<div class="acts">${ok ? '<button type="button" class="btn pri" data-go="perks">ดูส่วนลดทั้งหมด</button>' : `<button type="button" class="btn${no ? ' pri' : ''}" data-go="edit">${no ? 'แก้ข้อมูลแล้วส่งใหม่' : 'แก้ข้อมูล'}</button>`}<a class="btn btn-line" href="member.html">ไปหน้าสมาชิก</a></div></section></div>`;
+  }
+  function perks() {
+    const sp = me.perks || {}, L = (stages && stages.length ? stages : window.TCT_STAGES_DEFAULT).filter(s => s && s.name && s.show !== false).map(s => window.TCT_fillPartner(Object.assign({}, s))).map(s => ({ s, x: String(sp[s.id || s.name] || '').trim() })).filter(o => o.x || o.s.perk).sort((a, b) => !!b.x - !!a.x);
+    return `<h1>ส่วนลดจากพาร์ทเนอร์</h1><p class="mu"><span>แสดงรหัสหรือบัตรของคุณกับร้านก่อนใช้สิทธิ์</span> <b class="num" style="color:var(--ac)">${esc(me.code)}</b></p><div class="pt">${L.map(o => { const s = o.s, bg = /^#[0-9a-f]{6}$/i.test(s.logo_bg || '') ? s.logo_bg : '#ffffff', nm = EN && s.name === 'ประเสริฐกรุ๊ป' ? 'Prasert Group' : s.name;
+      return `<article class="po" data-no-tr><div class="lo" style="background:${window.TCT_logoOk(s.logo) ? bg : '#1B1A17'}">${window.TCT_logoOk(s.logo) ? `<img src="${esc(s.logo)}" alt="">` : `<b>${esc(nm)}</b>`}</div><div><h2>${esc(nm)}</h2>${o.x ? `<span class="tag ok">${EN ? 'Alumni only' : 'พิเศษเฉพาะศิษย์เก่า'}</span><p class="of">${esc(o.x)}</p>` : `<p class="of">${esc(EN && s.perk_en || s.perk)}</p><p class="mu">${esc(EN && s.pdesc_en || s.pdesc)}</p>`}</div></article>`; }).join('')}</div><div class="acts"><button type="button" class="btn" data-go="">กลับไปที่บัตร</button></div>`;
+  }
+  function student(a) {
+    return `<div class="one"><h1>บัตรนักเรียน</h1><p class="mu" style="margin:6px 0 20px">ใช้รหัสหรือ QR นี้แสดงตัวกับทีมงาน TCT</p>${card({ name: a.name, sub: a.cohort ? 'รุ่นที่ ' + a.cohort : esc(a.course), code: a.code, title: a.cohort ? 'นักเรียน ปี' : 'นักเรียน', year: a.cohort ? String(a.start || '').slice(0, 4) : '' })}<div class="acts"><a class="btn btn-line" href="member.html">ไปหน้าสมาชิก</a></div></div>`;
+  }
+  function draw() {
+    const h = location.hash.slice(1), m = /^card-(\d+)$/.exec(h), a = m && apps.find(x => String(x.id) === m[1] && x.code && x.status !== 'ยกเลิก');
+    if (!S.user) { el.innerHTML = land(); return; }
+    if (a) { el.innerHTML = student(a); return; }
+    if (me && h === 'perks' && me.status === 'ยืนยันแล้ว') { el.innerHTML = perks(); return; }
+    if (me && !(h === 'edit' && me.status !== 'ยืนยันแล้ว')) { el.innerHTML = mine(); return; }
+    if (!f) { const p = S.profile, x = me || {}; f = { name: x.name || p.name || p.eng || '', phone: x.phone || p.phone || '', nick: x.nick || p.nick || '', old: x.old || '', photo: x.photo || '', how: !me ? '' : me.private ? 'p' : me.cohorts.length ? 'r' : 'y', r: (x.cohorts || []).slice(), y: x.year || 0 }; }
+    el.innerHTML = form();
+  }
+  function send() {
+    const dig = v => v.replace(/\D/g, ''), bad = !f.name.trim() ? ['name', 'กรอกชื่อ-นามสกุล'] : dig(f.phone).length < 9 || dig(f.phone).length > 15 ? ['phone', 'กรอกเบอร์โทรให้ครบ'] : !f.nick.trim() ? ['nick', 'กรอกชื่อเล่น'] : f.old.trim() && (dig(f.old).length < 9 || dig(f.old).length > 15) ? ['old', 'กรอกเบอร์โทรให้ครบ'] : !f.how ? ['', 'เลือกว่าจำรุ่นได้ไหม'] : f.how === 'r' && !f.r.length ? ['', 'กดเลือกรุ่นอย่างน้อย 1 รุ่น'] : f.how === 'y' && !f.y ? ['', 'เลือกปีที่เรียน'] : null;
+    if (bad) { $('em').textContent = bad[1]; if (bad[0]) $('i-' + bad[0]).focus(); return; }
+    if (busy) return; busy = true; err = ''; draw();
+    M.rpc('submit_alumni', { name: f.name.trim(), phone: f.phone, nick: f.nick.trim(), old_phone: f.old.trim() || null, photo: f.photo || null, cohorts: f.how === 'r' ? f.r : [], year: f.how === 'y' ? f.y : null, private: f.how === 'p' }).then(x => {
+      me = x; busy = false; const p = S.profile, n = {}; if (!p.name && !p.eng) n.name = f.name.trim(); if (!p.phone) n.phone = f.phone.trim(); if (!p.nick) n.nick = f.nick.trim();
+      if (Object.keys(n).length) M.save(n).catch(() => {}); f = null; go('');
+    }).catch(e => { busy = false; const t = String(e && e.message); err = /too_many/.test(t) ? 'วันนี้ส่งหลายครั้งแล้ว ลองใหม่พรุ่งนี้ หรือทัก LINE kn81114' : /already confirmed/.test(t) ? 'บัญชีนี้ยืนยันแล้ว รีเฟรชหน้านี้เพื่อดูบัตร' : 'ส่งไม่สำเร็จ ลองใหม่อีกครั้ง'; draw(); });
+  }
+  el.addEventListener('input', e => { const m = /^i-(\w+)$/.exec(e.target.id); if (m) f[m[1]] = e.target.value; });
+  el.addEventListener('change', e => {
+    const t = e.target; if (t.name === 'how') { f.how = t.value; err = ''; draw(); el.querySelector(`[name=how][value=${f.how}]`).focus(); return; }
+    if (t.id !== 'pic' || !t.files[0]) return;
+    const u = URL.createObjectURL(t.files[0]), im = new Image();
+    im.onload = () => { const c = document.createElement('canvas'), s = Math.min(im.width, im.height); c.width = c.height = 240; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 240, 240); x.drawImage(im, (im.width - s) / 2, (im.height - s) / 4, s, s, 0, 0, 240, 240); f.photo = c.toDataURL('image/jpeg', .82); URL.revokeObjectURL(u); err = ''; draw(); };
+    im.onerror = () => { URL.revokeObjectURL(u); err = 'เปิดรูปนี้ไม่ได้ ใช้ไฟล์ JPG หรือ PNG'; draw(); }; im.src = u;
+  });
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (d.a === 'send') return send(); if ('go' in d) { if (d.go === 'edit') f = null; return go(d.go); }
+    const k = d.r ? 'r' : d.y ? 'y' : ''; if (!k) return;
+    if (k === 'r') { const n = +d.r; f.r = f.r.includes(n) ? f.r.filter(x => x !== n) : f.r.concat(n); } else f.y = +d.y;
+    err = ''; draw(); el.querySelector(`[data-${k}="${d[k]}"]`).focus({ preventScroll: true });
+  });
+  addEventListener('hashchange', draw);
+  const base = (C.SUPABASE_URL || '').replace(/\/$/, ''), set = fetch(base + '/rest/v1/site_settings?select=key,value&key=in.(alumni.rounds,trophy.stages)', { headers: { apikey: C.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + C.SUPABASE_ANON_KEY } }).then(r => r.ok ? r.json() : []).then(L => L.forEach(x => { if (x.key === 'alumni.rounds') R = D.read(x.value); else try { stages = JSON.parse(x.value); } catch (e) {} })).catch(() => {});
+  Promise.all([M.ready, set]).then(r => r[0] ? Promise.all([M.rpc('my_alumni').then(x => { me = x; }), M.rpc('my_history').then(x => { apps = (x || {}).apps || []; }).catch(() => {})]) : 0).then(draw)
+    .catch(() => { el.innerHTML = '<div class="one"><p class="msg" role="alert">โหลดหน้านี้ไม่สำเร็จ ลองรีเฟรชอีกครั้ง</p></div>'; });
+})();
