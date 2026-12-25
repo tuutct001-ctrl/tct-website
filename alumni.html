@@ -137,7 +137,7 @@ dl{margin:0;display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 14px}
 .mc .pill{display:inline-block;max-width:100%;margin-top:7px;padding:3px 13px;border-radius:99px;background:rgba(255,255,255,.72);font-weight:500;font-size:14px;line-height:1.55}
 .mc .id{grid-area:id;align-self:end}.mc .id small{display:block;font-weight:500;font-size:13px;line-height:1.4;color:#6B5524}.mc .cd{font-weight:600;font-size:30px;line-height:1.25;letter-spacing:.01em;white-space:nowrap;color:#3A2E14}.mc .cd.lg{font-size:23px}
 .mc .qr{grid-area:qr;align-self:end;justify-self:end;width:86px;height:86px;background:#fff;border-radius:16px;padding:9px}.mc .qr:empty{display:none}.mc .qr svg{display:block;width:100%;height:100%}
-.mc{grid-template:"hd hd" auto "ph who" 1fr "id qr" auto/104px minmax(0,1fr);gap:14px 18px;align-items:center;min-height:288px}.mc .id{grid-column:1/-1;grid-row:3}.mc .qr{grid-column:2;grid-row:3}
+.mc{max-width:320px;min-height:470px;padding:22px 22px 24px;text-align:center;justify-items:center;grid-template:"hd" auto "ph" auto "who" 1fr "qr" auto "id" auto/minmax(0,1fr);gap:12px}.mc .hd{text-align:left}.mc .ph{width:148px;height:148px;font-size:58px;margin-top:4px}.mc .ph svg{width:74px;height:74px}.mc .who{align-self:start}.mc .qr{justify-self:center;width:96px;height:96px}
 .av{display:flex;align-items:center;gap:18px;margin-bottom:20px;cursor:pointer}.av input{position:absolute;opacity:0;width:1px;height:1px}.av .im{flex:none;width:104px;height:104px;border-radius:50%}.av img.im{object-fit:cover;border:3px solid var(--ac)}.av span.im{display:grid;place-items:center;border:2px dashed rgba(227,197,101,.6);background:rgba(227,197,101,.08);color:var(--ac)}.av svg{width:38px;height:38px}.av b{display:block;font-size:18px}.av .pk{display:inline-block;margin-top:9px;padding:7px 18px;border-radius:99px;background:var(--ac);color:#14130F;font-weight:600;font-size:15px}.av:focus-within .pk{outline:2px solid var(--ac);outline-offset:3px}
 .ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:14px}.op{display:flex;align-items:center;gap:14px;min-height:60px;padding:12px 16px;background:var(--bg);border:1px solid var(--line);border-radius:14px;cursor:pointer;font-weight:500}.op:has(input:checked){border-color:var(--ac);background:rgba(227,197,101,.08)}.op small{display:block;font-size:14px;font-weight:400;color:var(--mu)}.op:focus-within{outline:2px solid var(--ac);outline-offset:2px}
 .yg{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px 14px;padding:12px 0;border-top:1px solid var(--line)}.yg:first-child{margin-top:16px}.yg>b{padding-top:9px;font:600 19px/1.4 'Chakra Petch',sans-serif}
@@ -210,7 +210,7 @@ window.TCT_applyContact = function (raw) {
 <script src="alumni-data.js?v=2"></script>
 <script src="member.js?v=6"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
-<script src="alumni-page.js?v=3" defer></script>
+<script src="alumni-page.js?v=4" defer></script>
 <script src="admin-door.js?v=1"></script>
 </body>
 </html>
