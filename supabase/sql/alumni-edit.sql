@@ -64,6 +64,17 @@ begin
   return jsonb_build_object('code', c, 'cohorts', to_jsonb(rs), 'private', cardinality(rs) = 0);
 end $$;
 
+-- ลบคำขอสแปมหรือกดเล่น ลบเฉพาะข้อมูลศิษย์เก่า บัญชีสมาชิก ใบสมัคร และคำสั่งซื้อยังอยู่
+-- รหัสที่เคยยืนยันแล้วไม่แจกซ้ำ (used_codes) ส่วนรหัสที่ยังไม่เคยยืนยันว่างให้คนอื่นใช้
+create or replace function public.delete_alumni(who uuid) returns void language plpgsql security definer set search_path to 'public' as $$
+begin
+  if not coalesce(public.can_see_applications(), false) then raise exception 'not allowed'; end if;
+  perform pg_advisory_xact_lock(4141);
+  insert into public.used_codes(code) select a.code from public.alumni a where a.user_id = who and a.status = 'ยืนยันแล้ว' and a.code is not null on conflict do nothing;
+  delete from public.alumni a where a.user_id = who;
+  if not found then raise exception 'ไม่พบคำขอนี้ อาจถูกลบไปแล้ว'; end if;
+end $$;
+
 -- ศิษย์เก่าที่ยืนยันแล้วแก้รูป ชื่อเล่น และเบอร์ของตัวเอง (ชื่อจริงกับรุ่นให้แอดมินแก้ เพราะตรวจไปแล้ว)
 create or replace function public.update_my_alumni(phone text, nick text, old_phone text default null, photo text default null) returns jsonb language plpgsql security definer set search_path to 'public' as $$
 #variable_conflict use_column
@@ -85,7 +96,7 @@ create or replace function public.my_tct_code() returns text language sql stable
     (select 'TCT-ALUMNI' from public.alumni a where a.user_id = auth.uid() and a.status = 'ยืนยันแล้ว'));
 $$;
 do $$ declare f text; begin
-  foreach f in array array['list_alumni()','my_alumni()','decide_alumni(uuid,boolean,int)','set_alumni_cohorts(uuid,int[],boolean)','update_my_alumni(text,text,text,text)','my_tct_code()'] loop
+  foreach f in array array['list_alumni()','my_alumni()','decide_alumni(uuid,boolean,int)','set_alumni_cohorts(uuid,int[],boolean)','delete_alumni(uuid)','update_my_alumni(text,text,text,text)','my_tct_code()'] loop
     execute 'revoke all on function public.'||f||' from public, anon'; execute 'grant execute on function public.'||f||' to authenticated';
   end loop; end $$;
 commit;
