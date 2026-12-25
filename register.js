@@ -5,6 +5,7 @@
   const base = (C.SUPABASE_URL || '').replace(/\/$/, ''), H = { apikey: C.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + C.SUPABASE_ANON_KEY };
   const TM = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
   const baht = n => '฿' + Number(n).toLocaleString('en-US');
+  const sumText = o => o.ask && !o.total ? 'สอบถามราคา' : baht(o.total); // ยังไม่มีราคาเลย ไม่ขึ้น ฿0
   const show = n => n == null ? 'สอบถามราคา' : n === 0 ? 'ฟรี' : baht(n);
   const sp = t => '<span>' + esc(t) + '</span>';
   const pad = n => String(n).padStart(2, '0');
@@ -54,7 +55,7 @@
   }
   function linesHtml(o) {
     return o.L.map(x => `<div class="li"><span>${x.a ? sp(x.a) + ' ' : ''}${sp(x.n)}${x.s ? `<small>${esc(x.s)}</small>` : ''}${x.z ? `<small>${sp('ขนาด')} ${sp(x.z)}</small>` : ''}</span><span class="num">${esc(x.t || show(x.p))}</span></div>`).join('') +
-      `<div class="tot"><span>${o.ask ? 'รวมเฉพาะรายการที่มีราคา' : 'ยอดรวมทั้งหมด'}</span><b class="num">${baht(o.total)}</b>${o.ask ? '<span class="mu">ทีมงานจะแจ้งราคาส่วนที่เหลือก่อนชำระเงิน</span>' : ''}</div>`;
+      `<div class="tot"><span>${o.ask ? 'รวมเฉพาะรายการที่มีราคา' : 'ยอดรวมทั้งหมด'}</span><b class="num">${sp(sumText(o))}</b>${o.ask ? '<span class="mu">ทีมงานจะแจ้งราคาส่วนที่เหลือก่อนชำระเงิน</span>' : ''}</div>`;
   }
 
   // ---------- วาดหน้า ----------
@@ -99,7 +100,7 @@
   function payNow() { return !!round() && !!S.bike && !calc().ask; }
   function drawSum() {
     const o = calc(), c = course(), r = round(), now = payNow();
-    $('lines').innerHTML = linesHtml(o); $('barT').textContent = baht(o.total) + (o.ask ? ' +' : '');
+    $('lines').innerHTML = linesHtml(o); $('barT').textContent = sumText(o) + (o.ask && o.total ? ' +' : '');
     $('rentNote').hidden = !S.bike || S.bike === 'own'; $('noteTx').textContent = CFG.note;
     $('info').innerHTML = r ? (r.start_time ? sp('วันแรกลงทะเบียน ' + String(r.start_time).slice(0, 5) + ' น.') + (r.location ? ' · ' : '') : '') + (r.location ? sp(r.location) : '') + (r.detail ? ' · ' + sp(r.detail) : '')
       : sp(c.g ? (ROUNDS ? 'ยังไม่มีรอบคลาสกลุ่มที่เปิดรับ ทัก LINE เพื่อจองรอบถัดไปได้เลย' : '') : c.p ? 'คอร์สส่วนตัว ทีมงานจะยืนยันวันเรียนกับคุณอีกครั้ง' : 'ทีมงานจะติดต่อกลับเพื่อแจ้งรายละเอียดและราคา');
