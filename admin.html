@@ -1184,7 +1184,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     $('oAll').checked=!!n&&n===V.length;$('oAllT').textContent=n?'เลือกแล้ว '+n+' รายการ':'เลือกทั้งหมด';document.querySelectorAll('[data-pr]').forEach(function(b){b.disabled=!n;b.style.opacity=n?1:.45});
     $('oEmpty').classList.toggle('hide',V.length>0);
     $('oRows').innerHTML=V.map(function(o){return '<tr data-o="'+o.id+'" tabindex="0" style="cursor:pointer;border-top:1px solid var(--line);background:'+(curOrd&&curOrd.id===o.id?'rgba(227,197,101,.07)':'transparent')+'"><td style="width:52px;padding-right:0"><label style="display:grid;place-items:center;width:36px;height:44px;cursor:pointer"><input type="checkbox" data-pick="'+o.id+'"'+(oPick[o.id]?' checked':'')+' aria-label="เลือก '+esc(o.code)+'" style="width:20px;height:20px;accent-color:var(--ac)"></label></td>'
-      +'<td style="white-space:nowrap"><b class="mono">'+esc(o.code)+'</b><div style="font-size:13px;color:var(--mu)">'+dt(o.created_at,true)+'</div></td><td style="font-weight:'+(o.seen?400:600)+'">'+esc(o.name)+'<div style="font-size:13px;font-weight:400;color:var(--mu)">'+(shops.length>1&&!actShop?esc(shopName(o.shop_id))+' · ':'')+esc(oItems(o))+'</div></td><td class="mono">'+baht(o.total)+'</td><td>'+pill(o.status,OSC)+(noTrack(o)?'<div style="font-size:13px;color:#F0A27A;margin-top:4px">ยังไม่มีเลขพัสดุ</div>':'')+'</td></tr>'}).join('')}
+      +'<td style="white-space:nowrap"><b class="mono">'+esc(o.code)+'</b><div style="font-size:13px;color:var(--mu)">'+dt(o.created_at,true)+'</div></td><td style="font-weight:'+(o.seen?400:600)+'">'+esc(o.name)+'<div style="font-size:13px;font-weight:400;color:var(--mu)">'+(shops.length>1&&!actShop?esc(shopName(o.shop_id))+' · ':'')+esc(oItems(o))+'</div></td><td class="mono">'+baht(o.total)+'</td><td>'+pill(o.status,OSC)+(noTrack(o)?'<div style="font-size:13px;color:var(--mu);margin-top:4px">ไม่มีเลขพัสดุ</div>':'')+'</td></tr>'}).join('')}
   function openOrd(id,quiet){curOrd=orders.find(function(o){return o.id===id})||null;oDirty=false;var o=curOrd,el=$('oDetail');if(!o){el.innerHTML='<p style="margin:0;color:var(--mu)">เลือกคำสั่งซื้อทางซ้ายเพื่อดูรายละเอียด</p>';return}
     if(!o.seen){o.seen=true;sb.from('orders').update({seen:true}).eq('id',id).then(function(){})}renderOrders();
     function row(k,v){return '<div style="display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--line)"><span style="color:var(--mu);flex:0 1 auto;min-width:4em">'+k+'</span><span style="text-align:right">'+v+'</span></div>'}
@@ -1211,23 +1211,27 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     if(!quiet&&window.innerWidth<900)el.scrollIntoView({behavior:'smooth',block:'start'})}
   function saveOrd(d,el){var id=curOrd.id;$(el||'oMsg').textContent='กำลังบันทึก…';return ask(sb.from('orders').update(d).eq('id',id).select()).then(function(r){if(!r.length)throw new Error('ไม่มีสิทธิ์แก้รายการนี้');
       orders=orders.map(function(o){return o.id===id?r[0]:o});openOrd(id,true);if($(el||'oMsg'))$(el||'oMsg').textContent='บันทึกแล้ว';return true}).catch(function(e){if($(el||'oMsg'))$(el||'oMsg').textContent='บันทึกไม่สำเร็จ: '+(e.message||e)})}
-  // ---------- ปิดงานส่งของ: ขนส่ง + เลขพัสดุ (ฐานข้อมูลบังคับด้วย trigger order_close) ----------
+  // ---------- ปิดงานส่งของ: ขนส่ง + เลขพัสดุ หรือปิดงานเลยโดยไม่มีเลขพัสดุก็ได้ (เวลาปิดงานจดโดย trigger order_close) ----------
   var CAR=['ไปรษณีย์ไทย','Flash Express','J&T Express','KEX (Kerry)','SPX Express','NIM Express','DHL','ส่งเอง / รับเอง'],SELF=CAR[7],scanOn=0;
   function noTrack(o){return o.status===OST[2]&&!o.tracking&&o.carrier!==SELF}
   function shipBox(o){if(o.status!==OST[1]&&o.status!==OST[2])return'';var done=o.status===OST[2],last='';try{last=localStorage.getItem('tct-car-'+o.shop_id)||''}catch(e){}
     var c=o.carrier||last||(orders.find(function(x){return x.shop_id===o.shop_id&&x.carrier})||{}).carrier||'',ot=c&&CAR.indexOf(c)<0;
-    return '<form id="oShip" style="background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;scroll-margin-top:170px"><h3 style="font-size:17px">'+(done?'ปิดงานแล้ว'+(o.shipped_at?' <span style="font-weight:400;font-size:14px;color:var(--mu)">'+dt(o.shipped_at,true)+'</span>':''):'ปิดงานส่งของ')+'</h3>'+(noTrack(o)?'<p style="margin:4px 0 0;color:#F0A27A;font-size:14px">รายการนี้ยังไม่มีเลขพัสดุ ลูกค้าจึงยังไม่เห็น</p>':'')
+    return '<form id="oShip" style="background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;scroll-margin-top:170px"><h3 style="font-size:17px">'+(done?'ปิดงานแล้ว'+(o.shipped_at?' <span style="font-weight:400;font-size:14px;color:var(--mu)">'+dt(o.shipped_at,true)+'</span>':''):'ปิดงานส่งของ')+'</h3>'+(noTrack(o)?'<p style="margin:4px 0 0;color:var(--mu);font-size:14px">ไม่มีเลขพัสดุ ถ้าได้เลขทีหลัง ใส่เพิ่มด้านล่างได้</p>':'')
+      +(done?'':'<button type="button" id="oFree" class="btn" style="width:100%;padding:12px;margin:10px 0 4px">ปิดงานเลย ไม่ใส่เลขพัสดุ</button><p style="margin:8px 0 0;font-size:14px;color:var(--mu)">หรือใส่เลขพัสดุให้ลูกค้าติดตามได้</p>')
       +'<fieldset style="border:0;padding:0;margin:10px 0"><legend style="padding:0;font-size:14px;color:var(--mu);margin-bottom:6px">ขนส่ง</legend><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:0 10px">'+CAR.concat('อื่น ๆ').map(function(n,i){return '<label style="display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer"><input type="radio" name="car" value="'+(i===CAR.length?'':esc(n))+'"'+((i===CAR.length?ot:n===c)?' checked':'')+' style="width:18px;height:18px;flex:none;accent-color:var(--ac)">'+esc(n)+'</label>'}).join('')+'</div><input id="oCarO" class="'+(ot?'':'hide')+'" maxlength="40" value="'+(ot?esc(c):'')+'" placeholder="ชื่อขนส่ง" aria-label="ชื่อขนส่ง" style="margin-top:6px"></fieldset>'
       +'<label class="lbl">เลขพัสดุ<input id="oTr" maxlength="80" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" value="'+esc(o.tracking)+'" placeholder="ยิงบาร์โค้ดหรือพิมพ์เลขพัสดุ" style="font-size:18px"></label><button class="btn'+(done?'':' pri')+'" style="width:100%;padding:12px;margin-top:12px">'+(done?'บันทึกเลขพัสดุ':'ปิดงาน ส่งแล้ว')+'</button><p id="oShipMsg" role="status" style="margin:8px 0 0;font-size:14px;color:#F0A27A"></p></form>'}
-  function bindShip(o){var f=$('oShip');if(!f)return;f.oninput=function(){oDirty=true};
-    f.onchange=function(e){if(e.target.name!=='car')return;$('oCarO').classList.toggle('hide',e.target.value!=='');(e.target.value?$('oTr'):$('oCarO')).focus()};
+  function bindShip(o){var f=$('oShip'),picked=false;if(!f)return;f.oninput=function(){oDirty=true};
+    f.onchange=function(e){if(e.target.name!=='car')return;picked=true;$('oCarO').classList.toggle('hide',e.target.value!=='');(e.target.value?$('oTr'):$('oCarO')).focus()};
     f.onsubmit=function(e){e.preventDefault();var k=f.querySelector('[name=car]:checked'),c=k?k.value||$('oCarO').value.trim():'',t=scanTx($('oTr').value),m=$('oShipMsg');$('oTr').value=t;
-      if(!c){m.textContent='เลือกขนส่งก่อน';return}
-      if(!t&&c!==SELF){m.textContent='ใส่เลขพัสดุก่อน';$('oTr').focus();return}
+      if(!t&&c!==SELF){m.textContent=o.status===OST[2]?'ใส่เลขพัสดุก่อน':'ยังไม่ได้ใส่เลขพัสดุ ถ้าไม่มี กด "ปิดงานเลย ไม่ใส่เลขพัสดุ"';$('oTr').focus();return}
+      if(!c){m.textContent='เลือกขนส่งของเลขพัสดุนี้ก่อน';return}
       if(orders.some(function(x){return x.code===t})){m.textContent=t+' เป็นเลขคำสั่งซื้อ ให้ยิงบาร์โค้ดของขนส่งแทน';$('oTr').select();return}
-      var sc=scanOn===o.id,b=f.querySelector('button');b.disabled=true;
-      saveOrd({carrier:c,tracking:t,status:OST[2]},'oShipMsg').then(function(ok){if(!ok){b.disabled=false;return}try{localStorage.setItem('tct-car-'+o.shop_id,c)}catch(e){}
-        $('oShipMsg').style.color='#9FD4A8';if(sc){scanOn=0;scanSay('ปิดงาน '+o.code+' แล้ว '+c+(t?' '+t:'')+' ยิงใบต่อไปได้เลย','#9FD4A8');$('oScan').focus({preventScroll:true});$('oScanF').scrollIntoView({block:'center'})}})}}
+      close(c,t)};
+    // ไม่มีเลขพัสดุ: ส่งชื่อขนส่งไปเฉพาะเมื่อร้านกดเลือกเอง ไม่ใช้ค่าที่จำไว้จากออเดอร์ก่อน
+    if($('oFree'))$('oFree').onclick=function(){var k=f.querySelector('[name=car]:checked');if($('oTr').value.trim()){$('oShipMsg').textContent='มีเลขพัสดุในช่องแล้ว กด "ปิดงาน ส่งแล้ว" หรือลบเลขออกก่อน';$('oTr').focus();return}close(picked&&k?k.value||$('oCarO').value.trim():'','')};
+    function close(c,t){var sc=scanOn===o.id,B=f.querySelectorAll('button');B.forEach(function(b){b.disabled=true});
+      saveOrd({carrier:c,tracking:t,status:OST[2]},'oShipMsg').then(function(ok){if(!ok){B.forEach(function(b){b.disabled=false});return}if(c)try{localStorage.setItem('tct-car-'+o.shop_id,c)}catch(e){}
+        $('oShipMsg').style.color='#9FD4A8';if(sc){scanOn=0;scanSay('ปิดงาน '+o.code+' แล้ว '+(c?c+' ':'')+(t?t+' ':'')+'ยิงใบต่อไปได้เลย','#9FD4A8');$('oScan').focus({preventScroll:true});$('oScanF').scrollIntoView({block:'center'})}})}}
   // เครื่องยิงบาร์โค้ดพิมพ์ตามแป้นที่เปิดอยู่ ถ้าแป้นเป็นภาษาไทยอยู่ แปลงกลับเป็นอังกฤษตามตำแหน่งปุ่ม
   var TK='ๅ/-ภถุึคตจขชๆไำพะัีรนยบลฃฟหกดเ้่าสวงผปแอิืทมใฝ๐"ฎฑธํ๊ณฯญฐ,ฅฤฆฏโฌ็๋ษศซ.()ฉฮฺ์?ฒฬฦ_',EK='1234567890-=qwertyuiop[]\\asdfghjkl;\'zxcvbnm,./QWERTYUIOP{}|ASDFGHJKL:"ZXCVBNM<>?3';
   function scanTx(v){v=String(v);if(/[ก-๛]/.test(v))v=v.split('').map(function(c){var i=TK.indexOf(c);return i<0?c:EK[i]}).join('');return v.replace(/\s+/g,'').toUpperCase()}
@@ -1235,7 +1239,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
   function scanned(o){scanOn=o.id;var warn='#F0A27A';
     if(o.status===OST[0]){scanSay(o.code+' ยังไม่ได้ตรวจสลิป ดูสลิปแล้วกด "เงินเข้าแล้ว" ก่อน',warn);$('oDetail').scrollIntoView({block:'start'});$('oOk').focus({preventScroll:true});return}
     if(o.status===OST[3]){scanSay(o.code+' ถูกยกเลิกแล้ว ไม่ต้องส่ง',warn);$('oScan').select();return}
-    scanSay(o.status===OST[2]&&!noTrack(o)?o.code+' ปิดงานไปแล้ว แก้เลขพัสดุได้':o.code+' '+o.name+' ใส่เลขพัสดุต่อได้เลย');
+    scanSay(o.status===OST[2]?o.code+' ปิดงานไปแล้ว ใส่หรือแก้เลขพัสดุได้':o.code+' '+o.name+' ใส่เลขพัสดุ หรือกดปิดงานเลยก็ได้');
     $('oShip').scrollIntoView({block:'center'});$('oTr').focus({preventScroll:true});$('oTr').select();oDirty=true}
   $('oScanF').onsubmit=function(e){e.preventDefault();var q=scanTx($('oScan').value),fl=function(c){return c.replace(/-/g,'')},lim=limShop();if(!q)return;
     function hit(L){L=L.filter(function(o){return !lim||o.shop_id===lim});var m=L.filter(function(o){return fl(o.code.toUpperCase())===fl(q)});return m.length||!/^\d+$/.test(q)?m:L.filter(function(o){return o.code.replace(/\D/g,'')===q})}
