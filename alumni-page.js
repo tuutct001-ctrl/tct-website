@@ -4,17 +4,8 @@
   const M = window.TCT_MEMBER, D = window.TCT_ALUMNI, S = M.S, esc = M.esc, el = document.getElementById('pg'), $ = i => document.getElementById(i), C = window.TCT_CONFIG || {}, EN = window.TCT_LANG === 'en';
   let R = D.read(), stages = null, shops = [], prods = [], me = null, apps = [], busy = false, f = null, err = '';
   const ST = { 'รอตรวจ': '', 'ยืนยันแล้ว': ' ok', 'ไม่ผ่าน': ' no' }, tag = s => `<span class="tag${ST[s]}">${s}</span>`;
-  const qr = t => { if (!window.qrcode) return ''; const q = window.qrcode(0, 'M'); q.addData(t); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); };
-  const coh = a => a.private ? 'เรียนแบบส่วนตัว' : a.cohorts.length ? 'รุ่นที่ ' + a.cohorts.join(', ') : 'จำรุ่นไม่ได้';
+  const K = window.TCT_CARD, card = K.card, coh = K.coh, pic = K.pic, alumCard = a => K.alum(a, R); // หน้าตาบัตรอยู่ใน tct-card.js
   const done = () => me && me.status === 'ยืนยันแล้ว'; // ยืนยันแล้ว: แก้ได้เฉพาะรูปกับข้อมูลติดต่อ (update_my_alumni) รุ่นกับชื่อให้แอดมินแก้
-  const pic = p => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p || '') ? p : '';
-  // c: {name, sub, code, title, year, photo}
-  // เนินเขากับต้นสนจากโลโก้ TCT แบบสีอ่อน
-  const pine = (x, y, h) => `<path d="M${x} ${y - h}l${h * .2} ${h * .36}h-${h * .1}l${h * .17} ${h * .3}h-${h * .1}l${h * .16} ${h * .34}h-${h * .66}l${h * .16}-${h * .34}h-${h * .1}l${h * .17}-${h * .3}h-${h * .1}z"/>`;
-  const SCENE = `<svg class="sc" viewBox="0 0 460 170" aria-hidden="true"><path fill="#F7CF6B" opacity=".5" d="M0 108C70 62 130 70 196 100S330 128 460 66V170H0z"/><g fill="#C9A24A" opacity=".38">${pine(40, 112, 54)}${pine(74, 106, 38)}${pine(424, 104, 46)}</g><path fill="#F2C257" opacity=".55" d="M0 136C96 98 190 142 280 134S410 106 460 118V170H0z"/></svg>`;
-  const card = c => { const n = c.name.trim(), pt = c.demo ? c.photo : pic(c.photo);
-    return `<div class="mc">${SCENE}<span class="hd"><img src="logo.png" alt=""><span>TCT Adventure<br><span><span>${c.title}</span>${c.year ? ' ' + c.year : ''}</span></span></span>${pt ? `<img class="ph" src="${pt}" alt="">` : `<span class="ph" aria-hidden="true" data-no-tr>${esc((/[ก-ฮA-Za-z]/.exec(c.nick || n) || ['T'])[0])}</span>`}<div class="who"><b class="nm"${c.demo ? '' : ' data-no-tr'}>${esc(n)}</b><span class="pill">${c.sub}</span></div><div class="id"><small>รหัสประจำตัว</small><b class="cd${c.code.length > 8 ? ' lg' : ''}" data-code="${esc(c.code)}">${esc(c.code)}</b></div><div class="qr">${qr(c.code)}</div></div>`; };
-  const alumCard = a => { const r = a.cohorts[0] && R[a.cohorts[0]]; return card({ name: a.name, nick: a.nick, sub: coh(a), code: a.code, title: a.private ? 'นักเรียน' : r ? 'ศิษย์เก่า ปี' : 'ศิษย์เก่า', year: r ? r.y : '', photo: a.photo }); };
   const go = h => { history.replaceState(null, '', location.pathname + location.search + (h ? '#' + h : '')); err = ''; draw(); scrollTo(0, 0); const t = el.querySelector('h1'); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); } };
 
   function land() {
@@ -62,7 +53,7 @@ ${f.how === 'r' ? `<div>${Object.keys(by).sort((a, b) => b - a).map(y => `<div c
       return `<article class="po" data-no-tr><div class="lo" style="background:${window.TCT_logoOk(s.logo) ? bg : '#1B1A17'}">${window.TCT_logoOk(s.logo) ? `<img src="${esc(s.logo)}" alt="">` : `<b>${esc(nm)}</b>`}</div><div><h2>${esc(nm)}</h2>${o.x ? `<span class="tag ok">${EN ? 'Alumni only' : 'พิเศษเฉพาะศิษย์เก่า'}</span><p class="of">${esc(o.x)}</p>` : `<p class="of">${esc(EN && s.perk_en || s.perk)}</p><p class="mu">${esc(EN && s.pdesc_en || s.pdesc)}</p>`}</div></article>`; }).join('')}</div><div class="promo">${storeBox('h2')}</div><div class="acts"><button type="button" class="btn" data-go="">กลับไปที่บัตร</button></div>`;
   }
   function student(a) {
-    return `<div class="one"><h1>บัตรนักเรียน</h1><p class="mu" style="margin:6px 0 20px">ใช้รหัสหรือ QR นี้แสดงตัวกับทีมงาน TCT</p>${card({ name: a.name, sub: a.cohort ? 'รุ่นที่ ' + a.cohort : esc(a.course), code: a.code, title: a.cohort ? 'นักเรียน ปี' : 'นักเรียน', year: a.cohort ? String(a.start || '').slice(0, 4) : '' })}<div class="acts"><a class="btn btn-line" href="member.html">ไปหน้าสมาชิก</a></div></div>`;
+    return `<div class="one"><h1>บัตรนักเรียน</h1><p class="mu" style="margin:6px 0 20px">ใช้รหัสหรือ QR นี้แสดงตัวกับทีมงาน TCT</p>${K.student(a)}<div class="acts"><a class="btn btn-line" href="member.html">ไปหน้าสมาชิก</a></div></div>`;
   }
   function draw() {
     const h = location.hash.slice(1), m = /^card-(\d+)$/.exec(h), a = m && apps.find(x => String(x.id) === m[1] && x.code && x.status !== 'ยกเลิก');

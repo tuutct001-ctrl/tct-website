@@ -130,14 +130,6 @@ dl{margin:0;display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 14px}
 
 #main{--ok:#9FD4A8}#main h2{font-size:21px}#main .sm{font-size:13px;line-height:1.3}
 .hero{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;align-items:center}.hero h1{font-size:clamp(28px,3.6vw,42px)}.hero .tct-lbs{margin:22px 0 12px}
-.mc{position:relative;isolation:isolate;max-width:460px;width:100%;margin-inline:auto;border-radius:30px;background:radial-gradient(circle at 92% 4%,#fff 0,rgba(255,255,255,0) 46%),linear-gradient(165deg,#FFFBF0 0%,#FFF0C2 58%,#FBDD86 100%);color:#4A3B1C;padding:22px 24px;overflow:hidden;display:grid;font-family:'Anuphan','IBM Plex Sans Thai',sans-serif;box-shadow:0 18px 40px rgba(227,197,101,.14)}
-.mc>.sc{position:absolute;z-index:-1;left:0;bottom:0;width:100%;height:auto}.mc b{display:block}.mc .hd{grid-area:hd;display:flex;gap:9px;align-items:center;font-weight:600;font-size:14px;line-height:1.35;color:#7A6330}.mc .hd img{width:36px;height:36px;border-radius:50%}
-.mc .ph{grid-area:ph;width:104px;height:104px;border-radius:50%;object-fit:cover;border:5px solid #fff;box-shadow:0 6px 18px rgba(122,99,48,.22);background:#F6D77A;display:grid;place-items:center;font-weight:600;font-size:42px;line-height:1.3;color:#7A6330}
-.mc .who{grid-area:who;min-width:0}.mc .nm{font-weight:600;font-size:23px;line-height:1.35;color:#3A2E14;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.mc .pill{display:inline-block;max-width:100%;margin-top:7px;padding:3px 13px;border-radius:99px;background:rgba(255,255,255,.72);font-weight:500;font-size:14px;line-height:1.55}
-.mc .id{grid-area:id;align-self:end}.mc .id small{display:block;font-weight:500;font-size:13px;line-height:1.4;color:#6B5524}.mc .cd{font-weight:600;font-size:30px;line-height:1.25;letter-spacing:.01em;white-space:nowrap;color:#3A2E14}.mc .cd.lg{font-size:23px}
-.mc .qr{grid-area:qr;align-self:end;justify-self:end;width:86px;height:86px;background:#fff;border-radius:16px;padding:9px}.mc .qr:empty{display:none}.mc .qr svg{display:block;width:100%;height:100%}
-.mc{max-width:320px;min-height:470px;padding:22px 22px 24px;text-align:center;justify-items:center;grid-template:"hd" auto "ph" auto "who" 1fr "qr" auto "id" auto/minmax(0,1fr);gap:12px}.mc .hd{text-align:left}.mc .ph{width:148px;height:148px;font-size:58px;margin-top:4px}.mc .who{align-self:start}.mc .qr{justify-self:center;width:96px;height:96px}
 .av{display:flex;align-items:center;gap:18px;margin-bottom:20px;cursor:pointer}.av input{position:absolute;opacity:0;width:1px;height:1px}.av .im{flex:none;width:104px;height:104px;border-radius:50%}.av img.im{object-fit:cover;border:3px solid var(--ac)}.av span.im{display:grid;place-items:center;border:2px dashed rgba(227,197,101,.6);background:rgba(227,197,101,.08);color:var(--ac)}.av svg{width:38px;height:38px}.av b{display:block;font-size:18px}.av .pk{display:inline-block;margin-top:9px;padding:7px 18px;border-radius:99px;background:var(--ac);color:#14130F;font-weight:600;font-size:15px}.av:focus-within .pk{outline:2px solid var(--ac);outline-offset:3px}
 .ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:14px}.op{display:flex;align-items:center;gap:14px;min-height:60px;padding:12px 16px;background:var(--bg);border:1px solid var(--line);border-radius:14px;cursor:pointer;font-weight:500}.op:has(input:checked){border-color:var(--ac);background:rgba(227,197,101,.08)}.op small{display:block;font-size:14px;font-weight:400;color:var(--mu)}.op:focus-within{outline:2px solid var(--ac);outline-offset:2px}
 .yg{display:grid;grid-template-columns:84px minmax(0,1fr);gap:8px 14px;padding:12px 0;border-top:1px solid var(--line)}.yg:first-child{margin-top:16px}.yg>b{padding-top:9px;font:600 19px/1.4 'Chakra Petch',sans-serif}
@@ -150,6 +142,7 @@ nav.main a.nav-al,header nav a.nav-al{border:1px solid #E3C565!important;border-
 .pp{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}h2+.pp{margin-top:16px}.pi{display:flex;flex-direction:column;gap:3px;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:12px 12px 15px;color:var(--tx);text-decoration:none;overflow-wrap:anywhere}a.pi:hover{border-color:var(--ac);color:var(--tx)}.pi>b{font-weight:600;line-height:1.4}.pi .lo{height:92px;border-radius:10px;display:grid;place-items:center;padding:12px;margin-bottom:8px}.pi .lo img{max-width:100%;max-height:66px;display:block}.pi .rd{background:var(--bg);padding:8px}.pi .rd img{width:76px;height:76px;max-height:none;border-radius:50%;object-fit:cover}.pi .rd b{font-size:32px}.pk2{font-weight:600;font-size:18px;line-height:1.35;color:var(--ac)}#main .pi .sm{line-height:1.45}
 @media(max-width:600px){.promo{margin-top:44px}.pp{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 </style>
+<link rel="stylesheet" href="tct-card.css?v=1">
 </head>
 <body>
 <header><div class="wrap hrow">
@@ -214,7 +207,8 @@ window.TCT_applyContact = function (raw) {
 <script src="alumni-data.js?v=2"></script>
 <script src="member.js?v=6"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" defer></script>
-<script src="alumni-page.js?v=11" defer></script>
+<script src="tct-card.js?v=1" defer></script>
+<script src="alumni-page.js?v=12" defer></script>
 <script src="admin-door.js?v=1"></script>
 </body>
 </html>
