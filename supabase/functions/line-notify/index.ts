@@ -1,6 +1,8 @@
 // Supabase Edge Function "line-notify": แจ้งสมาชิกทาง LINE ว่า "ได้รับใบสมัครแล้ว" จากบัญชี LINE ของ TCT
 // 1) ฐานข้อมูลเรียกเอง { id } (supabase/sql/line-notify.sql) ส่งได้ครั้งเดียวต่อใบสมัคร เพราะต้องมีแถว pending ใน line_notices
 // 2) หน้าเว็บเรียก { action: "friend", token: รหัสล็อกอินของสมาชิก }: ตอบว่าเป็นเพื่อนกับ TCT หรือยัง และส่งข้อความที่ค้างเพราะยังไม่เป็นเพื่อน
+// 3) ฐานข้อมูลเรียกเอง { order } (supabase/sql/shop-line.sql) แจ้งออเดอร์ใหม่ให้คนของร้านที่เชื่อม LINE ไว้ คนละครั้งเดียวต่อออเดอร์
+// 4) หน้าเชื่อม LINE ของร้านเรียก { action: "shop_line", token, line, hello }: เช็กว่าเป็นเพื่อนหรือยัง และส่งข้อความทดลองหาตัวเองได้วันละครั้ง
 // รหัส: Edge Functions > Secrets > LINE_CHANNEL_SECRET (Channel secret ของ Messaging API) ห้ามใส่ในโค้ด
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -35,6 +37,18 @@ function build(r: Row, rd: Row | null) {
     "ดูสถานะได้ที่ https://tctadventure.com/member.html",
     "สอบถามพิมพ์ในแชตนี้ได้เลย หรือโทรหาแอดมินน้องเนย 096-225-3346",
   ].filter((x, i, a) => x || (i > 0 && a[i - 1])).join("\n");
+}
+function buildOrder(o: Row, shop: string) {
+  const one = (s: unknown, n: number) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, n), L: Row[] = Array.isArray(o.items) ? o.items : [];
+  return [
+    "ออเดอร์ใหม่ " + one(o.code, 30), "ร้าน: " + one(shop, 60), "",
+    ...L.slice(0, 15).map((i) => "- " + one(i.n, 80) + [i.z, i.c].filter(Boolean).map((x) => " / " + one(x, 30)).join("") + " x" + i.q + (i.pre ? " (พรีออเดอร์)" : "")),
+    ...(L.length > 15 ? [`และอีก ${L.length - 15} รายการ`] : []), "",
+    "ยอดโอน: ฿" + Number(o.total).toLocaleString("en-US"),
+    "ลูกค้า: " + one(o.name, 80), "",
+    "ตรวจสลิปและดูที่อยู่จัดส่งที่หลังบ้าน",
+    "https://tctadventure.com/admin.html",
+  ].join("\n");
 }
 /* build:end */
 
@@ -93,6 +107,58 @@ async function send(db: any, id: number, from: string) {
   }
 }
 
+async function push(tk: string, to: string, text: string) {
+  const res = await line("/v2/bot/message/push", { method: "POST", headers: { Authorization: "Bearer " + tk, "Content-Type": "application/json" }, body: JSON.stringify({ to, messages: [{ type: "text", text }] }) });
+  const msg = await res.text();
+  if (!res.ok) throw new Error("push " + res.status + " " + msg.slice(0, 120));
+}
+const uidOf = async (db: any, user: string) => {
+  const { data, error } = await db.auth.admin.getUserById(user);
+  if (error) throw error;
+  return lineId(data?.user);
+};
+const failState = (m: string) => m.startsWith("push 429") ? "quota" : "failed";
+const setLine = async (db: any, id: number, state: string) => {
+  const { error } = await db.from("shop_lines").update({ state, state_at: new Date().toISOString() }).eq("id", id);
+  if (error) console.error("shop_lines", id, error.message);
+};
+
+async function sendOrder(db: any, id: number) {
+  // จองแถวก่อนส่ง เรียกซ้ำจึงไม่ส่งซ้ำ
+  const { data: mine, error: e0 } = await db.from("shop_line_notices").update({ status: "sending" }).eq("order_id", id).eq("status", "pending").select("id,line_id");
+  if (e0) throw e0;
+  if (!mine?.length) return [];
+  const out: string[] = [];
+  let ready: Promise<{ text: string; tk: string }> | null = null;
+  const prepare = async () => {
+    const { data: o, error: e1 } = await db.from("orders").select("*").eq("id", id).single();
+    if (e1) throw e1;
+    const { data: s } = await db.from("shops").select("name").eq("id", o.shop_id).maybeSingle();
+    return { text: buildOrder(o, s?.name || ""), tk: await token() };
+  };
+  for (const n of mine) {
+    let status = "sent", error: string | null = null;
+    try {
+      const { text, tk } = await (ready ||= prepare());
+      const { data: l, error: e2 } = await db.from("shop_lines").select("user_id").eq("id", n.line_id).single();
+      if (e2) throw e2;
+      const uid = await uidOf(db, l.user_id);
+      if (!uid) status = "no_line";
+      else if (!(await isFriend(tk, uid))) status = "not_friend";
+      else await push(tk, uid, text);
+    } catch (e) {
+      error = String((e as Error).message || "error").slice(0, 200);
+      status = failState(error);
+      console.error("order", id, error);
+    }
+    const { error: e3 } = await db.from("shop_line_notices").update({ status, error, done_at: new Date().toISOString() }).eq("id", n.id);
+    if (e3) console.error("log", id, e3.message);
+    await setLine(db, n.line_id, status === "sent" ? "ok" : status === "no_line" ? "failed" : status);
+    out.push(status);
+  }
+  return out;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const b = await req.json().catch(() => ({}));
@@ -112,6 +178,30 @@ Deno.serve(async (req) => {
       }
       return reply({ friend, sent });
     }
+    if (b.action === "shop_line") {
+      const { data: who } = await db.auth.getUser(String(b.token || ""));
+      if (!who?.user) return reply({ error: "login" }, 401);
+      const { data: l } = Number.isSafeInteger(b.line) ? await db.from("shop_lines").select("id,shop_id,tested_at").eq("id", b.line).eq("user_id", who.user.id).maybeSingle() : { data: null };
+      if (!l) return reply({ error: "not joined" }, 404);
+      const uid = await uidOf(db, who.user.id);
+      if (!uid) return reply({ friend: null });
+      const tk = await token(), friend = await isFriend(tk, uid);
+      let hello = "";
+      if (friend && b.hello === true) {
+        // จองสิทธิ์ก่อนส่ง กดรัวจึงได้ข้อความเดียว
+        const now = new Date().toISOString(), ago = new Date(Date.now() - 864e5).toISOString();
+        const { data: ok } = await db.from("shop_lines").update({ tested_at: now }).eq("id", l.id).or(`tested_at.is.null,tested_at.lt.${ago}`).select("id");
+        if (!ok?.length) hello = "wait";
+        else {
+          const { data: s } = await db.from("shops").select("name").eq("id", l.shop_id).maybeSingle();
+          try { await push(tk, uid, `ทดลองแจ้งเตือนร้าน ${s?.name || ""}\nเชื่อม LINE สำเร็จแล้ว เมื่อมีออเดอร์ใหม่จะแจ้งในแชตนี้`); hello = "sent"; }
+          catch (e) { hello = failState(String((e as Error).message)); console.error("hello", (e as Error).message); }
+        }
+      }
+      await setLine(db, l.id, !friend ? "not_friend" : hello === "quota" || hello === "failed" ? hello : "ok");
+      return reply({ friend, hello });
+    }
+    if (Number.isSafeInteger(b.order)) return reply({ status: await sendOrder(db, b.order) });
     if (!Number.isSafeInteger(b.id)) return reply({ error: "bad id" }, 400);
     return reply({ status: await send(db, b.id, "pending") });
   } catch (e) {
