@@ -31,6 +31,9 @@ alter table public.shop_line_links enable row level security;
 alter table public.shop_line_notices enable row level security;
 revoke all on public.shop_lines, public.shop_line_shops, public.shop_line_links, public.shop_line_notices from public, anon, authenticated;
 grant all on public.shop_lines, public.shop_line_shops, public.shop_line_links, public.shop_line_notices to service_role;
+-- ตัวส่งอ่านออเดอร์ได้เฉพาะช่องที่ใส่ในข้อความ (เบอร์ ที่อยู่ และสลิปอ่านไม่ได้)
+grant select (id, code, shop_id, name, items, total) on public.orders to service_role;
+grant select (id, name) on public.shops to service_role;
 
 -- หลังบ้าน: ร้านที่เปิดใช้ และรายชื่อคนที่เชื่อมแล้ว (เฉพาะร้านที่คนเรียกดูแลได้)
 create function public.list_shop_lines() returns jsonb language sql stable security definer set search_path to 'public' as $$

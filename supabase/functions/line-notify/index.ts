@@ -131,9 +131,10 @@ async function sendOrder(db: any, id: number) {
   const out: string[] = [];
   let ready: Promise<{ text: string; tk: string }> | null = null;
   const prepare = async () => {
-    const { data: o, error: e1 } = await db.from("orders").select("*").eq("id", id).single();
+    const { data: o, error: e1 } = await db.from("orders").select("code,shop_id,name,items,total").eq("id", id).single();
     if (e1) throw e1;
-    const { data: s } = await db.from("shops").select("name").eq("id", o.shop_id).maybeSingle();
+    const { data: s, error: e4 } = await db.from("shops").select("name").eq("id", o.shop_id).maybeSingle();
+    if (e4) throw e4;
     return { text: buildOrder(o, s?.name || ""), tk: await token() };
   };
   for (const n of mine) {
