@@ -1,0 +1,32 @@
+-- ลอง private-serial.sql: จบด้วย error เสมอ ทุกอย่างจึงถูกย้อนกลับ ผลอยู่ในข้อความ RESULT (มีคำว่า BAD = ไม่ผ่าน)
+do $t$ declare r text:=''; u uuid; m uuid; j jsonb; c text; c2 text; a1 bigint; a2 bigint; begin
+ select x.id into u from auth.users x where not exists(select 1 from public.admins a where a.user_id=x.id) and not exists(select 1 from public.alumni a where a.user_id=x.id) order by x.id limit 1;
+ select user_id into m from public.admins where role in ('owner','manager') limit 1;
+ insert into public.private_seats(code,label) values('TCT 2023 P001','zz1'),('TCT 2023 P002','zz2');
+ insert into public.applications(full_name,phone,course,preferred_date) values('zz','0800000000','Basic Training','2023-05-05') returning id into a1;
+ insert into public.applications(full_name,phone,course,preferred_date) values('zz','0800000000','Private Level 2','2029-05-05') returning id into a2;
+ perform set_config('request.jwt.claims',json_build_object('sub',u,'role','authenticated')::text,true), set_config('t.uid',u::text,true);
+ j:=public.submit_alumni('zz','0800000000','zz2',null,null,'{}',2023,true); r:=r||case when j->>'code' is null and j->>'year'='2023' and (j->>'private')::boolean then 'sent ok' else 'BAD sent '||j::text end;
+ begin perform public.list_private_seats(); r:=r||' BAD list'; exception when others then r:=r||' | member '||sqlerrm; end;
+ begin perform public.issue_student_code(a1); r:=r||' BAD issue'; exception when others then r:=r||' | member '||sqlerrm; end;
+ begin perform public.decide_alumni(u,true); r:=r||' BAD decide'; exception when others then r:=r||' | member '||sqlerrm; end;
+ perform set_config('request.jwt.claims',json_build_object('sub',m,'role','authenticated')::text,true), set_config('t.uid',m::text,true);
+ begin perform public.decide_alumni(u,true,null,'TCT 2023 P009'); r:=r||' BAD'; exception when others then r:=r||' | '||sqlerrm; end;
+ c:=public.decide_alumni(u,true,null,'TCT 2023 P002'); r:=r||case when c='TCT 2023 P002' then ' | seat ok' else ' BAD seat '||c end;
+ r:=r||case when public.list_private_seats()::text not like '%2023 P002%' and public.list_private_seats()::text like '%2023 P001%' then ' | list ok' else ' BAD list' end;
+ c:=public.issue_student_code(a1); r:=r||case when c='TCT 2023 P003' and public.issue_student_code(a1)=c then ' | app skips seats ok' else ' BAD app '||c end;
+ c:=public.issue_student_code(a2); r:=r||case when c='TCT 2029 P001' then ' | class year ok' else ' BAD year '||c end;
+ j:=public.set_alumni_cohorts(u,'{}',true); r:=r||case when j->>'code'='TCT 2023 P002' then ' | keep ok' else ' BAD keep '||j::text end;
+ j:=public.set_alumni_cohorts(u,'{}',true,'TCT 2023 P001'); r:=r||case when j->>'code'='TCT 2023 P001' and j->>'year'='2023' then ' | move seat ok' else ' BAD move '||j::text end;
+ j:=public.set_alumni_cohorts(u,'{}',true,'TCT 2023 P002'); r:=r||case when j->>'code'='TCT 2023 P002' then ' | back ok' else ' BAD back' end;
+ j:=public.set_alumni_cohorts(u,'{}',true,'2024'); r:=r||case when j->>'code'='TCT 2024 P001' then ' | new ok' else ' BAD new '||j::text end;
+ j:=public.set_alumni_cohorts(u,'{5}'); r:=r||case when j->>'code' like 'TCT05__' and j->>'year' is null then ' | cohort ok' else ' BAD coh '||j::text end;
+ begin perform public.set_alumni_cohorts(u,'{}',true); r:=r||' BAD noyear'; exception when others then r:=r||' | '||sqlerrm; end;
+ c:=public.decide_alumni(u,false); perform set_config('request.jwt.claims',json_build_object('sub',u,'role','authenticated')::text,true), set_config('t.uid',u::text,true);
+ j:=public.submit_alumni('zz','0800000000','zz',null,null,'{7}'); r:=r||case when j->>'code' like 'TCT07__' then ' | group ok' else ' BAD group' end;
+ j:=public.submit_alumni('zz','0800000000','zz',null,null,'{}',2026,true); r:=r||case when j->>'code' is null then ' | resend ok' else ' BAD resend' end;
+ perform set_config('request.jwt.claims',json_build_object('sub',m,'role','authenticated')::text,true), set_config('t.uid',m::text,true);
+ c:=public.decide_alumni(u,true); r:=r||case when c ~ '^TCT 2026 P\d{3}$' then ' | old admin page ok '||c else ' BAD '||c end;
+ set local role authenticated; begin perform public.private_code('2026',1,null); r:=r||' BAD pc'; exception when insufficient_privilege then r:=r||' | private_code denied'; end; begin perform 1 from public.private_seats; r:=r||' BAD tb'; exception when insufficient_privilege then r:=r||' | table denied'; end;
+ reset role; set local role anon; begin perform public.decide_alumni(u,true); r:=r||' BAD'; exception when insufficient_privilege then r:=r||' | anon denied'; end; begin perform public.list_private_seats(); r:=r||' BAD'; exception when insufficient_privilege then r:=r||' anon denied'; end;
+ reset role; raise exception 'RESULT %',r; end $t$;
