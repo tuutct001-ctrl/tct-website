@@ -18,6 +18,11 @@
     const b = M.buttons();
     el.innerHTML = `<div class="one"><h1 tabindex="-1">เข้าสู่ระบบสมาชิก</h1><p class="mu">ไม่ต้องตั้งรหัสผ่าน ใช้บัญชีที่มีอยู่แล้ว เข้าครั้งแรกระบบสมัครสมาชิกให้เอง</p>${note()}<div class="card">${b || (M.on().google && M.inApp ? '<p>เปิดหน้านี้ใน Safari หรือ Chrome เพื่อเข้าระบบ</p>' : '<p>ระบบสมาชิกกำลังจะเปิดเร็ว ๆ นี้</p>')}</div><p class="mu">ไม่อยากเป็นสมาชิก ก็ยัง<a href="register.html">สมัครเรียน</a>และ<a href="shop.html">ซื้อสินค้า</a>ได้ตามปกติ</p><p class="mu" style="margin-top:10px"><a href="privacy.html">นโยบายความเป็นส่วนตัว</a></p></div>`;
   }
+  // LINE เด้งกลับมาคนละเบราว์เซอร์: ให้กดยืนยันชื่อก่อนเข้า
+  function ask() {
+    const n = M.asking().name;
+    el.innerHTML = `<div class="one"><h1 tabindex="-1">อีกขั้นเดียว</h1><p class="mu">LINE ยืนยันแล้ว กดปุ่มด้านล่างเพื่อเข้าระบบ</p>${note()}<div class="card">${n ? `<p><span>บัญชี LINE</span> <b data-no-tr>${esc(n)}</b></p>` : ''}<div class="acts"><button type="button" class="btn pri" data-a="yes">เข้าระบบ</button><button type="button" class="btn" data-a="no">ไม่ใช่บัญชีของฉัน</button></div></div></div>`;
+  }
   // ศิษย์เก่ารุ่น 1-41: ยืนยันที่หน้า alumni.html
   function alumBox() {
     const a = alum, ok = a && a.status === 'ยืนยันแล้ว', no = a && a.status === 'ไม่ผ่าน';
@@ -48,6 +53,7 @@
     job().then(() => { edit = false; adr = -2; msg = 'บันทึกแล้ว'; good = true; busy = false; draw(); }).catch(() => { busy = false; const t = 'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'; if (w) w.textContent = t; else { msg = t; good = false; draw(); } });
   }
   const DO = {
+    yes(_, b) { b.disabled = true; M.accept().catch(() => { msg = 'เข้าระบบไม่สำเร็จ ลองใหม่อีกครั้ง'; out(); }); }, no() { location.reload(); },
     edit() { edit = true; adr = -2; msg = ''; draw(); $('p-name').focus(); },
     cancel() { edit = false; adr = -2; msg = ''; draw(); },
     save() {
@@ -77,6 +83,7 @@
   el.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) DO[b.dataset.a](b.dataset.i, b); });
   M.ready.then(me => {
     const r = M.result(); msg = { fail: 'เข้าระบบไม่สำเร็จ ลองใหม่อีกครั้ง', cancel: 'ยกเลิกการเข้าระบบแล้ว', used: 'บัญชีนี้ถูกใช้กับสมาชิกคนอื่นแล้ว' }[r] || '';
+    if (M.asking()) return ask();
     if (!me) return draw();
     ids = me.user.identities || [];
     return Promise.all([M.rpc('my_alumni').then(a => { alum = a; }).catch(() => { alum = false; }), M.rpc('my_history').then(h => { hist = h || hist; }).catch(() => { histErr = true; }),

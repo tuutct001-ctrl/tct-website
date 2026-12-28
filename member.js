@@ -74,11 +74,25 @@ window.TCT_MEMBER = (function () {
   const back = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'member.html';
   function login(p, link) {
     put(NEXT, { at: Date.now(), to: onPage ? '' : location.pathname + location.search + location.hash, p });
+    // LINE บน iPhone สลับไปแอป LINE แล้วมักเด้งกลับมาคนละเบราว์เซอร์กับที่เริ่ม (เช่น สแกน QR จากตัวสแกนในเครื่อง แต่กลับมา Safari)
+    // แบบ PKCE ต้องใช้กุญแจที่เก็บในเบราว์เซอร์เดิม จึงเข้าไม่ได้ LINE เลยใช้แบบที่ส่งผลกลับมากับลิงก์ (#access_token) แทน ดู finish()
+    if (p === 'line' && !link) { location.assign(base + '/auth/v1/authorize?' + new URLSearchParams({ provider: PROV.line, redirect_to: back(), bot_prompt: 'normal' })); return Promise.resolve(); }
     const o = { provider: PROV[p], options: { redirectTo: back() } }; o.options.queryParams = p === 'google' ? { prompt: 'select_account' } : { bot_prompt: 'normal' }; // LINE: โชว์ปุ่มเพิ่มเพื่อนบัญชี TCT
     return lib().then(c => link ? c.auth.linkIdentity(o) : c.auth.signInWithOAuth(o)).then(un);
   }
+  let hold = null; // ผลล็อกอินที่กลับมาคนละเบราว์เซอร์ รอเจ้าตัวกดยืนยันก่อน กันคนอื่นส่งลิงก์ที่ล็อกอินเป็นบัญชีเขามาให้
+  const who = t => { try { const m = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))).user_metadata || {}; return m.name || m.full_name || ''; } catch (e) { return ''; } };
+  const enter = t => lib().then(c => c.auth.setSession(t)).then(un);
+  // กดยืนยันแล้ว: เข้าระบบและโหลดหน้าใหม่
+  const accept = () => enter(hold).then(() => loadMe()).then(() => claim().catch(() => {})).then(() => { hold = null; location.reload(); });
   function finish() {
-    const q = new URLSearchParams(location.search), code = q.get('code'), err = q.get('error_description') || q.get('error'), ec = q.get('error_code') || '';
+    const h = new URLSearchParams(location.hash.slice(1)), at = h.get('access_token'), rt = h.get('refresh_token');
+    if (at && rt) {
+      const n = get(NEXT), t = { access_token: at, refresh_token: rt }; history.replaceState(null, '', location.pathname);
+      if (n && n.p === 'line' && Date.now() - n.at < HOUR) return enter(t).then(() => 'in', () => 'fail');
+      hold = t; return Promise.resolve('ask');
+    }
+    const q = new URLSearchParams(h.get('error') ? h : location.search), code = q.get('code'), err = q.get('error_description') || q.get('error'), ec = q.get('error_code') || '';
     if (!code && !err) return Promise.resolve('');
     history.replaceState(null, '', location.pathname);
     if (err) return Promise.resolve(/identity_already_exists/.test(ec) ? 'used' : /access_denied/.test(q.get('error') + ec) ? 'cancel' : 'fail');
@@ -135,5 +149,5 @@ window.TCT_MEMBER = (function () {
     if (result) put(NEXT, null); header(); return S.user ? S : null;
   });
   const uuid = () => { const h = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join(''); return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join('-'); };
-  return { S, ready, auth, save, rpc, lib, login, logout, pending, buttons, box, askFriend, hi, ageNow, uuid, esc, result: () => result, on: () => on, inApp, NAME, PROV };
+  return { S, ready, auth, save, rpc, lib, login, logout, pending, buttons, box, askFriend, hi, ageNow, uuid, esc, result: () => result, asking: () => hold && { name: who(hold.access_token) }, accept, on: () => on, inApp, NAME, PROV };
 })();
