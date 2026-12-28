@@ -560,6 +560,12 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
   var ME={id:null,role:'owner',email:''},TAKEN=null,team=[],pfTarget=null;
   var ROLE={owner:['เจ้าของ','#E3C565','rgba(227,197,101,.14)'],manager:['แอดมิน','#9CC3E6','rgba(156,195,230,.14)'],editor:['ผู้แก้ไขเนื้อหา','#9FD4A8','rgba(127,191,142,.14)'],partner:['พาร์ทเนอร์','#C9B2F0','rgba(201,178,240,.14)']};
   function canApps(){return ME.role==='owner'||ME.role==='manager'}
+  // สิทธิ์ราคานักเรียนของใบสมัครนี้ ต้องคิดเหมือน my_tct_code ในฐานข้อมูล (supabase/sql/student-right.sql)
+  function stuRight(r,rd){
+    var no=function(t){return '<span style="color:var(--mu)">'+t+'</span>'};
+    if(r.status==='ยกเลิก'||(rd?['คลาสเรียน','คลินิก'].indexOf(rd.type)<0:/ทริป|trip|trophy/i.test(r.course||'')))return no('ไม่มีสิทธิ์');
+    if(r.status!=='ชำระเงินแล้ว'&&!r.attended)return no('ยังใช้ไม่ได้<br><span style="font-size:13px">ชำระครบแล้วเปลี่ยนสถานะเป็น "ชำระเงินแล้ว"</span>');
+    return r.member_id?'<b style="color:#9FD4A8">ใช้ได้แล้ว</b>':'<span style="color:#F0A27A">ชำระครบแล้ว แต่ยังไม่เชื่อมบัญชีสมาชิก</span><br><span style="font-size:13px;color:var(--mu)">ให้นักเรียนเข้าระบบที่ tctadventure.com/member.html#old แล้วขอเชื่อมด้วยเบอร์โทร</span>'}
   var list=[],rounds=[],filter='ทั้งหมด',current=null,curRound=null,$=function(id){return document.getElementById(id)};
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   var TM=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
@@ -670,6 +676,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
       (function(){var i=TCT_PEOPLE.lesson(r,rd,todayIso());return i.over?row('การเรียน',r.attended===true?'มาเรียนแล้ว เป็นศิษย์เก่า':r.attended===false?'ไม่ได้มาเรียน':'<span style="color:#F0A27A">รอยืนยันที่แท็บศิษย์เก่า</span>'):''})()+
       healthBox(r)+appExtra(r,row)+stuForm(r)+
       row('รหัสนักเรียน',r.student_code?'<b class="mono" style="color:var(--ac);font-size:17px">'+esc(r.student_code)+'</b>':'<span style="color:var(--mu)">ยังไม่มี</span>')+
+      row('ราคานักเรียน',stuRight(r,rd))+
       '<div style="padding-top:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:12px">'+
       soloField(r)+dateField(r,rd)+
       '<div class="lbl" style="margin:0">รหัสนักเรียน <span style="font-weight:400;color:var(--mu);font-size:13px">· นักเรียนเก่าใส่รหัสเดิมได้</span><div style="display:flex;gap:8px"><input id="code" class="mono" style="flex:1 1 auto;min-width:0;text-transform:uppercase" placeholder="เช่น TCT 2027 4301" value="'+esc(r.student_code||'')+'">'+(r.student_code?'':'<button id="issue" type="button" class="btn" style="flex:0 0 auto;padding:6px 12px">ออกรหัสอัตโนมัติ</button>')+'</div></div>'+

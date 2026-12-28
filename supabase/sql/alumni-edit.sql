@@ -89,7 +89,7 @@ begin
   return public.my_alumni();
 end $$;
 
--- ยืนยันแล้วแต่ยังไม่มีรุ่น ก็ได้ราคานักเรียน TCT ทันที
+-- ยืนยันแล้วแต่ยังไม่มีรุ่น ก็ได้ราคานักเรียน TCT ทันที (กฎล่าสุดของ my_tct_code อยู่ใน student-right.sql ถ้ารันไฟล์นี้ซ้ำ ให้รันไฟล์นั้นตามหลัง)
 create or replace function public.my_tct_code() returns text language sql stable security definer set search_path to 'public' as $$
   select coalesce((select a.code from public.alumni a where a.user_id = auth.uid() and a.status = 'ยืนยันแล้ว'),
     (select b.student_code from public.applications b where b.member_id = auth.uid() and b.student_code <> '' and b.status <> 'ยกเลิก' order by b.id desc limit 1),

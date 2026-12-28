@@ -1,6 +1,6 @@
 -- แอดมินยืนยันหลังเรียนจบว่าใครมาเรียนจริง คนที่ยืนยันแล้วจึงเป็นศิษย์เก่าของรุ่นนั้น (หลังบ้าน แท็บ "ศิษย์เก่า" > "ยืนยันเรียนจบ")
 -- attended: ว่าง = ยังไม่ยืนยัน, true = มาเรียน, false = ไม่ได้มา · แก้ได้เฉพาะคนที่แก้ใบสมัครได้ (เจ้าของกับแอดมิน)
--- ไม่เกี่ยวกับรหัสนักเรียนและราคานักเรียน (my_tct_code ใช้กฎเดิม) รันซ้ำได้
+-- ราคานักเรียนดูที่ student-right.sql (ชำระครบก็ใช้ได้ ไม่ต้องรอยืนยันเรียนจบ) รันซ้ำได้
 begin;
 alter table public.applications add column if not exists attended boolean, add column if not exists attended_at timestamptz, add column if not exists attended_by uuid;
 

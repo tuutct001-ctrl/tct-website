@@ -7,7 +7,7 @@
   const safe = u => /^(https:\/\/|tel:|mailto:)/i.test(String(u || '').trim()) ? String(u).trim() : '';
   const B = n => '฿' + Number(n).toLocaleString('en-US'), list = s => String(s || '').split(',').map(x => x.trim()).filter(Boolean);
   const read = (st, k, d) => { try { return JSON.parse(st.getItem(k)) || d; } catch (e) { return d; } }, write = (st, k, v) => { try { st.setItem(k, JSON.stringify(v)); } catch (e) {} };
-  let shops = [], prods = [], code = '', // code = รหัส TCT ของคนที่ล็อกอินและยืนยันแล้ว ได้ราคานักเรียน
+  let shops = [], prods = [], code = '', // code = รหัส TCT ของคนที่ล็อกอินและมีสิทธิ์ราคานักเรียน (TCT-STUDENT / TCT-ALUMNI = มีสิทธิ์แล้วแต่ยังไม่มีรหัส)
      cart = read(localStorage, KEY, []), form = read(sessionStorage, FKEY, {}), slips = {}, errs = {}, line = 'https://line.me/R/ti/p/@tctadventure', busy = false, msg = '', loadedAt = 0;
   if (!Array.isArray(cart)) cart = [];
 
@@ -37,8 +37,8 @@
   function stuBox() {
     if (!prods.some(p => p.stu && buyable(p))) return '';
     const b = (t, x) => `<div class="tct-box" id="stuBox"><div><h3>${t}</h3><p class="sub">${x}</p></div>`;
-    if (code) return b('คุณได้ราคานักเรียน TCT แล้ว', `<span>รหัส</span> <b data-no-tr>${esc(code)}</b> <span>ใช้ได้กับสินค้าที่มีป้ายราคานักเรียน</span>`) + '</div>';
-    if (ME) return b('เป็นนักเรียน TCT ใช่ไหม', 'ยืนยันตัวครั้งเดียว ทีมงานตรวจแล้วจะเห็นราคานักเรียนทันที') + '<a class="btn btn-gold" href="alumni.html">ยืนยันตัวหรือดูสถานะ</a></div>';
+    if (code) return b('คุณได้ราคานักเรียน TCT แล้ว', (/^TCT-(STUDENT|ALUMNI)$/.test(code) ? '' : `<span>รหัส</span> <b data-no-tr>${esc(code)}</b> `) + '<span>ใช้ได้กับสินค้าที่มีป้ายราคานักเรียน</span>') + '</div>';
+    if (ME) return b('เป็นนักเรียน TCT ใช่ไหม', '<span>สมัครเรียนและชำระครบแล้ว ใช้ราคานักเรียนได้เลย ถ้าราคายังไม่เปลี่ยน ให้ขอเชื่อมใบสมัครกับบัญชีนี้</span>') + '<div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn btn-gold" href="member.html#old">เชื่อมใบสมัครเรียน</a><a class="btn btn-line" href="alumni.html">ศิษย์เก่ายืนยันตัว</a></div></div>';
     return M.box('นักเรียน TCT ได้ราคาพิเศษ', 'เข้าระบบก่อนซื้อ ถ้ายืนยันตัวแล้ว ราคาจะเปลี่ยนให้เอง', 'stuBox');
   }
   // จัดตะกร้าให้พอดีกับสต็อก: บอกว่ารายการไหนเป็นพรีออเดอร์ และลดจำนวนที่เกินของที่มี คืน true ถ้าต้องลด

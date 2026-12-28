@@ -95,6 +95,8 @@
     ids = me.user.identities || [];
     return Promise.all([M.rpc('my_alumni').then(a => { alum = a; if (a && a.status === 'ยืนยันแล้ว') return Promise.all([M.rpc('my_alumni_records').then(x => { recs = x || []; }).catch(() => {}), M.lib().then(c => c.from('site_settings').select('value').eq('key', 'alumni.rounds')).then(x => x.data && x.data[0] && x.data[0].value, () => null).then(v => { R = window.TCT_ALUMNI.read(v); })]); }).catch(() => { alum = false; }), M.rpc('my_history').then(h => { hist = h || hist; }).catch(() => { histErr = true; }),
       M.lib().then(c => c.auth.getUserIdentities()).then(x => { if (x.data) ids = x.data.identities; }).catch(() => {}),
-      M.lib().then(c => c.from('member_claims').select('status').eq('user_id', me.user.id).order('id', { ascending: false }).limit(1)).then(x => { claimed = x.data && x.data[0] ? x.data[0].status : null; }).catch(() => {})]).then(draw).then(() => { if (ids.some(i => i.provider === M.PROV.line)) { el.insertAdjacentHTML('beforebegin', '<div class="wrap"></div>'); M.askFriend(el.previousSibling, 'beforeend'); } });
+      M.lib().then(c => c.from('member_claims').select('status').eq('user_id', me.user.id).order('id', { ascending: false }).limit(1)).then(x => { claimed = x.data && x.data[0] ? x.data[0].status : null; }).catch(() => {})]).then(draw).then(() => { if (ids.some(i => i.provider === M.PROV.line)) { el.insertAdjacentHTML('beforebegin', '<div class="wrap"></div>'); M.askFriend(el.previousSibling, 'beforeend'); }
+      // มาจากหน้าสินค้า (member.html#old): เปิดช่องขอเชื่อมใบสมัครให้เลย
+      const b = location.hash === '#old' && el.querySelector('[data-a=old]'); if (b) { if (!old) DO.old(0, b); b.scrollIntoView({ block: 'center' }); } });
   }).catch(() => { msg = 'โหลดหน้านี้ไม่สำเร็จ ลองรีเฟรชอีกครั้ง'; out(); });
 })();
