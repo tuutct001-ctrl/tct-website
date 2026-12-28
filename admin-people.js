@@ -3,6 +3,11 @@
 window.TCT_PEOPLE = {
   tel: function (p) { return String(p || '').replace(/\D/g, '').replace(/^(0066|66)(?=\d{8,9}$)/, '0'); },
   nm: function (s) { return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim().replace(/^(นางสาว|น\.\s?ส\.|นาย|นาง|คุณ|mr\.?\s|mrs\.?\s|ms\.?\s|miss\s)\s*/, '').replace(/[\s.]/g, ''); },
+  // คลาสของใบสมัครหนึ่งใบ (กฎเดียวกับ supabase/sql/attended.sql): over = คลาสเรียนที่ถึงวันสุดท้ายแล้วและไม่ได้ยกเลิก แอดมินกดยืนยันได้
+  lesson: function (a, r, today) {
+    var end = String(r ? r.end_date || r.start_date : a.preferred_date || ''), cls = r ? r.type === 'คลาสเรียน' : !/ทริป|trip|trophy|คลินิก|clinic/i.test(a.course || '');
+    return { r: r, end: end, cls: cls, over: cls && a.status !== 'ยกเลิก' && !!end && end <= today };
+  },
   // d = {members, alum, apps, orders, rounds, links, today}
   build: function (d) {
     var T = this, G = [], byUser = {}, R = {};
@@ -57,18 +62,17 @@ window.TCT_PEOPLE = {
       p.members.forEach(function (x) { (x.via || []).forEach(function (v) { add(p.via, /line/i.test(v) ? 'LINE' : /google/i.test(v) ? 'Google' : v); }); });
       var ts = p.members.map(function (x) { return x.at; }).concat(p.apps.concat(p.orders).map(function (x) { return x.created_at; }), l.at || []).filter(Boolean).map(function (x) { return Date.parse(x); });
       p.first = Math.min.apply(null, ts); p.last = Math.max.apply(null, ts.concat(p.members.map(function (x) { return x.last ? Date.parse(x.last) : 0; })));
-      // เคยเรียน = ศิษย์เก่าที่แอดมินยืนยัน หรือใบสมัครที่ชำระเงินแล้วและเลยวันเรียนไปแล้ว
-      p.cohorts = []; p.learned = false; p.joined = false; p.waiting = false; p.alumWait = l.status === 'รอตรวจ';
+      // เคยเรียน = ศิษย์เก่าที่แอดมินยืนยัน หรือใบสมัครที่แอดมินกดว่ามาเรียนจริง (attended) · ask = เรียนจบแล้วรอแอดมินยืนยัน · grads = รุ่นที่จบจากใบสมัคร
+      p.cohorts = []; p.learned = false; p.joined = false; p.waiting = p.soon = p.ask = p.absent = p.gradP = false; p.grads = []; p.alumWait = l.status === 'รอตรวจ';
       if (l.status === 'ยืนยันแล้ว') { p.learned = true; (l.cohorts || []).forEach(function (c) { add(p.cohorts, c); }); }
       p.apps.forEach(function (x) {
-        x._done = false; if (x.status === 'ยกเลิก') return;
-        var r = R[x.round_id], end = r ? r.end_date || r.start_date : x.preferred_date;
-        if (x.status === 'ชำระเงินแล้ว' && end && end < d.today) {
-          x._done = true;
-          if (r ? r.type === 'คลาสเรียน' : !/ทริป|trip|trophy/i.test(x.course || '')) { p.learned = true; if (r && r.cohort) add(p.cohorts, r.cohort); } else p.joined = true;
-        } else p.waiting = true;
+        x._st = ''; if (x.status === 'ยกเลิก') return;
+        var i = T.lesson(x, R[x.round_id], d.today);
+        if (i.cls && x.attended === true) { x._st = 'done'; p.learned = true; if (i.r && i.r.cohort) { add(p.cohorts, i.r.cohort); add(p.grads, i.r.cohort); } else p.gradP = true; }
+        else if (!i.cls && x.status === 'ชำระเงินแล้ว' && i.end && i.end < d.today) { x._st = 'joined'; p.joined = true; }
+        else { p.waiting = true; if (i.over && x.attended === false) { x._st = 'no'; p.absent = true; } else if (i.over) { x._st = 'ask'; p.ask = true; } else p.soon = true; }
       });
-      p.cohorts.sort(function (x, y) { return x - y; }); p.private = !!(l.private && l.status === 'ยืนยันแล้ว');
+      p.cohorts.sort(function (x, y) { return x - y; }); p.grads.sort(function (x, y) { return x - y; }); p.private = p.gradP || !!(l.private && l.status === 'ยืนยันแล้ว');
       p.buyer = p.orders.some(function (x) { return x.status !== 'ยกเลิก'; });
       p.none = !p.learned && !p.joined && !p.waiting && !p.buyer && !p.alumWait;
       p.tels.forEach(function (t) { (tel[t] = tel[t] || []).push(p); });

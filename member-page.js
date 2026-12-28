@@ -11,7 +11,7 @@
   const read = (L, k) => Object.fromEntries(L.map(f => [f[0], $(k + f[0]).value.trim()]));
   const day = s => { const p = String(s || '').slice(0, 10).split('-').map(Number); return p[2] ? p[2] + ' ' + TM[p[1] - 1] + ' ' + p[0] : ''; };
   const span = a => !a.start ? day(a.date) : a.end && a.end !== a.start ? (a.start.slice(0, 7) === a.end.slice(0, 7) ? +a.start.slice(8, 10) + '–' : day(a.start).replace(/ \d+$/, '') + ' – ') + day(a.end) : day(a.start);
-  const st = a => a.status === 'ใหม่' ? [a.slip ? 'รอตรวจสลิป' : 'รอทีมงานติดต่อ', ''] : a.status === 'ชำระเงินแล้ว' ? [a.status, 'ok'] : a.status === 'ยกเลิก' ? [a.status, 'no'] : [a.status, ''];
+  const st = a => a.came && a.status !== 'ยกเลิก' ? ['เรียนแล้ว', 'ok'] : a.status === 'ใหม่' ? [a.slip ? 'รอตรวจสลิป' : 'รอทีมงานติดต่อ', ''] : a.status === 'ชำระเงินแล้ว' ? [a.status, 'ok'] : a.status === 'ยกเลิก' ? [a.status, 'no'] : [a.status, ''];
   const note = () => msg ? `<p class="msg${good ? ' good' : ''}" role="alert">${msg}</p>` : '';
 
   function out() {
