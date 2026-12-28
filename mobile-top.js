@@ -1,6 +1,6 @@
 // แถบบนมือถือ (จอกว้างไม่เกิน 760px) ตามที่ลูกพี่ตู่สั่ง 28 ธ.ค. 2026
 // แถวบน: โลโก้+ชื่อ · สมัครเรียน · ศิษย์เก่า · EN · ไอคอนล็อกอินขวาสุด
-// แถวล่าง: เรียน · ทริป & กิจกรรม · Trophy · สินค้า · พาร์ทเนอร์ · Avengers · ข่าว   จอคอมไม่เปลี่ยน
+// แถวล่าง: เรียน · ทริป & กิจกรรม · Trophy · สินค้า · พาร์ทเนอร์ · Avengers · ข่าว   จอคอมแก้แค่ระยะห่าง
 // วางไว้ต่อจาก </header> ทันที ให้แถบขึ้นถูกตั้งแต่แรก · ปุ่ม EN มาจาก i18n.js ไอคอนล็อกอินมาจาก member.js ลำดับจัดด้วย order ในนี้
 (function () {
   var hdr = document.querySelector('header'), nav = hdr && hdr.querySelector('nav'), go = hdr && hdr.querySelector('a[href*="register.html"]');
@@ -27,6 +27,8 @@
     '@media(min-width:390px) and (max-width:760px){header nav .mt-w .mt-f{display:inline!important}header nav .mt-w .mt-s{display:none}}' +
     '@media(max-width:389px){header>div:first-child{column-gap:4px!important}header>div:first-child>a:first-child>span,header .brand b{white-space:normal!important}header>div:first-child>a:first-child span span,header>div:first-child>a:first-child br,header .brand small{display:none!important}}' +
     '@media(max-width:345px){header>div:first-child>a:first-child>span{display:none!important}header nav a{font-size:12.500px!important}}';
+  // จอคอมกว้าง: เมนูอยู่แถวเดียวกับปุ่ม ต้องพอดีแม้ชื่อสมาชิกยาว ไม่งั้นปุ่มศิษย์เก่าท้ายแถวโดนตัดขอบ
+  css.textContent += '@media(min-width:1321px){header nav.main{column-gap:12px!important}header .tct-mem{max-width:112px}}';
   document.head.appendChild(css);
   go.classList.add('mt-go');
   var en = window.TCT_LANG === 'en', al = nav.querySelector('.nav-al');
