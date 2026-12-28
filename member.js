@@ -3,7 +3,7 @@
    ข้อมูลสมาชิกอยู่ในตาราง members (เห็นได้เฉพาะเจ้าของบัญชี) ดู supabase/sql/members.sql */
 window.TCT_MEMBER = (function () {
   const C = window.TCT_CONFIG || {}, base = (C.SUPABASE_URL || '').replace(/\/$/, ''), H = { apikey: C.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + C.SUPABASE_ANON_KEY };
-  const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0', KEY = 'tct-member', NEXT = 'tct-member-next', PEND = 'tct-member-pending';
+  const LIB = 'lib/supabase-js-2.120.0.umd.js?v=1', KEY = 'tct-member', NEXT = 'tct-member-next', PEND = 'tct-member-pending';
   const NAME = { line: 'LINE', google: 'Google' }, PROV = { line: 'custom:line', google: 'google' };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
