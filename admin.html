@@ -671,7 +671,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
       healthBox(r)+appExtra(r,row)+stuForm(r)+
       row('รหัสนักเรียน',r.student_code?'<b class="mono" style="color:var(--ac);font-size:17px">'+esc(r.student_code)+'</b>':'<span style="color:var(--mu)">ยังไม่มี</span>')+
       '<div style="padding-top:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:12px">'+
-      dateField(r,rd)+
+      soloField(r)+dateField(r,rd)+
       '<div class="lbl" style="margin:0">รหัสนักเรียน <span style="font-weight:400;color:var(--mu);font-size:13px">· นักเรียนเก่าใส่รหัสเดิมได้</span><div style="display:flex;gap:8px"><input id="code" class="mono" style="flex:1 1 auto;min-width:0;text-transform:uppercase" placeholder="เช่น TCT 2027 4301" value="'+esc(r.student_code||'')+'">'+(r.student_code?'':'<button id="issue" type="button" class="btn" style="flex:0 0 auto;padding:6px 12px">ออกรหัสอัตโนมัติ</button>')+'</div></div>'+
       '<label class="lbl">สถานะ<select id="st">'+STATUSES.map(function(s){return'<option'+(s===r.status?' selected':'')+'>'+s+'</option>'}).join('')+'</select></label>'+
       '<label class="lbl">โน้ตทีมงาน<textarea id="note" rows="4" placeholder="เช่น โทรแล้ว ลูกค้าขอเลื่อนเป็นรอบ มี.ค.">'+esc(r.admin_note||'')+'</textarea></label>'+
@@ -680,6 +680,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     if($('aDel'))$('aDel').onclick=delApp;if($('mlOpen'))$('mlOpen').onclick=function(){loadSite(openMail)};
     pfLoad();$('pfF').onchange=changePic;loadSlip(r);detailDirty=stuDirty=false;$('stuF').onsubmit=saveStu;wireStu(r);
     $('save').onclick=save;var b=$('issue');if(b)b.onclick=issue;
+    if($('crs'))$('crs').onchange=function(){if(site)soloInfo();else loadSite(soloInfo)};
     var rs=$('rd');if(rs)rs.onchange=function(){$('pdWrap').style.display=rs.value?'none':'flex'};
   }
   // ---------- อีเมลยืนยันนักเรียน (mail.js สร้างเนื้อหา, function send-confirm ส่ง) ----------
@@ -796,7 +797,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     if(!bikeOk(current,patch))return;
     msg.textContent='กำลังบันทึก...';btn.disabled=true;
     (sb?sb.from('applications').update(patch).eq('id',id).select('id'):Promise.resolve({data:[1]})).then(function(res){if(res.error)throw res.error;if(!res.data||!res.data.length)throw new Error('ไม่มีสิทธิ์แก้ใบสมัครนี้');
-      upd(id,patch);render();if(current&&current.id===id){var keep=['st','note','code','rd','pd'].map(function(k){return[k,$(k)&&$(k).value]});renderDetail();keep.forEach(function(k){if($(k[0])&&k[1]!=null)$(k[0]).value=k[1]});if($('rd'))$('rd').onchange();detailDirty=true}note('บันทึกข้อมูลผู้เรียนแล้ว ✓')}).catch(function(e){btn.disabled=false;msg.textContent='บันทึกไม่สำเร็จ: '+(e.message||e)})}
+      upd(id,patch);render();if(current&&current.id===id){var keep=['st','note','code','rd','pd','crs'].map(function(k){return[k,$(k)&&$(k).value]});renderDetail();keep.forEach(function(k){if($(k[0])&&k[1]!=null)$(k[0]).value=k[1]});if($('rd'))$('rd').onchange();if($('crs'))$('crs').onchange();detailDirty=true}note('บันทึกข้อมูลผู้เรียนแล้ว ✓')}).catch(function(e){btn.disabled=false;msg.textContent='บันทึกไม่สำเร็จ: '+(e.message||e)})}
   function costBox(title,L,total,ask){return '<div style="margin:14px 0;padding:14px 16px;background:var(--s1);border:1px solid var(--line);border-radius:14px"><b>'+title+'</b>'+
     L.map(function(x){return '<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-size:14px"><span>'+esc(x.n)+(x.s?'<br><span style="color:var(--mu)">'+esc(x.s)+'</span>':'')+'</span><span class="mono" style="white-space:nowrap">'+esc(x.t||(x.p==null?'สอบถามราคา':x.p===0?'ฟรี':'฿'+Number(x.p).toLocaleString('en-US')))+'</span></div>'}).join('')+
     '<div style="display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--ac);padding-top:8px;margin-top:4px"><span>'+(ask?'รวมเฉพาะรายการที่มีราคา':'ยอดรวม')+'</span><b class="mono" style="color:var(--ac);font-size:20px">'+(ask&&!total?'สอบถามราคา':'฿'+Number(total||0).toLocaleString('en-US'))+'</b></div></div>'}
@@ -826,6 +827,27 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     h+='<label id="pdWrap" class="lbl" style="display:'+(isGroup(r)&&r.round_id?'none':'flex')+';margin:0">วันที่<input type="date" id="pd" value="'+esc(r.preferred_date||'')+'"></label></div>';
     return h;
   }
+  // เปลี่ยนคอร์สเรียนเดี่ยว: ราคาใหม่ใช้เฉพาะเมื่อราคาของสองคอร์สต่างกัน ราคาเดิมที่ตกลงไว้จึงไม่ขยับเอง
+  function soloOf(n){n=TCT_RENTAL.OLD[n]||n;return TCT_RENTAL.COURSES.find(function(c){return c[1]===n})}
+  function soloPrice(c,i){var x=site&&site['price.'+c[0]+'.'+['own','rent'][i]];if(x==null)return c[2+i];var d=String(x).replace(/[^\d]/g,'');return d?+d:null}
+  function canSolo(r){return !isGroup(r)&&(!r.course||!!soloOf(r.course)||r.course==='ยังไม่แน่ใจ ขอคำแนะนำ'||r.course==='อื่นๆ')}
+  function baht(n){return n==null?'สอบถามราคา':'฿'+Number(n).toLocaleString('en-US')}
+  function soloChange(r,name,adjust){var a=soloOf(r.course),b=soloOf(name),d=r.details||{},i=r.bike_option==='เช่ารถ TCT'?1:0,out={patch:{course:name}};
+    if(!b||!Array.isArray(d.lines)||!d.lines.length)return out;
+    var L=d.lines.map(function(x){return Object.assign({},x)}),was=L[0].p==null?null:L[0].p,now=a&&was!=null&&soloPrice(a,i)===soloPrice(b,i)?was:soloPrice(b,i);
+    L[0].n=name;out.was=was;out.now=now;out.diff=was!==now;
+    if(out.diff&&adjust){L[0].p=now;if(!a&&i){L[0].s='ราคารวมเช่ารถ TCT';L.forEach(function(x){if(/^เช่ารถ/.test(x.n)){x.p=0;x.t='รวมแล้ว'}})}
+      out.patch.total=L.reduce(function(t,x){return t+(x.p||0)},0)}
+    out.patch.details=Object.assign({},d,{lines:L,ask:L.some(function(x){return x.p==null})});return out}
+  function soloField(r){if(!canSolo(r))return '';var cur=soloOf(r.course);
+    return '<div style="display:flex;flex-direction:column;gap:8px"><label class="lbl" style="margin:0"><span>คอร์สเรียนเดี่ยว <span style="font-weight:400;color:var(--mu);font-size:13px">· เปลี่ยนได้ถ้าลูกค้าขอเปลี่ยน</span></span><select id="crs">'+(cur?'':'<option value="" selected>'+esc(r.course||'ยังไม่ระบุ')+'</option>')+TCT_RENTAL.COURSES.map(function(c){return '<option value="'+esc(c[1])+'"'+(c===cur?' selected':'')+'>'+esc(c[1])+'</option>'}).join('')+'</select></label><div id="crsInfo" role="status" style="font-size:14px;color:var(--mu)"></div></div>'}
+  function soloPick(){var s=$('crs');if(!s||!s.value)return '';var c=soloOf(current.course);return c&&c[1]===s.value?'':s.value}
+  function soloInfo(){var n=soloPick(),el=$('crsInfo');if(!el)return;if(!n){el.innerHTML='';return}
+    var x=soloChange(current,n,true),h=[],need={'Private Level 2':'Level 1','Private Level 3':'Level 2'}[n];
+    if(need)h.push('คอร์สนี้ผู้เรียนต้องผ่าน '+need+' มาก่อน');
+    if(x.diff)h.push('ราคาคอร์ส '+baht(x.was)+' → <b style="color:var(--ac)">'+baht(x.now)+'</b>'+(current.status==='ชำระเงินแล้ว'?' คนนี้ชำระเงินแล้ว ส่วนต่างต้องตกลงกับลูกค้าเอง':'')+'<label style="display:flex;align-items:center;gap:10px;min-height:44px;color:var(--tx)"><input type="checkbox" id="crsAdj" checked style="width:20px;height:20px;flex:0 0 auto">ปรับยอดในใบสมัครตามคอร์สใหม่</label>');
+    else h.push(x.patch.details?'ราคาคอร์สเท่าเดิม ยอดเงินไม่เปลี่ยน':'ใบสมัครนี้ไม่มีรายการค่าใช้จ่าย จึงเปลี่ยนเฉพาะชื่อคอร์ส');
+    el.innerHTML=h.join('<br>')}
   function upd(id,patch){list=list.map(function(r){return r.id===id?Object.assign({},r,patch):r});if(current&&current.id===id)current=Object.assign({},current,patch)}
   function open(id){current=list.find(function(r){return r.id===id})||null;if(current&&!current.seen){upd(id,{seen:true});if(sb)sb.from('applications').update({seen:true}).eq('id',id).then(function(){})}render();renderDetail()}
   function save(){if(stuDirty){$('saveMsg').textContent='มีข้อมูลผู้เรียนที่แก้ค้างอยู่ กด "บันทึกข้อมูลผู้เรียน" ก่อน';return}var id=current.id,patch={status:$('st').value,admin_note:$('note').value.trim()||null};
@@ -837,13 +859,18 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
       var d=new Date(),stamp=d.getDate()+' '+TM[d.getMonth()]+' '+d.getFullYear();
       patch.admin_note=((patch.admin_note?patch.admin_note+'\n':'')+'['+stamp+'] เปลี่ยนวันเรียน: '+whenText(current.round_id,current.preferred_date)+' → '+whenText(rid,nd));
     }
+    var nc=soloPick(),mailedOld=false;if(nc){
+      if(!site){$('saveMsg').textContent='กำลังโหลดราคาคอร์ส ลองกดบันทึกอีกครั้ง';loadSite(soloInfo);return}
+      var sc=soloChange(current,nc,!$('crsAdj')||$('crsAdj').checked),sd=new Date();Object.assign(patch,sc.patch);mailedOld=!!current.mailed;
+      patch.admin_note=(patch.admin_note?patch.admin_note+'\n':'')+'['+sd.getDate()+' '+TM[sd.getMonth()]+' '+sd.getFullYear()+'] เปลี่ยนคอร์ส: '+(current.course||'ยังไม่ระบุ')+' → '+nc+(sc.patch.total!=null&&sc.patch.total!==current.total?' · ยอด '+baht(current.total)+' → '+baht(sc.patch.total):'');
+    }
     if(!bikeOk(current,patch))return;
     var cv=$('code')?$('code').value.trim().toUpperCase():'';if(cv!==(current.student_code||'')){
       if(current.student_code&&!cv&&!confirm('ลบรหัสนักเรียน '+current.student_code+' ออกจากใบสมัครนี้?'))return;
       if(cv&&list.some(function(a){return a.id!==id&&a.student_code===cv})){$('saveMsg').textContent='รหัส '+cv+' มีนักเรียนคนอื่นใช้แล้ว';return}
       patch.student_code=cv||null}
     $('saveMsg').textContent='กำลังบันทึก...';
-    (sb?sb.from('applications').update(patch).eq('id',id):Promise.resolve({})).then(function(res){if(res.error)throw res.error;upd(id,patch);render();renderDetail();$('saveMsg').textContent='บันทึกแล้ว ✓'}).catch(function(e){$('saveMsg').textContent=/student_code|duplicate/i.test(e.message||'')?'รหัสนี้มีนักเรียนคนอื่นใช้แล้ว':'บันทึกไม่สำเร็จ: '+(e.message||e)})}
+    (sb?sb.from('applications').update(patch).eq('id',id):Promise.resolve({})).then(function(res){if(res.error)throw res.error;upd(id,patch);render();renderDetail();$('saveMsg').textContent='บันทึกแล้ว ✓'+(mailedOld?' อีเมลยืนยันที่ส่งไปแล้วยังเป็นคอร์สเดิม กดส่งอีกครั้งได้ด้านล่าง':'')}).catch(function(e){$('saveMsg').textContent=/student_code|duplicate/i.test(e.message||'')?'รหัสนี้มีนักเรียนคนอื่นใช้แล้ว':'บันทึกไม่สำเร็จ: '+(e.message||e)})}
   // เพิ่มนักเรียนเอง (เช่น นักเรียนชุดเก่าที่ยังไม่อยู่ในระบบ)
   var COURSE_GROUPS=[['คลาสกลุ่ม',['คลาสกลุ่ม Lv.1+','คลาสกลุ่ม Lv.2+']],['คลาสส่วนตัว',TCT_RENTAL.COURSES.map(function(c){return c[1]})],['นอกสถานที่',['TCT Clinic']]];
   var COURSE_NAMES=[].concat.apply([],COURSE_GROUPS.map(function(g){return g[1]})).concat('ยังไม่แน่ใจ ขอคำแนะนำ','อื่นๆ');
@@ -874,8 +901,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     // คิดยอดแบบเดียวกับ calc() ใน register.js
     function calcAdd(){var g=lv(),r=rnd(),when=r?(r.end_date||r.start_date):$('aDate').value;if(when&&when<t)return null;
       var name=$('aCourse').value,pc=g?null:TCT_RENTAL.COURSES.find(function(c){return c[1]===name}),rent=$('sBike').value==='เช่ารถ TCT',model=$('sModel').value,b=rent?cfg.bikes.find(function(x){return x.n===model}):null,L=[];
-      function cp(i){var x=site&&site['price.'+pc[0]+'.'+['own','rent'][i]];if(x==null)return pc[2+i];var d=String(x).replace(/[^\d]/g,'');return d?+d:null}
-      L.push({n:name,s:r?(r.cohort?'รุ่นที่ '+r.cohort+' · ':'')+range(r.start_date,r.end_date):pc&&rent?'ราคารวมเช่ารถ TCT':'',p:g?(r?r.price:null):pc?cp(rent?1:0):null});
+      L.push({n:name,s:r?(r.cohort?'รุ่นที่ '+r.cohort+' · ':'')+range(r.start_date,r.end_date):pc&&rent?'ราคารวมเช่ารถ TCT':'',p:g?(r?r.price:null):pc?soloPrice(pc,rent?1:0):null});
       if(!rent)L.push({n:$('sBike').value||'รถที่ใช้เรียน',p:0,t:$('sBike').value?'—':'ยังไม่ระบุ'});
       else L.push({n:'เช่ารถ '+(model||(pc?'TCT':'(ยังไม่ระบุรุ่น)')),s:pc?'รวมในราคาคอร์สแล้ว':g?'ราคาคลาสกลุ่ม 2 วัน':'',p:pc?0:g&&b?b.p:null,t:pc?'รวมแล้ว':''});
       gear.forEach(function(x){if(!el.querySelector('[data-ag="'+x.id+'"]').checked)return;var z=el.querySelector('[data-az="'+x.id+'"]');L.push({n:'เช่า'+x.n,s:z&&z.value?'ขนาด '+z.value:'',p:x.p})});
