@@ -764,8 +764,11 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     [['คำนำหน้า',d.title],['ชื่ออังกฤษ (ใบประกาศ)',d.eng],['ชื่อเล่น',d.nick],['อายุ',d.age],['อีเมล',d.email],['ที่อยู่',d.addr],['รถที่ใช้อยู่',d.own],['ไซส์เสื้อนักเรียน',d.shirt],['เสื้อซื้อเพิ่ม',d.extra?d.extra+' ตัว'+(d.extra_sizes?' · '+d.extra_sizes:''):''],['ผู้สมัครยืนยันว่าผ่านแล้ว',d.passed],['ยินยอมภาพและวิดีโอ',d.photo===undefined?'':d.photo?'ยินยอม':'ไม่ได้ติ๊ก']].forEach(function(x){if(x[1])h+=row(esc(x[0]),'<span style="overflow-wrap:anywhere">'+esc(x[1])+'</span>')});
     if(Array.isArray(d.lines))h+=costBox('ค่าใช้จ่าย',d.lines,r.total,d.ask);
     h+='<div id="slipBox" style="margin-bottom:14px;font-size:14px;color:var(--mu)">'+(r.slip_path?'กำลังโหลดสลิป…':'ยังไม่มีสลิป')+'</div>';return h}
+  // ลิงก์สลิปใช้ซ้ำได้ 50 นาที หน้าที่เปิดค้างไว้จึงไม่ดาวน์โหลดสลิปเดิมใหม่ทุกครั้งที่ข้อมูลรีเฟรช
+  var slipU={};
+  function slipUrl(p){var c=slipU[p];if(c&&c.t>Date.now())return Promise.resolve(c.r);return sb.storage.from('slips').createSignedUrl(p,3600).then(function(r){if(!r.error)slipU[p]={r:r,t:Date.now()+3000000};return r})}
   function loadSlip(r){var el=$('slipBox');if(!el||!r.slip_path)return;if(!sb){el.textContent='มีสลิปแนบ (โหมดตัวอย่าง)';return}
-    sb.storage.from('slips').createSignedUrl(r.slip_path,3600).then(function(res){if(!current||current.id!==r.id||!$('slipBox'))return;el=$('slipBox');if(res.error){el.textContent='เปิดสลิปไม่ได้: '+res.error.message;return}
+    slipUrl(r.slip_path).then(function(res){if(!current||current.id!==r.id||!$('slipBox'))return;el=$('slipBox');if(res.error){el.textContent='เปิดสลิปไม่ได้: '+res.error.message;return}
       var u=esc(res.data.signedUrl);el.innerHTML=/\.pdf$/.test(r.slip_path)?'<a href="'+u+'" target="_blank" rel="noopener">เปิดสลิป (PDF) ↗</a>':'<a href="'+u+'" target="_blank" rel="noopener"><img src="'+u+'" alt="สลิปโอนเงิน" style="display:block;max-width:100%;max-height:320px;border-radius:12px">เปิดสลิปเต็มจอ ↗</a>'})}
   // เปลี่ยนวันเรียน: คลาสกลุ่มเลือกรอบ คอร์สส่วนตัวเลือกวันที่
   function isGroup(r){return !!r.round_id||/คลาสกลุ่ม/.test(r.course||'')}
@@ -1422,7 +1425,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
       .catch(function(e){if($('oMsg'))$('oMsg').textContent='ลบไม่สำเร็จ: '+(e.message||e)})};
     $('oHist').onclick=function(){cWho=telKey(o.phone);$('cq').value='';showTab('cust');scrollTo(0,0)};
     document.querySelectorAll('[data-one]').forEach(function(b){b.onclick=function(){printOrders([curOrd],b.getAttribute('data-one'))}});if($('oOk'))$('oOk').onclick=function(){var sc=scanOn===o.id;saveOrd({status:OST[1]}).then(function(k){if(k&&sc)scanned(curOrd)})};
-    sb.storage.from('slips').createSignedUrl(o.slip_path,3600).then(function(r){if(!curOrd||curOrd.id!==id||!$('oSlip'))return;if(r.error){$('oSlip').textContent='เปิดสลิปไม่ได้: '+r.error.message;return}
+    slipUrl(o.slip_path).then(function(r){if(!curOrd||curOrd.id!==id||!$('oSlip'))return;if(r.error){$('oSlip').textContent='เปิดสลิปไม่ได้: '+r.error.message;return}
       var u=esc(r.data.signedUrl);$('oSlip').innerHTML='<a href="'+u+'" target="_blank" rel="noopener">'+(/\.pdf$/.test(o.slip_path)?'เปิดสลิป (PDF) ↗':'<img src="'+u+'" alt="สลิปโอนเงิน" style="display:block;max-width:100%;max-height:320px;border-radius:12px">เปิดสลิปเต็มจอ ↗')+'</a>'});
     if(!quiet&&window.innerWidth<900)el.scrollIntoView({behavior:'smooth',block:'start'})}
   function saveOrd(d,el){var id=curOrd.id;$(el||'oMsg').textContent='กำลังบันทึก…';return ask(sb.from('orders').update(d).eq('id',id).select()).then(function(r){if(!r.length)throw new Error('ไม่มีสิทธิ์แก้รายการนี้');
