@@ -2,13 +2,14 @@
 -- จับคู่จากเบอร์ LINE ID อีเมล หรือชื่อ แต่เจ้าตัวเห็นข้อมูลเมื่อแอดมินยืนยันแล้วเท่านั้น เพราะเบอร์กับ LINE ID ใครก็พิมพ์ได้
 -- ต้องรันหลัง alumni.sql, alumni-edit.sql, alumni-birth.sql และ members.sql (phone_key) รันซ้ำได้
 begin;
+-- \u200b เป็นต้น = อักขระที่มองไม่เห็น คีย์บอร์ดมือถือบางรุ่นแทรกมา ต้องตัดก่อนเทียบ
 -- ชื่อที่ใช้เทียบ: ตัดคำนำหน้า ช่องว่าง และจุด (แบบเดียวกับ nm ใน admin-people.js)
 create or replace function public.person_key(s text) returns text language sql immutable set search_path to '' as $$
-  select nullif(regexp_replace(regexp_replace(lower(btrim(coalesce(s,''))), '^(นางสาว|น\.\s?ส\.|นาย|นาง|คุณ|mr\.?\s|mrs\.?\s|ms\.?\s|miss\s)\s*', ''), '[\s.]', '', 'g'), '');
+  select nullif(regexp_replace(regexp_replace(lower(btrim(regexp_replace(coalesce(s,''), '[\u200b-\u200f\u2060\ufeff]', '', 'g'))), '^(นางสาว|น\.\s?ส\.|นาย|นาง|คุณ|mr\.?\s|mrs\.?\s|ms\.?\s|miss\s)\s*', ''), '[\s.]', '', 'g'), '');
 $$;
 -- LINE ID หรืออีเมลที่ใช้เทียบ ค่าสั้นหรือค่าที่แปลว่าไม่มีจะไม่ใช้จับคู่
 create or replace function public.contact_key(s text) returns text language sql immutable set search_path to '' as $$
-  select case when char_length(k) >= 4 and k not in ('ไม่มี','none','line','ไม่ใช้') then k end from (select lower(regexp_replace(regexp_replace(coalesce(s,''), '\s', '', 'g'), '^@', '')) k) x;
+  select case when char_length(k) >= 4 and k not in ('ไม่มี','none','line','ไม่ใช้') then k end from (select lower(regexp_replace(regexp_replace(coalesce(s,''), '[\s\u200b-\u200f\u2060\ufeff]', '', 'g'), '^@', '')) k) x;
 $$;
 
 create table if not exists public.alumni_records(

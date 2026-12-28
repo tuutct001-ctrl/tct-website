@@ -8,7 +8,7 @@ window.TCT_RECORDS = function (H) {
   document.head.appendChild(css);
   const rpc = (f, a) => H.sb().rpc(f, a).then(r => { if (r.error) throw r.error; return r.data; });
   const why = e => /PGRST202|schema cache/.test((e.code || '') + e.message) ? 'ฐานข้อมูลส่วนนี้ยังไม่ได้ติดตั้ง' : e.message || String(e);
-  const coh = c => c ? 'รุ่นที่ ' + c : 'เรียนส่วนตัว', full = r => [r.title && r.name && r.name.indexOf(r.title) !== 0 ? r.title : '', r.name || r.eng].join('');
+  const coh = c => c ? 'รุ่นที่ ' + c : 'เรียนส่วนตัว', full = r => [r.title && r.name && r.name.indexOf(r.title) !== 0 || r.title && !r.name ? r.title + (/[a-z.]$/i.test(r.title) ? ' ' : '') : '', r.name || r.eng].join('');
   const cohSel = (v, first) => (first || '') + Array.from({ length: LAST }, (_, i) => LAST - i).map(n => `<option value="${n}"${String(v) === String(n) ? ' selected' : ''}>รุ่นที่ ${n}</option>`).join('') + `<option value="p"${v === 'p' ? ' selected' : ''}>เรียนแบบส่วนตัว</option>`;
   const F = [['title', 'คำนำหน้า', 30], ['name', 'ชื่อ-นามสกุล ภาษาไทย', 120], ['eng', 'ชื่อ-นามสกุล ภาษาอังกฤษ', 120], ['nick', 'ชื่อเล่น', 60], ['age', 'อายุตอนเรียน', 2, 'inputmode="numeric"'], ['phone', 'เบอร์โทร', 30, 'type="tel"'], ['line', 'LINE ID', 80, 'autocapitalize="none"'], ['email', 'อีเมล', 120, 'type="email"'], ['bike', 'รถมอเตอร์ไซค์ที่ใช้', 160], ['note', 'โน้ต เห็นเฉพาะแอดมิน', 400]];
 
@@ -80,8 +80,11 @@ window.TCT_RECORDS = function (H) {
   const PRE = /^(นางสาว|น\.\s?ส\.|นาย|นาง|คุณ|ด\.ช\.|ด\.ญ\.|ว่าที่\s?ร\.\s?ต\.)\s*(?![\u0E30-\u0E3A\u0E47-\u0E4E])/;
   // จัดหนึ่งแถวให้พร้อมบันทึก คืน {r, bad}: bad = เหตุผลที่บันทึกไม่ได้
   function clean(v) {
-    const r = {}, more = []; F.forEach(f => { r[f[0]] = String(v[f[0]] == null ? '' : v[f[0]]).replace(/\s+/g, ' ').trim(); if (/^[-–—.]*$/.test(r[f[0]])) r[f[0]] = ''; });
+    const r = {}, more = []; F.forEach(f => { r[f[0]] = String(v[f[0]] == null ? '' : v[f[0]]).replace(/[\u200B-\u200F\u2060\uFEFF]/g, '').replace(/\s+/g, ' ').trim(); if (/^[-–—.]*$/.test(r[f[0]])) r[f[0]] = ''; });
     if (r.name && !r.eng && !/[ก-๙]/.test(r.name)) { r.eng = r.name; r.name = ''; }
+    // แบบฟอร์มเดิมใช้ "นาย Mr." เก็บคำเดียวตามภาษาของชื่อ
+    const tt = /^([ก-๙.]+)\s*([A-Za-z]+\.?)$/.exec(r.title); if (tt) r.title = r.name ? tt[1] : tt[2];
+    r.eng = r.eng.toUpperCase().replace(/([A-Z]{3,})\./g, '$1').trim();
     const m = PRE.exec(r.name); if (m && !r.title) r.title = m[1]; if (m) r.name = r.name.slice(m[0].length);
     if (r.phone) { const raw = r.phone, d = tel(raw); if (d.length < 9 || d.length > 15) { more.push('เบอร์ที่ได้มา ' + raw); r.phone = ''; r.warn = 'เบอร์ไม่ครบ'; } else { if (/[,/;]|หรือ/.test(raw)) more.push('เบอร์ที่ได้มา ' + raw); r.phone = d; } }
     if (r.age) { const n = +(thai(r.age).match(/\d+/) || [0])[0]; r.age = n >= 5 && n <= 99 ? n : ''; }
@@ -109,7 +112,7 @@ window.TCT_RECORDS = function (H) {
   }
   function guess(h) {
     h = String(h).toLowerCase(); const has = re => re.test(h);
-    return has(/ฉุกเฉิน|emergency|facebook|เฟซ|เฟส|timestamp|ประทับเวลา|ผู้โอน|บัญชี/) ? '' : has(/line|ไลน์/) ? 'line' : has(/mail|อีเมล|เมล์/) ? 'email' : has(/เบอร์|โทร|phone|mobile|tel\b/) ? 'phone' : has(/เล่น|nick/) ? 'nick' : has(/คำนำ|title|prefix/) ? 'title' : has(/รถ|มอเตอร์|bike|motor/) ? 'bike' : has(/อายุ|\bage\b/) ? 'age' : has(/รุ่น|cohort|batch/) ? 'cohort' : has(/อังกฤษ|english|\beng\b/) || has(/name/) && !has(/[ก-๙]/) ? 'eng' : has(/ชื่อ|นามสกุล|name/) ? 'name' : '';
+    return has(/ฉุกเฉิน|emergency|facebook|เฟซ|เฟส|timestamp|ประทับเวลา|ผู้โอน|บัญชี|เช่า|\brent\b/) ? '' : has(/line|ไลน์/) ? 'line' : has(/mail|อีเมล|เมล์/) ? 'email' : has(/เบอร์|โทร|phone|mobile|tel\b/) ? 'phone' : has(/เล่น|nick/) ? 'nick' : has(/คำนำ|title|prefix/) ? 'title' : has(/รถ|มอเตอร์|bike|motor/) ? 'bike' : has(/อายุ|\bage\b/) ? 'age' : has(/รุ่น|cohort|batch/) ? 'cohort' : has(/อังกฤษ|english|\beng\b/) || has(/name/) && !has(/[ก-๙]/) ? 'eng' : has(/ชื่อ|นามสกุล|name/) ? 'name' : '';
   }
   function read(t) {
     const R = parse(t); if (!R.length) return false; const w = Math.max(...R.map(r => r.length)); R.forEach(r => { while (r.length < w) r.push(''); });
