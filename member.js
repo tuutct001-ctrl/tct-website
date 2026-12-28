@@ -133,16 +133,12 @@ window.TCT_MEMBER = (function () {
     login(b.dataset.login, b.hasAttribute('data-link')).catch(() => { if (m) m.textContent = 'เปิดหน้าเข้าระบบไม่ได้ ลองใหม่อีกครั้ง'; b.disabled = false; });
   });
   addEventListener('pageshow', () => { document.querySelectorAll('[data-login]:disabled').forEach(b => { b.disabled = false; }); if (stuck()) document.querySelectorAll('.tct-help').forEach(d => { d.open = true; }); });
-  let mq = null;
   function header() {
     const go = document.querySelector('header a[href^="register.html"]'), old = document.querySelector('.tct-mem'); if (old) old.remove();
     if (!go || !(S.user || on.line || on.google)) return;
     const a = document.createElement('a'), nm = S.profile.nick || String(S.profile.name || '').split(' ')[0], n = S.user ? nm || 'สมาชิก' : 'เข้าสู่ระบบ'; a.className = 'tct-mem' + (S.user ? ' on' : ''); a.href = 'member.html'; a.setAttribute('aria-label', S.user ? 'หน้าสมาชิก' : 'เข้าสู่ระบบ');
     a.innerHTML = ICON.user + '<span>' + esc(n) + '</span>'; if (S.user && nm) a.lastChild.setAttribute('data-no-tr', '');
-    // จอมือถือแถวบนเต็มแล้ว จึงวางไอคอนไว้หน้าแถวเมนู
-    const nav = document.querySelector('header nav'), small = matchMedia('(max-width:760px)'); if (mq) mq.onchange = null; mq = small; // ปุ่มเก่าต้องไม่โผล่กลับมาตอนหมุนจอ
-    const place = () => { if (small.matches && nav) nav.insertBefore(a, nav.firstChild); else go.parentNode.insertBefore(a, go); };
-    place(); small.onchange = place;
+    go.parentNode.insertBefore(a, go); // บนมือถือ mobile-top.js จัดให้อยู่ขวาสุด
   }
 
   const cfg = !/^https:/.test(base) ? Promise.resolve() : fetch(base + '/rest/v1/site_settings?select=value&key=eq.login', { headers: H }).then(r => r.ok ? r.json() : []).then(r => {
