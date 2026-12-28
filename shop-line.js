@@ -23,7 +23,7 @@
   }
   function invite(s) {
     const head = `<h1>รับแจ้งออเดอร์ของ ${esc(s.name)} ทาง LINE</h1><p class="mu">เชื่อมครั้งเดียว เมื่อมีลูกค้าสั่งซื้อ TCT จะส่งข้อความเข้า LINE ของคุณ</p>`;
-    if (!hasLine()) return show(head + `<div class="card"><h2>เข้าด้วย LINE ของคุณ</h2><p class="mu">ใช้บัญชี LINE ที่ต้องการรับแจ้งเตือน ถ้า LINE ถามให้เพิ่ม TCT เป็นเพื่อน ให้กดเพิ่ม</p><div class="acts"><button class="tct-lb line" data-a="login">เข้าด้วย LINE</button></div><p class="msg bad" role="alert"></p></div>`);
+    if (!hasLine()) return show(head + `<div class="card"><h2>เข้าด้วย LINE ของคุณ</h2><p class="mu">ใช้บัญชี LINE ที่ต้องการรับแจ้งเตือน ถ้า LINE ถามให้เพิ่ม TCT เป็นเพื่อน ให้กดเพิ่ม</p><div class="acts"><a class="tct-lb line" href="${M.esc(M.lineUrl())}" data-login="line">เข้าด้วย LINE</a></div><p class="msg bad" role="alert"></p></div>`);
     show(head + `<div class="card"><h2>เชื่อมด้วยบัญชี ${esc(me() || 'LINE นี้')}</h2><p class="mu">คนที่ดูแลร้านจะเห็นชื่อ LINE นี้ในหลังบ้าน</p><div class="acts"><button class="btn pri" data-a="join">เชื่อมกับร้านนี้</button></div><button class="lnk" data-a="switch">ใช้บัญชี LINE อื่น</button><p class="msg bad" role="alert"></p></div>`);
   }
   function done(top) {
@@ -44,7 +44,6 @@
     if (a === 'reload') return location.reload();
     b.disabled = true; if (msg) msg.textContent = '';
     const err = t => { b.disabled = false; if (msg) msg.textContent = t; };
-    if (a === 'login') M.login('line').catch(() => err('เปิดหน้าเข้าระบบไม่ได้ ลองใหม่อีกครั้ง'));
     if (a === 'switch') M.logout().then(() => location.reload());
     if (a === 'join') M.rpc('join_shop_line', { token: key() }).then(() => { history.replaceState(null, '', location.pathname); return M.rpc('my_shop_lines').then(L => { lines = L; done(''); }); }).catch(x => { const w = WHY.find(y => y[0].test(x.message)); err(w ? w[1] : 'เชื่อมไม่สำเร็จ ลองใหม่อีกครั้ง'); });
     if (a === 'again') state(id);

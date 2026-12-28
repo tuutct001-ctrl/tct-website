@@ -18,7 +18,7 @@ window.TCT_MEMBER = (function () {
   const css = document.createElement('style');
   css.textContent = '.tct-mem{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;min-width:36px;padding:0 13px;border-radius:999px;border:1px solid rgba(242,238,230,.35);color:#F2EEE6;font:600 14px/1 "IBM Plex Sans Thai",sans-serif;text-decoration:none;white-space:nowrap;max-width:150px}.tct-mem:hover{border-color:#E3C565;color:#E3C565}.tct-mem svg{width:17px;height:17px;flex:none}.tct-mem span{overflow:hidden;text-overflow:ellipsis;padding:4px 0}.tct-mem.on{border-color:#E3C565;color:#E3C565}.hrow .tct-lang+.tct-mem{margin-left:-6px;margin-right:-6px}.hrow .tct-mem+.hdr-btn{margin-left:0!important}@media(max-width:1180px){.tct-mem{width:36px;padding:0}.tct-mem span{display:none}}header nav .tct-mem{position:sticky;left:0;z-index:2;width:36px;height:36px;padding:0!important;background:#14130F;box-shadow:0 0 0 5px #0E0E0C}header nav .tct-mem span{display:none}' +
     '.tct-lb{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:10px 22px;border-radius:999px;border:0;font:600 16px/1.2 "IBM Plex Sans Thai",sans-serif;cursor:pointer;text-decoration:none}.tct-lb svg{width:20px;height:20px;flex:none}.tct-lb.line{background:#06C755;color:#0B1A10}.tct-lb.google{background:#fff;color:#1F1F1F}.tct-lb:disabled{opacity:.6}.tct-lb:focus-visible,.tct-mem:focus-visible{outline:2px solid #E3C565;outline-offset:2px}' +
-    '.tct-lbs{display:flex;flex-wrap:wrap;gap:10px}.tct-lbs p{flex-basis:100%;margin:0;color:#F0A27A;font-size:15px}.tct-lbs p:empty{display:none}.tct-box{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;background:#1B1A17;border:1px solid #E3C565;border-radius:18px;padding:20px 22px;margin:22px 0}.tct-box>div:first-child{flex:1 1 280px}.tct-box h3{font-size:19px;margin:0 0 2px}.tct-box p{margin:0}.tct-box b{color:#F2EEE6}.tct-box .sub{color:#A8A29A;font-size:15px}.tct-hi{background:rgba(159,212,168,.1);border-color:rgba(159,212,168,.45);padding:15px 20px}' +
+    '.tct-lbs{display:flex;flex-wrap:wrap;gap:10px}.tct-lbs p{flex-basis:100%;margin:0;color:#F0A27A;font-size:15px}.tct-lbs p:empty{display:none}.tct-help{flex-basis:100%;font-size:15px;color:#CFC8BC}.tct-help summary{cursor:pointer;padding:10px 0;text-decoration:underline;text-underline-offset:3px}.tct-help ol{margin:0;padding-left:22px}.tct-help li{margin:0 0 10px}.tct-help button{min-height:40px;margin-top:6px;padding:6px 16px;border-radius:999px;border:1px solid #E3C565;background:none;color:#E3C565;font:600 15px/1.2 "IBM Plex Sans Thai",sans-serif;display:block}.tct-box{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px;background:#1B1A17;border:1px solid #E3C565;border-radius:18px;padding:20px 22px;margin:22px 0}.tct-box>div:first-child{flex:1 1 280px}.tct-box h3{font-size:19px;margin:0 0 2px}.tct-box p{margin:0}.tct-box b{color:#F2EEE6}.tct-box .sub{color:#A8A29A;font-size:15px}.tct-hi{background:rgba(159,212,168,.1);border-color:rgba(159,212,168,.45);padding:15px 20px}' +
     '@media(max-width:600px){.tct-lbs{width:100%}.tct-lb{flex:1 1 100%}}';
   document.head.appendChild(css);
 
@@ -72,11 +72,13 @@ window.TCT_MEMBER = (function () {
 
   // ---------- เข้าและออก ----------
   const back = () => location.origin + location.pathname.replace(/[^/]*$/, '') + 'member.html';
+  const mark = p => put(NEXT, { at: Date.now(), to: onPage ? '' : location.pathname + location.search + location.hash, p });
+  // LINE บน iPhone สลับไปแอป LINE แล้วมักเด้งกลับมาคนละเบราว์เซอร์กับที่เริ่ม (เช่น สแกน QR จากตัวสแกนในเครื่อง แต่กลับมา Safari)
+  // แบบ PKCE ต้องใช้กุญแจที่เก็บในเบราว์เซอร์เดิม จึงเข้าไม่ได้ LINE เลยใช้แบบที่ส่งผลกลับมากับลิงก์ (#access_token) แทน ดู finish()
+  // และต้องเป็นลิงก์จริงให้คนแตะเอง ห้ามเปลี่ยนหน้าด้วยสคริปต์ เพราะ iPhone อาจไม่เปิดแอป LINE ให้ แล้วค้างที่หน้าขอรหัสผ่าน (คู่มือ LINE: auto login failure)
+  const lineUrl = () => base + '/auth/v1/authorize?' + new URLSearchParams({ provider: PROV.line, redirect_to: back(), bot_prompt: 'normal' });
   function login(p, link) {
-    put(NEXT, { at: Date.now(), to: onPage ? '' : location.pathname + location.search + location.hash, p });
-    // LINE บน iPhone สลับไปแอป LINE แล้วมักเด้งกลับมาคนละเบราว์เซอร์กับที่เริ่ม (เช่น สแกน QR จากตัวสแกนในเครื่อง แต่กลับมา Safari)
-    // แบบ PKCE ต้องใช้กุญแจที่เก็บในเบราว์เซอร์เดิม จึงเข้าไม่ได้ LINE เลยใช้แบบที่ส่งผลกลับมากับลิงก์ (#access_token) แทน ดู finish()
-    if (p === 'line' && !link) { location.assign(base + '/auth/v1/authorize?' + new URLSearchParams({ provider: PROV.line, redirect_to: back(), bot_prompt: 'normal' })); return Promise.resolve(); }
+    mark(p); if (p === 'line' && !link) { location.assign(lineUrl()); return Promise.resolve(); }
     const o = { provider: PROV[p], options: { redirectTo: back() } }; o.options.queryParams = p === 'google' ? { prompt: 'select_account' } : { bot_prompt: 'normal' }; // LINE: โชว์ปุ่มเพิ่มเพื่อนบัญชี TCT
     return lib().then(c => link ? c.auth.linkIdentity(o) : c.auth.signInWithOAuth(o)).then(un);
   }
@@ -103,8 +105,11 @@ window.TCT_MEMBER = (function () {
   // ---------- ปุ่ม ----------
   function buttons(link) {
     const L = ['line', 'google'].filter(k => on[k] && !(k === 'google' && inApp));
-    return !L.length ? '' : `<div class="tct-lbs">${L.map(k => `<button type="button" class="tct-lb ${k}" data-login="${k}"${link ? ' data-link' : ''}>${ICON[k]}<span>เข้าด้วย ${NAME[k]}</span></button>`).join('')}<p role="alert"></p></div>`;
+    return !L.length ? '' : `<div class="tct-lbs">${L.map(k => k === 'line' && !link ? `<a class="tct-lb line" href="${esc(lineUrl())}" data-login="line">${ICON.line}<span>เข้าด้วย LINE</span></a>` : `<button type="button" class="tct-lb ${k}" data-login="${k}"${link ? ' data-link' : ''}>${ICON[k]}<span>เข้าด้วย ${NAME[k]}</span></button>`).join('')}<p role="alert"></p>${L.includes('line') && !link ? help() : ''}</div>`;
   }
+  // iPhone บางเครื่องไม่เปิดแอป LINE ให้ ค้างที่หน้า LINE: บอกทางไปต่อ และเปิดกล่องให้เองเมื่อกดย้อนกลับมา
+  const stuck = () => { const n = get(NEXT); return !!n && n.p === 'line' && Date.now() - n.at < HOUR; };
+  const help = () => !/iPhone|iPad|iPod/.test(navigator.userAgent) || inApp ? '' : `<details class="tct-help"${stuck() ? ' open' : ''}><summary>LINE ขึ้นว่าเข้าสู่ระบบไม่ได้</summary><ol><li>ที่หน้าของ LINE เลื่อนลงล่างสุด แตะค้างที่ "เข้าสู่ระบบด้วยแอป LINE" แล้วเลือก "เปิดใน LINE"</li><li>ถ้ายังไม่ได้ คัดลอกลิงก์นี้ไปส่งในแชต LINE แล้วกดเปิดจากในแชต <button type="button" data-copy>คัดลอกลิงก์</button></li></ol></details>`;
   const box = (h, t, id) => { const b = buttons(); return b && !S.user ? `<div class="tct-box"${id ? ` id="${id}"` : ''}><div><h3>${h}</h3><p class="sub">${t}</p></div>${b}</div>` : ''; };
   // ยังไม่เป็นเพื่อนกับ LINE ของ TCT: ชวนเพิ่มเพื่อน เพราะ LINE ถามตอนล็อกอินแค่ครั้งแรกที่อนุญาต และเราส่งข้อความหาได้เฉพาะเพื่อน
   const friend = () => auth().then(h => h && fetch(base + '/functions/v1/line-notify', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, H), body: JSON.stringify({ action: 'friend', token: h.Authorization.slice(7) }) })).then(r => r && r.ok ? r.json() : null).then(r => r ? r.friend : null).catch(() => null);
@@ -122,10 +127,12 @@ window.TCT_MEMBER = (function () {
   }
   const hi = t => `<div class="tct-box tct-hi"><div><p><b><span>สวัสดีครับ</span> <span data-no-tr>${esc(S.profile.nick || S.profile.name || (S.user.user_metadata || {}).name || '')}</span></b></p><p class="sub">${t}</p></div></div>`;
   document.addEventListener('click', e => {
-    const b = e.target.closest('[data-login]'); if (!b) return; const w = b.closest('.tct-lbs'), m = w && w.querySelector('p'); b.disabled = true; if (m) m.textContent = '';
+    const c = e.target.closest('[data-copy]');
+    if (c) { const u = location.origin + location.pathname, done = () => { c.textContent = 'คัดลอกแล้ว'; }, ask = () => prompt('', u); if (navigator.clipboard) navigator.clipboard.writeText(u).then(done, ask); else ask(); return; }
+    const b = e.target.closest('[data-login]'); if (!b) return; if (b.tagName === 'A') return mark(b.dataset.login); const w = b.closest('.tct-lbs'), m = w && w.querySelector('p'); b.disabled = true; if (m) m.textContent = '';
     login(b.dataset.login, b.hasAttribute('data-link')).catch(() => { if (m) m.textContent = 'เปิดหน้าเข้าระบบไม่ได้ ลองใหม่อีกครั้ง'; b.disabled = false; });
   });
-  addEventListener('pageshow', () => document.querySelectorAll('[data-login]:disabled').forEach(b => { b.disabled = false; }));
+  addEventListener('pageshow', () => { document.querySelectorAll('[data-login]:disabled').forEach(b => { b.disabled = false; }); if (stuck()) document.querySelectorAll('.tct-help').forEach(d => { d.open = true; }); });
   let mq = null;
   function header() {
     const go = document.querySelector('header a[href^="register.html"]'), old = document.querySelector('.tct-mem'); if (old) old.remove();
@@ -149,5 +156,5 @@ window.TCT_MEMBER = (function () {
     if (result) put(NEXT, null); header(); return S.user ? S : null;
   });
   const uuid = () => { const h = [...crypto.getRandomValues(new Uint8Array(16))].map(x => x.toString(16).padStart(2, '0')).join(''); return [h.slice(0, 8), h.slice(8, 12), h.slice(12, 16), h.slice(16, 20), h.slice(20)].join('-'); };
-  return { S, ready, auth, save, rpc, lib, login, logout, pending, buttons, box, askFriend, hi, ageNow, uuid, esc, result: () => result, asking: () => hold && { name: who(hold.access_token) }, accept, on: () => on, inApp, NAME, PROV };
+  return { S, ready, auth, save, rpc, lib, login, lineUrl, logout, pending, buttons, box, askFriend, hi, ageNow, uuid, esc, result: () => result, asking: () => hold && { name: who(hold.access_token) }, accept, on: () => on, inApp, NAME, PROV };
 })();
