@@ -941,7 +941,12 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
 
   // ---------- ศิษย์เก่า (supabase/sql/alumni.sql) ----------
   var alum=[],alEd=null,alOpen='',alSide='w',alTab='req',alQ='',alPerk=null,alMsg='';
-  function loadAlum(){if(DEMO||!canApps())return;sb.rpc('list_alumni').then(function(r){if(r.error)throw r.error;var j=JSON.stringify(r.data);if(j===loadAlum.last)return;loadAlum.last=j;alum=r.data||[];alMsg='';alCount();alSync();if(alTab==='req'&&!$('viewAlum').classList.contains('hide')){if(($('viewAlum').contains(document.activeElement)&&/SELECT|INPUT/.test(document.activeElement.tagName))||Array.from($('viewAlum').querySelectorAll('[data-alr]')).some(function(x){return x.value}))loadAlum.last='';else renderAlum()}}).catch(function(e){alMsg='โหลดรายชื่อศิษย์เก่าไม่ได้: '+(e.message||e);if(!$('viewAlum').classList.contains('hide')&&alTab==='req')renderAlum()})}
+  function loadAlum(){if(DEMO||!canApps())return;sb.rpc('list_alumni').then(function(r){if(r.error)throw r.error;var j=JSON.stringify(r.data);if(j===loadAlum.last)return;loadAlum.last=j;alum=r.data||[];alFill();alMsg='';alCount();alSync();if(alTab==='req'&&!$('viewAlum').classList.contains('hide')){if(($('viewAlum').contains(document.activeElement)&&/SELECT|INPUT/.test(document.activeElement.tagName))||Array.from($('viewAlum').querySelectorAll('[data-alr]')).some(function(x){return x.value}))loadAlum.last='';else renderAlum()}}).catch(function(e){alMsg='โหลดรายชื่อศิษย์เก่าไม่ได้: '+(e.message||e);if(!$('viewAlum').classList.contains('hide')&&alTab==='req')renderAlum()})}
+  // รูปของคนที่รอตรวจ: list_alumni ส่งมาแค่ลายนิ้วมือรูป (ph) แล้วดึงรูปจริงครั้งเดียวต่อรูป ประหยัดข้อมูล (supabase/sql/alumni-lite.sql)
+  var alPic={};
+  function alFill(){alum.forEach(function(a){if(!a.ph||a.photo)return;var c=alPic[a.id];if(c&&c.h===a.ph){a.photo=c.v;return}
+    alPic[a.id]=c={h:a.ph,v:null};sb.rpc('alumni_photo',{who:a.id}).then(function(r){if(r.error)throw r.error;c.v=r.data;var x=alGet(a.id);if(!x||x.ph!==c.h||x.status!=='รอตรวจ')return;x.photo=c.v;alSync();
+      var ph=alPh(x),b=ph&&document.querySelector('#alSW [data-alid="'+x.id+'"] .nmb.np');if(b){b.classList.remove('np');b.insertAdjacentHTML('afterbegin','<img src="'+ph+'" alt="">')}if(alOpen===x.id&&$('alDet'))pPics(alWho(x),$('alDet'))}).catch(function(){if(alPic[a.id]===c)delete alPic[a.id];loadAlum.last=''})})}
   function alCount(){var n=alum.filter(function(a){return a.status==='รอตรวจ'}).length;$('alN').textContent=n||''}
   function alCoh(a){return a.private?'เรียนแบบส่วนตัว':a.cohorts.length?'รุ่นที่ '+a.cohorts.join(', '):(a.status==='ยืนยันแล้ว'?'ยังไม่ใส่รุ่น':'จำรุ่นไม่ได้')+' เรียนปี '+a.year}
   function alPh(a){return /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(a.photo||'')?a.photo:''}
@@ -1196,7 +1201,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
   function shrink(file,maxW){return new Promise(function(ok,bad){var u=URL.createObjectURL(file),im=new Image();
     im.onload=function(){var w=im.naturalWidth,h=im.naturalHeight,s=Math.min(1,maxW/w),c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);
       c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
-      c.toBlob(function(b){if(b&&b.type==='image/webp')return ok(b);c.toBlob(function(j){j?ok(j):bad(new Error('แปลงรูปไม่ได้'))},'image/jpeg',.85)},'image/webp',.82)};
+      c.toBlob(function(b){if(b&&b.type==='image/webp')return ok(b);c.toBlob(function(j){j?ok(j):bad(new Error('แปลงรูปไม่ได้'))},'image/jpeg',.8)},'image/webp',.82)};
     im.onerror=function(){URL.revokeObjectURL(u);bad(new Error('เปิดไฟล์รูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG'))};im.src=u})}
   $('sImgs').addEventListener('change',function(e){var inp=e.target.closest('input[data-slot]');if(!inp||!inp.files[0])return;
     var k=inp.getAttribute('data-slot'),x=SLOTS.find(function(s){return s.k===k}),file=inp.files[0],old=site['img.'+k];
@@ -1949,7 +1954,12 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     if(canOrders())sb.channel('orders-feed').on('postgres_changes',{event:'INSERT',schema:'public',table:'orders'},function(p){orderToast(p.new)}).subscribe();
     if(canApps())sb.channel('applications-feed').on('postgres_changes',{event:'INSERT',schema:'public',table:'applications'},function(p){if(!list.some(function(r){return r.id===p.new.id})){list.unshift(p.new);render();renderRounds();toast(p.new)}})
       .on('postgres_changes',{event:'UPDATE',schema:'public',table:'applications'},function(p){upd(p.new.id,p.new);render()}).subscribe();
-    setInterval(function(){load().catch(function(){})},60000);
+    // ดึงข้อมูลใหม่ทุก 1 นาทีเฉพาะตอนเปิดหน้านี้อยู่และมีคนใช้ ถ้าวางไว้เฉย ๆ เกิน 5 นาทีดึงทุก 5 นาที ถ้าสลับไปหน้าอื่นหยุดดึง กลับมาเมื่อไรดึงให้ทันที
+    // (ออเดอร์และใบสมัครใหม่ยังเด้งเตือนทันทีผ่าน realtime ด้านบน)
+    var lastLoad=Date.now(),lastUse=Date.now(),refresh=function(){lastLoad=Date.now();load().catch(function(){})};
+    setInterval(function(){var t=Date.now();if(!document.hidden&&t-lastLoad>=(t-lastUse<300000?55000:295000))refresh()},60000);
+    ['pointerdown','keydown','wheel'].forEach(function(e){addEventListener(e,function(){lastUse=Date.now();if(lastUse-lastLoad>90000)refresh()},{passive:true,capture:true})});
+    document.addEventListener('visibilitychange',function(){if(document.hidden)return;lastUse=Date.now();if(lastUse-lastLoad>30000)refresh()});
   }
   $('logout').onclick=function(){sb.auth.signOut().then(function(){location.reload()})};
   $('loginForm').onsubmit=function(e){e.preventDefault();$('loginMsg').textContent='';
