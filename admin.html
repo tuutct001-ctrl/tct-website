@@ -40,6 +40,18 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 a{color:var(--ac)}
 .tab{white-space:nowrap;background:none;border:0;border-bottom:2px solid transparent;padding:14px 4px;color:var(--mu);font-weight:500}
 .tab[aria-selected=true]{color:var(--tx);border-color:var(--ac)}
+/* เมนู 2 ชั้น: ปุ่มหมวด (navG) และแท็บของหมวดนั้น (navS) */
+#hTop{max-width:1400px;margin:0 auto;padding:12px 24px 0;display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
+#navG{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:14px;background:var(--s1);margin:0 auto 0 12px}
+.ttl:has(+#navG.hide){margin-right:auto}
+#navG button{border:0;background:none;border-radius:10px;padding:8px 16px;min-height:40px;color:var(--mu);font-weight:600;white-space:nowrap}
+#navG button[aria-current=true]{background:var(--ac);color:#0E0E0C}
+#navG i{display:none;width:8px;height:8px;border-radius:50%;background:var(--ac);margin-left:7px;vertical-align:2px}
+#navG button.dot:not([aria-current=true]) i{display:inline-block}
+.navS{max-width:1400px;margin:0 auto;padding:0 24px;display:flex;gap:28px;overflow-x:auto;scrollbar-width:none}
+@media(max-width:1180px){#hTop>.ttl{flex:1 1 auto}#navG{order:9;flex:1 0 100%;margin:0}#navG button{flex:1 1 auto}}
+@media(max-width:600px){#hTop{padding:10px 16px 0;gap:10px 8px;flex-wrap:wrap}#hTop .btn{padding:7px 12px;min-height:44px;display:flex;align-items:center}#hTop .ttl p,#hTop .w,.navS .w{display:none}#hTop .ttl{flex:1 1 0;min-width:0}#hTop .ttl h1{font-size:16px!important}
+#who{display:block!important;font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#navG button{padding:8px 6px;font-size:14px;min-height:44px}.navS{padding:0 16px;gap:4px 18px;flex-wrap:wrap}.navS .tab{font-size:14px;padding:11px 1px}}
 .lbl{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#D8D3CA}
 .tcard{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px}
 .av{width:64px;height:64px;border-radius:50%;object-fit:cover;background:var(--s2);border:1px solid var(--line);flex:0 0 auto;display:grid;place-items:center;font-family:'Anuphan',sans-serif;font-size:24px;color:var(--ac)}
@@ -170,30 +182,41 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
 <!-- APP -->
 <div id="app" class="hide">
   <header style="position:sticky;top:0;z-index:5;background:rgba(14,14,12,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)">
-    <div style="max-width:1400px;margin:0 auto;padding:12px 24px 0;display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+    <div id="hTop">
       <img src="logo.png" alt="" style="width:38px;height:38px">
-      <div style="flex:1 1 auto"><p class="mono" style="margin:0;font-size:11px;letter-spacing:.2em;color:var(--ac)">TCT ADMIN</p><h1 style="font-size:19px">หลังบ้าน TCT</h1></div>
+      <div class="ttl"><p class="mono" style="margin:0;font-size:11px;letter-spacing:.2em;color:var(--ac)">TCT ADMIN</p><h1 style="font-size:19px">หลังบ้าน TCT</h1><span id="who" style="font-size:13px;color:var(--mu)"></span></div>
+      <nav id="navG" aria-label="หมวดเมนู">
+        <button type="button" data-g="stu">นักเรียน<i></i></button>
+        <button type="button" data-g="shop">ร้านค้า<i></i></button>
+        <button type="button" data-g="web">หน้าเว็บ<i></i></button>
+        <button type="button" data-g="team">ทีมงาน<i></i></button>
+      </nav>
       <span id="demoTag" class="pill hide" style="background:rgba(227,197,101,.14);color:var(--ac)">โหมดตัวอย่าง (ยังไม่เชื่อมฐานข้อมูล)</span>
-      <button id="bell" class="btn" aria-label="ใบสมัครใหม่ที่ยังไม่เปิดดู" style="padding:9px 14px">🔔 ใหม่ <span id="newCount" class="mono" style="margin-left:4px;color:var(--ac);font-weight:600">0</span></button>
-      <a href="./" target="_blank" rel="noopener" class="btn" style="text-decoration:none;color:var(--tx);white-space:nowrap">🏠 ไปหน้าเว็บ ↗</a>
-      <span id="who" style="font-size:13px;color:var(--mu)"></span>
-      <button id="logout" class="btn">ออกจากระบบ</button>
+      <button id="bell" class="btn" aria-label="ใบสมัครใหม่ที่ยังไม่เปิดดู">🔔<span class="w">&nbsp;ใหม่</span> <span id="newCount" class="mono" style="margin-left:4px;color:var(--ac);font-weight:600">0</span></button>
+      <a href="./" target="_blank" rel="noopener" class="btn" aria-label="ไปหน้าเว็บ" style="text-decoration:none;color:var(--tx);white-space:nowrap">🏠<span class="w">&nbsp;ไปหน้าเว็บ ↗</span></a>
+      <button id="logout" class="btn" aria-label="ออกจากระบบ" style="white-space:nowrap">ออก<span class="w">จากระบบ</span></button>
     </div>
-    <nav role="tablist" style="max-width:1400px;margin:0 auto;padding:0 24px;display:flex;gap:28px;overflow-x:auto;scrollbar-width:none">
-      <button class="tab" role="tab" id="tabApps" aria-selected="true">ใบสมัคร</button>
+    <nav class="navS hide" role="tablist" data-g="stu" aria-label="นักเรียน">
+      <button class="tab" role="tab" id="tabApps" aria-selected="false">ใบสมัคร</button>
+      <button class="tab" role="tab" id="tabRounds" aria-selected="false">รอบเรียน<span class="w"> &amp; ตาราง</span></button>
+      <button class="tab" role="tab" id="tabRent" aria-selected="false">ค่าเช่า<span class="w"> &amp; หน้ารับสมัคร</span></button>
       <button class="tab" role="tab" id="tabAlum" aria-selected="false">ศิษย์เก่า <span id="alN" class="mono" style="color:var(--ac)"></span></button>
       <button class="tab" role="tab" id="tabPeople" aria-selected="false">สมาชิก</button>
-      <button class="tab" role="tab" id="tabRounds" aria-selected="false">รอบเรียน & ตาราง</button>
-      <button class="tab" role="tab" id="tabSite" aria-selected="false">รูปและราคา</button>
-      <button class="tab" role="tab" id="tabRent" aria-selected="false">ค่าเช่า &amp; ใบสมัคร</button>
+    </nav>
+    <nav class="navS hide" role="tablist" data-g="shop" aria-label="ร้านค้า">
       <button class="tab" role="tab" id="tabOrders" aria-selected="false">คำสั่งซื้อ</button>
-      <button class="tab" role="tab" id="tabSales" aria-selected="false">ยอดขาย</button>
-      <button class="tab" role="tab" id="tabCust" aria-selected="false">ลูกค้า</button>
       <button class="tab" role="tab" id="tabShop" aria-selected="false">สินค้า</button>
+      <button class="tab" role="tab" id="tabCust" aria-selected="false">ลูกค้า</button>
+      <button class="tab" role="tab" id="tabSales" aria-selected="false">ยอดขาย</button>
       <button class="tab" role="tab" id="tabShops" aria-selected="false">ตั้งค่าร้าน</button>
-      <button class="tab" role="tab" id="tabStages" aria-selected="false">สเตจ Trophy</button>
-      <button class="tab" role="tab" id="tabAv" aria-selected="false">TCT Avengers</button>
-      <button class="tab" role="tab" id="tabContact" aria-selected="false">ช่องทางติดต่อ</button>
+    </nav>
+    <nav class="navS hide" role="tablist" data-g="web" aria-label="หน้าเว็บ">
+      <button class="tab" role="tab" id="tabSite" aria-selected="false">รูปและราคา</button>
+      <button class="tab" role="tab" id="tabStages" aria-selected="false"><span class="w">สเตจ </span>Trophy</button>
+      <button class="tab" role="tab" id="tabAv" aria-selected="false"><span class="w">TCT </span>Avengers</button>
+      <button class="tab" role="tab" id="tabContact" aria-selected="false"><span class="w">ช่องทาง</span>ติดต่อ</button>
+    </nav>
+    <nav class="navS hide" role="tablist" data-g="team" aria-label="ทีมงาน">
       <button class="tab" role="tab" id="tabTeam" aria-selected="false">ทีมงาน</button>
     </nav>
     <div id="actBar" class="hide" style="background:var(--ac);color:#14130F"><div style="max-width:1400px;margin:0 auto;padding:6px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px"><span>กำลังดูแลแทน <b id="actName"></b></span><button type="button" class="btn" id="actExit" style="background:#14130F;color:var(--tx);min-height:40px;white-space:nowrap">ออกจากร้านนี้</button></div></div>
@@ -223,7 +246,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
         <p id="empty" class="hide" style="margin:0;padding:32px;text-align:center;color:var(--mu)">ยังไม่มีใบสมัครในหมวดนี้</p>
       </div>
     </section>
-    <aside id="detail" style="flex:1 1 380px;max-width:520px;position:sticky;top:130px;background:var(--s2);border:1px solid var(--line);border-radius:20px;padding:28px">
+    <aside id="detail" style="flex:1 1 380px;max-width:520px;position:sticky;top:calc(var(--hh,116px) + 14px);background:var(--s2);border:1px solid var(--line);border-radius:20px;padding:28px">
       <p style="margin:0;color:var(--mu)">เลือกใบสมัครทางซ้ายเพื่อดูรายละเอียด</p>
     </aside>
   </div>
@@ -267,7 +290,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
         <p id="rEmpty" class="hide" style="margin:0;padding:32px;text-align:center;color:var(--mu)">ยังไม่มีรายการ กด "+ เพิ่มรอบ / กิจกรรม" เพื่อเริ่ม</p>
       </div>
     </section>
-    <aside id="rDetail" style="flex:1 1 380px;max-width:520px;position:sticky;top:130px;background:var(--s2);border:1px solid var(--line);border-radius:20px;padding:28px">
+    <aside id="rDetail" style="flex:1 1 380px;max-width:520px;position:sticky;top:calc(var(--hh,116px) + 14px);background:var(--s2);border:1px solid var(--line);border-radius:20px;padding:28px">
       <p style="margin:0;color:var(--mu)">เลือกรายการทางซ้ายเพื่อแก้ไข หรือกด "+ เพิ่มรอบ / กิจกรรม"</p>
     </aside>
   </div>
@@ -374,7 +397,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
         <button class="btn pri" type="submit">บันทึกลิงก์</button><span id="pOrderMsg" style="font-size:14px;color:var(--mu)"></span>
       </form>
     </section>
-    <aside id="pDetail" style="flex:1 1 380px;max-width:520px;position:sticky;top:130px;background:var(--s2);border:1px solid var(--line);border-radius:20px;padding:28px">
+    <aside id="pDetail" style="flex:1 1 380px;max-width:520px;position:sticky;top:calc(var(--hh,116px) + 14px);background:var(--s2);border:1px solid var(--line);border-radius:20px;padding:28px">
       <p style="margin:0;color:var(--mu)">เลือกสินค้าทางซ้ายเพื่อแก้ไข หรือกด "+ เพิ่มสินค้า"</p>
     </aside>
   </div>
@@ -469,7 +492,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
         <div id="teamGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px"></div>
       </div>
     </section>
-    <aside style="flex:1 1 380px;max-width:520px;position:sticky;top:130px;background:var(--s2);border:1px solid var(--line);border-radius:20px;padding:24px">
+    <aside style="flex:1 1 380px;max-width:520px;position:sticky;top:calc(var(--hh,116px) + 14px);background:var(--s2);border:1px solid var(--line);border-radius:20px;padding:24px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px">
         <h2 id="pfTitle" style="font-size:20px">โปรไฟล์ของฉัน</h2>
         <button id="pfBack" type="button" class="btn hide" style="padding:6px 12px;font-size:13px">← โปรไฟล์ของฉัน</button>
@@ -558,8 +581,26 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
     $('dlg').classList.remove('hide');(code?inp:$('dlgNo')).focus();function done(v){$('dlg').classList.add('hide');$('dlgYes').onclick=$('dlgNo').onclick=null;res(v)}$('dlgYes').onclick=function(){done(true)};$('dlgNo').onclick=function(){done(false)}})}
 
   // ---------- tabs ----------
-  function showTab(t){[['apps','tabApps','viewApps'],['alum','tabAlum','viewAlum'],['people','tabPeople','viewPeople'],['rounds','tabRounds','viewRounds'],['site','tabSite','viewSite'],['rent','tabRent','viewRent'],['orders','tabOrders','viewOrders'],['sales','tabSales','viewSales'],['cust','tabCust','viewCust'],['shop','tabShop','viewShop'],['shops','tabShops','viewShops'],['contact','tabContact','viewContact'],['stages','tabStages','viewStages'],['avengers','tabAv','viewAv'],['team','tabTeam','viewTeam']].forEach(function(x){var on=x[0]===t;$(x[1]).setAttribute('aria-selected',on);$(x[2]).classList.toggle('hide',!on)});if(t==='alum'){loadAlum();renderAlum();loadPeople()}if(t==='people')loadPeople();if(t==='rounds')renderRounds();if(t==='site')loadSite();if(t==='rent')loadSite(renderRent);if(t==='shop'){if(isPartner())loadProds();else loadSite(function(){loadProds()})}if(t==='orders')loadOrders().catch(function(e){note('โหลดคำสั่งซื้อไม่ได้: '+(e.message||e))});if(t==='sales'||t==='cust')loadSales();if(t==='shops')loadShopCfg();if(t==='contact')loadSite(renderContact);if(t==='stages')loadSite(renderStg);if(t==='avengers')loadSite(renderAv);if(t==='team')loadTeam()}
-  $('tabApps').onclick=function(){showTab('apps')};$('tabAlum').onclick=function(){showTab('alum')};$('tabPeople').onclick=function(){showTab('people')};$('tabRounds').onclick=function(){showTab('rounds')};$('tabSite').onclick=function(){showTab('site')};$('tabRent').onclick=function(){showTab('rent')};$('tabShop').onclick=function(){showTab('shop')};$('tabSales').onclick=function(){showTab('sales')};$('tabCust').onclick=function(){showTab('cust')};$('tabOrders').onclick=function(){showTab('orders')};$('tabShops').onclick=function(){showTab('shops')};$('tabContact').onclick=function(){showTab('contact')};$('tabStages').onclick=function(){showTab('stages')};$('tabTeam').onclick=function(){showTab('team')};$('tabAv').onclick=function(){showTab('avengers')};
+  var TABS=[['apps','tabApps','viewApps'],['alum','tabAlum','viewAlum'],['people','tabPeople','viewPeople'],['rounds','tabRounds','viewRounds'],['site','tabSite','viewSite'],['rent','tabRent','viewRent'],['orders','tabOrders','viewOrders'],['sales','tabSales','viewSales'],['cust','tabCust','viewCust'],['shop','tabShop','viewShop'],['shops','tabShops','viewShops'],['contact','tabContact','viewContact'],['stages','tabStages','viewStages'],['avengers','tabAv','viewAv'],['team','tabTeam','viewTeam']];
+  function showTab(t){TABS.forEach(function(x){var on=x[0]===t;$(x[1]).setAttribute('aria-selected',on);$(x[2]).classList.toggle('hide',!on)});navSync(t);if(t==='alum'){loadAlum();renderAlum();loadPeople()}if(t==='people')loadPeople();if(t==='rounds')renderRounds();if(t==='site')loadSite();if(t==='rent')loadSite(renderRent);if(t==='shop'){if(isPartner())loadProds();else loadSite(function(){loadProds()})}if(t==='orders')loadOrders().catch(function(e){note('โหลดคำสั่งซื้อไม่ได้: '+(e.message||e))});if(t==='sales'||t==='cust')loadSales();if(t==='shops')loadShopCfg();if(t==='contact')loadSite(renderContact);if(t==='stages')loadSite(renderStg);if(t==='avengers')loadSite(renderAv);if(t==='team')loadTeam()}
+  // เมนู 2 ชั้น: สิทธิ์และการซ่อนยังทำที่ปุ่มแท็บแต่ละปุ่มเหมือนเดิม หมวดที่ไม่มีแท็บให้เห็นจะหายไปเอง
+  var navLast={},navCur='apps';
+  function tabOf(t){var x=TABS.find(function(x){return x[0]===t});return x&&$(x[1])}
+  function tabOk(t){var b=tabOf(t);return!!b&&!b.classList.contains('hide')}
+  function navSync(t){
+    if(t){navCur=t;try{history.replaceState(null,'','#'+t)}catch(e){}}
+    var g=tabOf(navCur).parentNode.getAttribute('data-g');navLast[g]=navCur;var n=0;
+    document.querySelectorAll('.navS').forEach(function(s){var k=s.getAttribute('data-g'),vis=s.querySelectorAll('.tab:not(.hide)').length,b=$('navG').querySelector('[data-g='+k+']');
+      s.classList.toggle('hide',k!==g||(vis<2&&k==='team'));b.classList.toggle('hide',!vis);b.setAttribute('aria-current',k===g);if(vis)n++});
+    $('navG').classList.toggle('hide',n<2);navDot()}
+  // จุดเหลืองที่หมวด "นักเรียน" เมื่อมีศิษย์เก่ารอตรวจ แต่กำลังเปิดหมวดอื่นอยู่
+  function navDot(){$('navG').querySelector('[data-g=stu]').classList.toggle('dot',!!$('alN').textContent&&tabOk('alum'))}
+  $('navG').onclick=function(e){var b=e.target.closest('[data-g]');if(!b)return;var g=b.getAttribute('data-g'),L=TABS.filter(function(x){return $(x[1]).parentNode.getAttribute('data-g')===g&&tabOk(x[0])}).map(function(x){return x[0]});
+    if(!L.length||L.indexOf(navCur)>=0)return;var first=[].map.call(document.querySelectorAll('.navS[data-g='+g+'] .tab:not(.hide)'),function(x){return x.id})[0];
+    showTab(L.indexOf(navLast[g])>=0?navLast[g]:TABS.find(function(x){return x[1]===first})[0])};
+  TABS.forEach(function(x){$(x[1]).onclick=function(){showTab(x[0])}});
+  new MutationObserver(navDot).observe($('alN'),{childList:true,characterData:true,subtree:true});
+  if(window.ResizeObserver)new ResizeObserver(function(){document.documentElement.style.setProperty('--hh',document.querySelector('#app>header').offsetHeight+'px')}).observe(document.querySelector('#app>header'));
 
   // ---------- applications ----------
   function render(){
@@ -1239,7 +1280,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
   function actAs(id){actShop=oShop=id;oFilter='';oPick={};$('oq').value='';$('oWarn').textContent='';curProd=null;prods=null;sOrders=null;cWho='';$('costBox').classList.add('hide');openOrd(null);
     $('pDetail').innerHTML='<p style="margin:0;color:var(--mu)">เลือกสินค้าทางซ้ายเพื่อแก้ไข หรือกด "+ เพิ่มสินค้า"</p>';
     $('actBar').classList.toggle('hide',!id);$('actName').textContent=id?shopName(id):'';
-    ['tabApps','tabRounds','tabSite','tabRent','tabStages','tabAv','tabContact','tabTeam','pOrderForm'].forEach(function(x){$(x).classList.toggle('hide',!!id)});showTab(id?'orders':'shops');scrollTo(0,0)}
+    ['tabApps','tabAlum','tabPeople','tabRounds','tabSite','tabRent','tabStages','tabAv','tabContact','tabTeam','pOrderForm'].forEach(function(x){$(x).classList.toggle('hide',!!id)});showTab(id?'orders':'shops');scrollTo(0,0)}
   function canOrders(){return canApps()||isPartner()}
   // ยอดขาย ต้นทุน กำไร: เจ้าของ และพาร์ทเนอร์เฉพาะร้านตัวเอง แอดมินไม่เห็น (ฐานข้อมูลบังคับด้วย can_cost)
   function canSales(){return ME.role==='owner'||isPartner()}
@@ -1945,7 +1986,7 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
       Object.assign(ME,res.data,{id:ME.id,email:email});startApp2(email)})
   }
   function startApp2(email){
-    $('login').classList.add('hide');$('setpw').classList.add('hide');$('app').classList.remove('hide');applyRole();if(canApps()&&['#orders','#cust','#shop','#shops','#people'].concat(canSales()?'#sales':[]).indexOf(location.hash)>=0)showTab(location.hash.slice(1));
+    $('login').classList.add('hide');$('setpw').classList.add('hide');$('app').classList.remove('hide');applyRole();if(canApps()){var h0=location.hash.slice(1);if(tabOk(h0))showTab(h0);else navSync()}
     if(DEMO){$('demoTag').classList.remove('hide');$('logout').classList.add('hide');
       rounds=(window.TCT_DEMO_ROUNDS||[]).map(function(r,i){return Object.assign({id:i+1,visible:true,start_time:r.type==='คลาสเรียน'?'10:00':'09:00'},r)});
       var now=Date.now(),g1=rounds.find(function(r){return r.level==='Lv.1+'});list=[
@@ -1967,7 +2008,6 @@ body.printing-orders>*{display:none!important}body.printing-orders>#osheet{displ
   $('logout').onclick=function(){sb.auth.signOut().then(function(){location.reload()})};
   $('loginForm').onsubmit=function(e){e.preventDefault();$('loginMsg').textContent='';
     sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value}).then(function(res){if(res.error){$('loginMsg').textContent='อีเมลหรือรหัสผ่านไม่ถูกต้อง';return}startApp(res.data.user)})};
-  if(location.hash==='#rounds')setTimeout(function(){showTab('rounds')},0);if(location.hash==='#site')setTimeout(function(){showTab('site')},0);if(location.hash==='#avengers')setTimeout(function(){showTab('avengers')},0);if(location.hash==='#rent')setTimeout(function(){showTab('rent')},0);if(location.hash==='#contact')setTimeout(function(){showTab('contact')},0);
   $('setpwForm').onsubmit=function(e){e.preventDefault();var a=$('npw1').value,b=$('npw2').value;$('setpwMsg').textContent='';
     if(a.length<8)return $('setpwMsg').textContent='รหัสผ่านต้องมีอย่างน้อย 8 ตัว';if(a!==b)return $('setpwMsg').textContent='รหัสผ่านสองช่องไม่ตรงกัน';
     var btn=$('setpwForm').querySelector('button');btn.disabled=true;$('setpwMsg').style.color='var(--mu)';$('setpwMsg').textContent='กำลังตั้งรหัสผ่าน…';
